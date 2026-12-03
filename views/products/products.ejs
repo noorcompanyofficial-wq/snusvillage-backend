@@ -730,3 +730,35 @@
     relatedNext?.addEventListener("click", () => scrollRelated(1));
   })();
 </script>
+
+<!-- SV MOBILE BUY BAR -->
+<div class="sv-buybar" role="region" aria-label="Quick buy">
+  <div class="sv-buybar__info">
+    <span class="sv-buybar__price">&pound;<%= activePrice.toFixed(2) %></span>
+    <% if (Number(activePrice) === 5) { %><span class="sv-buybar__hint">3 for &pound;12 &middot; 10 for &pound;38</span><% } %>
+  </div>
+  <button type="button" class="sv-buybar__btn" id="svBuyBarBtn"><i class="fa-solid fa-cart-shopping"></i> Add to Cart</button>
+</div>
+<style>
+  .sv-buybar { display: none; }
+  @media (max-width: 900px) {
+    .sv-buybar { display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; background: #0e1a2b; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(0,0,0,.25); }
+    .sv-buybar__info { display: flex; flex-direction: column; line-height: 1.15; }
+    .sv-buybar__price { color: #fff; font-weight: 900; font-size: 19px; }
+    .sv-buybar__hint { color: #d4a017; font-size: 11px; font-weight: 700; }
+    .sv-buybar__btn { flex: 1; min-height: 50px; border: 0; border-radius: 12px; background: #d4a017; color: #0e1a2b; font-weight: 900; font-size: 16px; cursor: pointer; }
+    .sv-wa { bottom: 92px !important; }
+    .sv-wa-panel { bottom: 152px !important; }
+    body { padding-bottom: 76px; }
+  }
+</style>
+<script>
+  (function () {
+    var b = document.getElementById("svBuyBarBtn");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      var m = document.getElementById("pdAddBtn");
+      if (m) { m.click(); }
+    });
+  })();
+</script>
