@@ -44,6 +44,27 @@
   </div>
 </div>
 
+<div class="dsh-card" style="margin-bottom:18px;border:1px solid #d4a017;background:linear-gradient(135deg,#0e1a2b,#16283f);color:#fff;">
+  <div class="dsh-card-head">
+    <h2 style="color:#fff;"><i class="fa-solid fa-star" style="color:#d4a017;"></i> Loyalty Points</h2>
+    <a class="dsh-card-link" href="/shop" style="color:#d4a017;">Earn more &rarr;</a>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:baseline">
+    <div style="font-size:30px;font-weight:800;color:#d4a017;"><%= Number(user?.loyaltyPoints || 0) %> <span style="font-size:15px;color:#fff;">points</span></div>
+    <div style="color:#c8d2de;font-size:14px;">worth &pound;<%= (Math.floor(Number(user?.loyaltyPoints || 0) / 100)).toFixed(2) %> off at checkout &middot; 5 points for every can you buy &middot; 100 points = &pound;1 off</div>
+  </div>
+  <% if (typeof loyaltyTxns !== "undefined" && loyaltyTxns && loyaltyTxns.length) { %>
+  <div style="margin-top:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px;">
+    <% loyaltyTxns.forEach(function(t) { %>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#c8d2de;padding:3px 0;">
+        <span><%= t.type === "earn" ? "Earned" : (t.type === "redeem" ? "Spent at checkout" : "Returned") %><% if (t.note) { %> &middot; <%= t.note %><% } %></span>
+        <strong style="color:<%= t.points >= 0 ? "#7bc47f" : "#e8a13a" %>";<%= t.points >= 0 ? "+" : "" %><%= t.points %></strong>
+      </div>
+    <% }); %>
+  </div>
+  <% } %>
+</div>
+
 <% if (usualProduct) { %>
   <div class="dsh-usual-card">
     <img class="dsh-usual-img" src="<%= optimiseImageUrl(usualProduct.image || usualProduct.live?.images?.[0] || '', { width: 160 }) %>" alt="<%= usualProduct.name %>" />
