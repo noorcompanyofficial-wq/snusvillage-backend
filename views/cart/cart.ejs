@@ -23,7 +23,8 @@
       const freeDeliveryThreshold = Number(storeSettings?.freeDeliveryThreshold || 10);
       const standardDeliveryFee = Number(storeSettings?.deliveryPrice || 1.99);
       const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : standardDeliveryFee;
-      const cartTotal = subtotal + deliveryFee;
+      const mm = typeof mixAndMatch !== "undefined" && mixAndMatch ? mixAndMatch : { cans: 0, percent: 0, amount: 0, bundleTotal: 0, nextBundle: null, nextTier: null };
+      const cartTotal = Math.max(0, subtotal + deliveryFee - mm.amount);
     %>
     <div class="cv4-layout">
 
@@ -101,6 +102,17 @@
             <span>Subtotal</span>
             <strong>£<%= subtotal.toFixed(2) %></strong>
           </div>
+          <% if (mm.amount > 0) { %>
+          <div class="cv4-summary__row" style="color:var(--grn,#1a7f37);">
+            <span>Mix &amp; Match — <%= mm.cans %> cans, bundle price £<%= mm.bundleTotal.toFixed(2) %></span>
+            <strong>-£<%= mm.amount.toFixed(2) %></strong>
+          </div>
+          <% } %>
+          <% if (mm.nextBundle) { %>
+          <div class="cv4-summary__shipping-note">
+            Add <strong><%= mm.nextBundle.cans - mm.cans %> more can<%= (mm.nextBundle.cans - mm.cans) === 1 ? "" : "s" %></strong> (any brand) to get <strong><%= mm.nextBundle.cans %> for £<%= mm.nextBundle.price %></strong> — Mix &amp; Match: 2 for £9 · 3 for £12 · 10 for £38 · 100 for £350.
+          </div>
+          <% } %>
           <div class="cv4-summary__row">
             <span>Delivery</span>
             <strong>
