@@ -129,8 +129,9 @@
 .svf__about-text { font-size: 12px; line-height: 1.75; color: rgba(255, 255, 255, 0.7); margin-bottom: 18px; }
 
 .svf__socials { display: flex; gap: 8px; margin-bottom: 18px; }
-.svf__social { width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; font-size: 14px; color: rgba(255, 255, 255, 0.85); text-decoration: none; transition: all 0.14s; }
-.svf__social:hover { background: #071225; border-color: #071225; color: #fff; }
+.svf__social { width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.9); text-decoration: none; transition: all 0.14s; position: relative; z-index: 2; }
+.svf__social i { font-size: 19px; line-height: 1; display: block; pointer-events: none; }
+.svf__social:hover { background: #d4a017; border-color: #d4a017; color: #0e1a2b; }
 
 .svf__badges { display: flex; flex-direction: column; gap: 6px; }
 .svf__badge { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.65); }
