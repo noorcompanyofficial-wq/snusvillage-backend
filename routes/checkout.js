@@ -16,6 +16,13 @@ const {
 } = require("../utils/handDelivery");
 const StoreSettings = require("../models/StoreSettings");
 const Address = require("../models/Address");
+const User = require("../models/User");
+const {
+    awardPointsForOrder,
+    redeemPoints,
+    restorePointsForOrder,
+    POINTS_PER_POUND,
+} = require("../utils/loyalty");
 const { sendOrderToRoyalMail } = require("../utils/royalMail");
 const { sendOrderEmails } = require("../utils/orderEmails");
 const {
