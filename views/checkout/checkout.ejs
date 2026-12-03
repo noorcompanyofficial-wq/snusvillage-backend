@@ -204,6 +204,12 @@
       <strong id="checkoutShippingAmount"><%= shipping === 0 ? "Free" : "£" + shipping.toFixed(2) %></strong>
     </div>
 
+    <% if (typeof mixAndMatch !== "undefined" && mixAndMatch && mixAndMatch.amount > 0) { %>
+    <div class="checkout-total-row checkout-discount-total">
+      <span>Mix &amp; Match (<%= mixAndMatch.cans %> cans, bundle price £<%= mixAndMatch.bundleTotal.toFixed(2) %>)</span>
+      <strong>-£<%= mixAndMatch.amount.toFixed(2) %></strong>
+    </div>
+    <% } %>
     <div class="checkout-total-row checkout-discount-total" id="checkoutDiscountRow" <%= discountAmount && discountAmount > 0 ? "" : "hidden" %>>
       <span>Discount</span>
       <strong id="checkoutDiscountAmount">-£<%= discountAmount.toFixed(2) %></strong>
