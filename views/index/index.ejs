@@ -123,6 +123,13 @@
       .sv36-card:hover .sv36-card__ph{transform:scale(1.06)}
       .sv36-card__ph--dark{background:#0e1a2b}
       .sv36-card__ph--black{background:#000}
+.sv-art__txt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:10px}
+.sv-art__fl{color:#fff;font-weight:900;font-size:15px;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.sv-art__mg{color:rgba(255,255,255,.88);font-weight:800;font-size:11px;letter-spacing:.14em}
+.sv-art--lg .sv-art__fl{font-size:26px}
+.sv-art--lg .sv-art__mg{font-size:13px}
+.sv-art--sm .sv-art__fl{font-size:24px}
+
       .sv42-strip{background:#d4a017}
       .sv42-strip__in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
       .sv42-strip p{margin:0;font-weight:700;color:#0e1a2b;font-size:1rem}
@@ -592,6 +599,21 @@
       </section>
 
       <!-- MIX & MATCH COLLECTION — organised by strength: every brand at the same mg sits together -->
+      <%
+  const ART_TINT = [
+    [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
+    [/strawberry|raspberry|cherry|berry|berries|bubblegum/i, '#c2274b'],
+    [/watermelon/i, '#ef5d7a'],
+    [/tropical|mango|pineapple|peach|passion/i, '#e8833a'],
+    [/cola|coffee|caramel/i, '#5b3a29'],
+    [/apple/i, '#3d9950'],
+    [/energy/i, '#2563eb'],
+    [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
+  ];
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+  const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+%>
       <section class="v4-products sv31-mix" id="mixmatch">
         <div class="v4-wrap">
           <div class="v4-section-head">
@@ -627,12 +649,12 @@
                   const mxSc = v4sc(p.strength);
                 %>
                 <div class="v4-card-wrap sv33-card"><a class="v4-product-card" href="/products/<%= p.slug || p._id %>">
-                  <div class="v4-product-card__img">
+                  <div class="v4-product-card__img"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>
                     <span class="v4-badge v4-badge--<%= mxSc %>"><%= p.strength || 'Medium' %></span>
                     <% if (p.images && p.images.length) { %>
                       <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
                     <% } else { %>
-                      <span class="v4-product-card__img-none">No Image</span>
+                      <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
                     <% } %>
                     <div class="v4-sbar v4-sbar--<%= mxSc %>"></div>
                   </div>
@@ -1131,6 +1153,8 @@
         document.body.appendChild(t);
         setTimeout(function () { t.remove(); }, 2600);
       }
+      function svRefreshCount(){var hb=document.getElementById("svCartCount");if(!hb)return;fetch("/cart/items",{headers:{"Accept":"application/json"}}).then(function(r){return r.json().catch(function(){return{};});}).then(function(d){if(d&&d.items){var n=d.items.reduce(function(s2,i){return s2+(i.quantity||0);},0);hb.textContent=n;hb.hidden=n<=0;}}).catch(function(){});}
+      svRefreshCount();
       document.addEventListener("click", function (e) {
         var b = e.target.closest("[data-sv-add]");
         if (!b) return;
@@ -1149,6 +1173,7 @@
               b.innerHTML = "Added \u2713";
               toast("Added " + (b.getAttribute("data-sv-name") || "can") + " — tap Cart to check out");
               if (typeof window.loadCart === "function") window.loadCart();
+              var hb = document.getElementById("svCartCount"); if (hb) { var hn = (parseInt(hb.textContent, 10) || 0) + 1; hb.textContent = hn; hb.hidden = false; }
             } else {
               b.innerHTML = old;
               toast((d && d.message) || "Could not add to cart");
