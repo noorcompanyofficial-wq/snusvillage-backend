@@ -18,11 +18,17 @@ async function main() {
       log("GET /me status:", meRes.status);
       const me = await meRes.json().catch(() => ({}));
       if (meRes.ok) {
-        log("merchant_code_matches_env:", me.merchant_code === merchantCode);
-        log("true_merchant_code:", me.merchant_code);
-        log("account_name:", me.name || (me.account && me.account.name) || "");
+        log("me_top_level_keys:", Object.keys(me).join(","));
+        const found = [];
+        (function scan(obj, path) {
+          if (!obj || typeof obj !== "object") return;
+          for (const [k, v] of Object.entries(obj)) {
+            if (/merchant/i.test(k) && typeof v === "string") found.push(path + k + "=" + v);
+            if (typeof v === "object") scan(v, path + k + ".");
+          }
+        })(me, "");
+        log("merchant_fields:", found.join(" | ") || "none");
         log("account_type:", me.account && me.account.type);
-        log("country:", me.country);
       } else {
         log("me error:", me.message || me.detail || JSON.stringify(me).slice(0, 200));
       }
