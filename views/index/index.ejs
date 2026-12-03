@@ -564,7 +564,7 @@
           <div class="sv36-grid">
             <% brandCategories.forEach((c) => {
               const cu = String(c.name || '').toUpperCase();
-              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86' };
               const bg = colours[cu] || '#31435c';
             %>
             <a class="sv36-card" style="background:<%= bg %>" href="/shop?category=<%= encodeURIComponent(c.name) %>">
@@ -574,7 +574,7 @@
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
               <%
-                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa-new.png', '77':'77.png', 'WHITE FOX':'white-fox.png', 'VELO':'velo.jpg', 'RUSH':'rush.png', 'SIBERIA':'siberia.webp', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.webp' };
+                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa-new.png', '77':'77.png', 'WHITE FOX':'white-fox.png', 'VELO':'velo.jpg', 'RUSH':'rush.png', 'SIBERIA':'siberia.webp', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.webp', 'UBBS':'ubbs.png' };
                 const logoFile = logos[cu];
                 const phMod = cu === 'NIC NAC' ? ' sv36-card__ph--dark' : (cu === 'GARANT' ? ' sv36-card__ph--black' : '');
               %>
