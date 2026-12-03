@@ -14,6 +14,7 @@
   data-subtotal="<%= subtotal.toFixed(2) %>"
   data-shipping="<%= shipping.toFixed(2) %>"
   data-discount="<%= discountAmount.toFixed(2) %>"
+  data-points="<%= (typeof loyalty !== "undefined" && loyalty) ? Number(loyalty.pointsDiscount || 0).toFixed(2) : "0.00" %>"
   data-total-cans="<%= (typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.cans + (mixAndMatch.excludedCans || 0)) : 0 %>"
   data-total="<%= total.toFixed(2) %>"
   data-free-shipping-threshold="<%= typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10 %>"
@@ -179,6 +180,32 @@
       <div class="checkout-discount-error" id="checkoutDiscountError" hidden></div>
     </div>
 
+    <% if (typeof loyalty !== "undefined" && loyalty) { %>
+    <div class="checkout-discount-box" id="checkoutLoyaltyBox">
+      <% if (loyalty.appliedPounds > 0) { %>
+      <div class="checkout-applied-discount">
+        <div>
+          <span>Loyalty Points Applied</span>
+          <strong>-&pound;<%= loyalty.pointsDiscount.toFixed(2) %> (<%= loyalty.pointsUsed %> points)</strong>
+        </div>
+        <form action="/checkout/remove-points" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit">Remove</button>
+        </form>
+      </div>
+      <div class="checkout-discount-error" style="color:#5b6b7f;">Balance after this order: <%= loyalty.balance - loyalty.pointsUsed %> points</div>
+      <% } else if (loyalty.balancePounds > 0) { %>
+      <form action="/checkout/apply-points" method="POST" class="discount-row">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="number" name="pointsPounds" min="1" max="<%= loyalty.balancePounds %>" step="1" placeholder="Points: <%= loyalty.balance %> (&pound;<%= loyalty.balancePounds %> available)">
+        <button type="submit">Use Points</button>
+      </form>
+      <div class="checkout-discount-error" style="color:#5b6b7f;">You have <%= loyalty.balance %> loyalty points &mdash; 100 points = &pound;1 off.</div>
+      <% } else { %>
+      <div class="checkout-discount-error" style="color:#5b6b7f;">Loyalty points: you earn 5 points for every can you buy &mdash; 100 point = &pound;1 off.</div>
+      <% } %>
+    </div>
+    <% } %>
     <div class="checkout-total-row">
       <span>Subtotal</span>
       <strong>£<%= subtotal.toFixed(2) %></strong>
@@ -199,6 +226,13 @@
       <span>Discount</span>
       <strong id="checkoutDiscountAmount">-£<%= discountAmount.toFixed(2) %></strong>
     </div>
+
+    <% if (typeof loyalty !== "undefined" && loyalty && loyalty.pointsDiscount > 0) { %>
+    <div class="checkout-total-row checkout-discount-total">
+      <span>Loyalty points (<=% loyalty.pointsUsed %> points)</span>
+      <strong>-&pound;<=% loyalty.pointsDiscount.toFixed(2) %></strong>
+    </div>
+    <% } %>
 
     <div class="checkout-free-shipping-note" id="checkoutShippingNote">
       Hand Delivery &pound;4.99 — within 2 miles of Edgware Road. Free on 100+ cans.
@@ -228,6 +262,7 @@
     const shippingNote = document.getElementById("checkoutShippingNote");
     const subtotal = Number(checkoutPage?.dataset.subtotal || 0);
     let discount = Number(checkoutPage?.dataset.discount || 0);
+    const pointsDiscount = Number(checkoutPage?.dataset.points || 0);
     const totalCans = Number(checkoutPage?.dataset.totalCans || 0);
     const handDeliveryFee = totalCans >= 100 ? 0 : 4.99;
 
@@ -238,7 +273,7 @@
     function updateShipping(selected) {
       const isCollect = selected === "click_collect";
       const shipping = isCollect ? 0 : handDeliveryFee;
-      const total = Math.max(0, subtotal + shipping - discount);
+      const total = Math.max(0, subtotal + shipping - discount - pointsDiscount);
 
       if (shippingAmount) {
         shippingAmount.textContent = shipping === 0 ? "Free" : formatMoney(shipping);
