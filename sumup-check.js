@@ -1,54 +1,66 @@
-// One-off diagnostic v2: check SumUp config + the test checkout from 3 Dec 2026.
-// Emails the results (booleans/status only — never secret values) to the admin inbox.
-const CHECKOUT_ID = "c-9f557994-bbf8-4dac-a436-17d273f186ed";
+// One-off diagnostic v5: fresh hosted checkout + account profile scan.
+// Emails results (status only — never secret values) to the admin inbox.
 const lines = [];
 const log = (...a) => { const s = a.join(" "); lines.push(s); console.log(s); };
 
 async function main() {
   const apiKey = process.env.SUMUP_API_KEY;
   const merchantCode = process.env.SUMUP_MERCHANT_CODE;
-  log("hasApiKey:", Boolean(apiKey));
-  log("hasMerchantCode:", Boolean(merchantCode));
-  log("hasPublicKey:", Boolean(process.env.SUMUP_PUBLIC_KEY));
+  log("env_merchant_code:", merchantCode);
+  if (!apiKey) { log("no api key"); return; }
+  const headers = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };
 
-  if (apiKey) {
-    const headers = { Authorization: `Bearer ${apiKey}` };
-    try {
-      const meRes = await fetch("https://api.sumup.com/v0.1/me", { headers });
-      log("GET /me status:", meRes.status);
-      const me = await meRes.json().catch(() => ({}));
-      if (meRes.ok) {
-        log("me_top_level_keys:", Object.keys(me).join(","));
-        const found = [];
-        (function scan(obj, path) {
-          if (!obj || typeof obj !== "object") return;
-          for (const [k, v] of Object.entries(obj)) {
-            if (/merchant/i.test(k) && typeof v === "string") found.push(path + k + "=" + v);
-            if (typeof v === "object") scan(v, path + k + ".");
-          }
-        })(me, "");
-        log("merchant_fields:", found.join(" | ") || "none");
-        log("account_type:", me.account && me.account.type);
-      } else {
-        log("me error:", me.message || me.detail || JSON.stringify(me).slice(0, 200));
+  try {
+    const meRes = await fetch("https://api.sumup.com/v0.1/me", { headers });
+    const me = await meRes.json().catch(() => ({}));
+    log("GET /me status:", meRes.status);
+    if (meRes.ok) {
+      const mp = me.merchant_profile || {};
+      log("merchant_profile keys:", Object.keys(mp).join(","));
+      for (const [k, v] of Object.entries(mp)) {
+        if (typeof v !== "object") log("mp." + k + ":", String(v));
       }
-    } catch (e) { log("me fetch failed:", e.message); }
+      log("details_submitted:", me.details_submitted);
+      log("account keys:", Object.keys(me.account || {}).join(","));
+      for (const [k, v] of Object.entries(me.account || {})) {
+        if (typeof v !== "object") log("account." + k + ":", String(v));
+      }
+    }
+  } catch (e) { log("me fetch failed:", e.message); }
 
-    try {
-      const coRes = await fetch(`https://api.sumup.com/v0.1/checkouts/${CHECKOUT_ID}`, { headers });
-      log("GET checkout status:", coRes.status);
-      const co = await coRes.json().catch(() => ({}));
-      if (coRes.ok) {
-        log("checkout.status:", co.status);
-        log("checkout.amount:", co.amount, co.currency);
-        log("checkout.has_hosted_url:", Boolean(co.hosted_checkout_url));
-        log("checkout.date:", co.date);
-        log("checkout.valid_until:", co.valid_until);
-      } else {
-        log("checkout error:", co.message || co.detail || JSON.stringify(co).slice(0, 200));
-      }
-    } catch (e) { log("checkout fetch failed:", e.message); }
-  }
+  // Fresh hosted checkout, same shape as the website creates
+  try {
+    const ref = "SV-DIAG-" + Date.now();
+    const res = await fetch("https://api.sumup.com/v0.1/checkouts", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        checkout_reference: ref,
+        amount: 9.99,
+        currency: "GBP",
+        merchant_code: merchantCode,
+        description: "Diagnostic test checkout (not a real order)",
+        redirect_url: "https://www.snusvillage.com/checkout/sumup/return/diag",
+        return_url: "https://www.snusvillage.com/checkout/sumup/webhook",
+        hosted_checkout: { enabled: true },
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    log("POST checkout status:", res.status);
+    if (res.ok) {
+      log("checkout.id:", data.id);
+      log("checkout.status:", data.status);
+      log("checkout.has_hosted_url:", Boolean(data.hosted_checkout_url));
+      log("checkout.hosted_url:", data.hosted_checkout_url || "");
+      log("checkout.valid_until:", data.valid_until);
+      // Read it back
+      const get = await fetch(`https://api.sumup.com/v0.1/checkouts/${data.id}`, { headers });
+      const got = await get.json().catch(() => ({}));
+      log("GET checkout status:", get.status, "-> status field:", got.status);
+    } else {
+      log("checkout error:", data.message || data.detail || JSON.stringify(data).slice(0, 300));
+    }
+  } catch (e) { log("checkout create failed:", e.message); }
 
   try {
     const transporter = require("./config/mailer");
@@ -57,13 +69,11 @@ async function main() {
     await transporter.sendMail({
       from: `"Snus Village Website" <${fromEmail}>`,
       to: "snusvillage@gmail.com",
-      subject: "SumUp diagnostic result (website refurb)",
+      subject: "SumUp diagnostic v5 result (website refurb)",
       text: lines.join("\n"),
     });
     console.log("email sent");
-  } catch (e) {
-    console.log("email failed:", e.message);
-  }
+  } catch (e) { console.log("email failed:", e.message); }
 }
 
 main().then(() => process.exit(0)).catch((e) => { console.log("fatal:", e.message); process.exit(1); });
