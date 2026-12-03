@@ -55,8 +55,31 @@ router.get("/", async (req, res) => {
         { $group: { _id: "$brand", count: { $sum: 1 } } },
         { $sort: { count: -1 } },
       ]);
+      const imgAgg = await Product.aggregate([
+        {
+          $match: {
+            isActive: { $ne: false },
+            brand: { $nin: [null, ""] },
+            "images.0": { $exists: true },
+          },
+        },
+        { $sort: { isBestSeller: -1, updatedAt: -1 } },
+        {
+          $group: {
+            _id: "$brand",
+            img: { $first: { $arrayElemAt: ["$images", 0] } },
+          },
+        },
+      ]);
+      const imgByBrand = {};
+      imgAgg.forEach((r) => {
+        imgByBrand[String(r._id || "").trim().toUpperCase()] = r.img;
+      });
       brandCategories = brandAgg
-        .map((b) => ({ name: String(b._id || "").trim(), count: b.count }))
+        .map((b) => {
+          const name = String(b._id || "").trim();
+          return { name, count: b.count, img: imgByBrand[name.toUpperCase()] || "" };
+        })
         .filter((b) => b.name);
     }
   } catch (err) {
