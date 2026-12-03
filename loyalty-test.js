@@ -22,7 +22,15 @@ async function main() {
   const user = await User.findOne({ email: EMAIL });
   if (!user) { log("NO TEST USER — register it on the site first:", EMAIL); }
   else {
-    log("test user:", String(user._id), "| balance:", user.loyaltyPoints);
+    log("test user:", String(user._id), "| balance:", user.loyaltyPoints, "| verified:", user.isVerified);
+
+    if (MODE === "verify") {
+      user.isVerified = true;
+      user.verifyCode = undefined;
+      user.verifyCodeExpire = undefined;
+      await user.save();
+      log("test user marked verified");
+    }
 
     if (MODE === "seed") {
       await LoyaltyTransaction.deleteMany({ user: user._id });
