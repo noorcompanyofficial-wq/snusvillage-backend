@@ -21,10 +21,10 @@
 .v4-wrap { width: min(100% - 96px, 1280px); margin: 0 auto; }
 
 /* ========================
-   HEADER: HALF BLUE / HALF RED
+   HEADER: SOLID DARK NAVY
    ======================== */
 .header .navbar {
-  background: linear-gradient(90deg, #123b8a 50%, #b41232 50%) !important;
+  background: #0e1a2b !important;
   border-bottom: none !important;
   box-shadow: 0 4px 28px rgba(7, 18, 37, 0.3) !important;
   backdrop-filter: none !important;
@@ -51,6 +51,16 @@
 }
 .header .header-search input::placeholder {
   color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Header actions — gold accent on navy */
+.header .header-search button {
+  background: #d4a017 !important;
+  color: #0e1a2b !important;
+}
+.header .header-cart,
+.header .customer-nav__link {
+  background: #d4a017 !important;
+  color: #0e1a2b !important;
 }
 
 /* ---- Mega menu text fix ----
