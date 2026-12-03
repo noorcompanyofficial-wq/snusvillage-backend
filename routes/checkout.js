@@ -6,6 +6,14 @@ const Order = require("../models/order");
 const Product = require("../models/Products");
 const DiscountCode = require("../models/DiscountCode");
 const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
+const {
+  handDeliveryFeeFor,
+  totalCansInCart,
+  checkHandDelivery,
+  HAND_DELIVERY_LABEL,
+  OUTSIDE_RADIUS_MESSAGE,
+  INVALID_POSTCODE_MESSAGE,
+} = require("../utils/handDelivery");
 const StoreSettings = require("../models/StoreSettings");
 const Address = require("../models/Address");
 const { sendOrderToRoyalMail } = require("../utils/royalMail");
@@ -82,8 +90,8 @@ function getParcel2GoCheckoutLabel() {
 
 function getDeliveryServiceLabel(fulfilmentMethod, deliveryService) {
   if (fulfilmentMethod === "click_collect") return "Click & Collect";
-  if (usesParcel2Go()) return getParcel2GoCheckoutLabel();
-  return deliveryService === "next_day" ? "Royal Mail Next Day" : "Standard Delivery";
+  // Postal delivery was removed on 3 Dec 2026 — delivery means Hand Delivery.
+  return HAND_DELIVERY_LABEL;
 }
 
 function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryService = "standard") {
@@ -99,12 +107,9 @@ function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryServic
   let shipping = 0;
 
   if (fulfilmentMethod !== "click_collect") {
-    shipping =
-      deliveryService === "next_day"
-        ? nextDayShippingFee
-        : subtotal >= freeShippingThreshold
-          ? 0
-          : standardShippingFee;
+    // Hand Delivery only (postal delivery removed 3 Dec 2026):
+    // £4.99 for any order size, free when the cart holds 100+ cans.
+    shipping = handDeliveryFeeFor(totalCansInCart(cart));
   }
 
   const total = subtotal + shipping;
@@ -305,11 +310,12 @@ async function createExpressQuote(
   productId = "",
   requestedQuantity = 1
 ) {
-  if (!["standard", "next_day"].includes(deliveryService)) {
-    throw new CheckoutError("Please select a valid delivery service.");
-  }
-  if (usesParcel2Go() && deliveryService !== "standard") {
-    throw new CheckoutError("Next-day delivery is not available for the selected Parcel2Go service.");
+  // Postal delivery was removed on 3 Dec 2026 — the only delivery is
+  // Hand Delivery. Older clients may still send "standard"; treat it
+  // as hand delivery.
+  if (deliveryService === "standard") deliveryService = "hand_delivery";
+  if (deliveryService !== "hand_delivery") {
+    throw new CheckoutError("Postal delivery is no longer available. We offer Hand Delivery within 2 miles of Edgware Road, or Click & Collect.");
   }
 
   let cart;
@@ -361,24 +367,15 @@ async function createExpressQuote(
     throw new CheckoutError(totals.discountResult.message);
   }
 
-  const standardShipping =
-    totals.subtotal >= totals.freeShippingThreshold ? 0 : totals.standardShippingFee;
   const baseAfterDiscount = Math.max(0, totals.subtotal - totals.discountAmount);
-    const shippingOptions = [
+  const shippingOptions = [
     {
-      id: "standard",
-      label: usesParcel2Go() ? getParcel2GoCheckoutLabel() : "Standard delivery",
-      description: standardShipping === 0 ? "Free UK delivery" : usesParcel2Go() ? "UK courier delivery booked through Parcel2Go" : "Standard UK delivery",
-      amount: { currency: "GBP", value: standardShipping.toFixed(2) },
-      selected: deliveryService === "standard",
+      id: "hand_delivery",
+      label: "Hand Delivery",
+      description: totals.shipping === 0 ? "Free — 100+ cans" : "Within 2 miles of Edgware Road",
+      amount: { currency: "GBP", value: totals.shipping.toFixed(2) },
+      selected: true,
     },
-    ...(!usesParcel2Go() ? [{
-      id: "next_day",
-      label: "Royal Mail Next Day",
-      description: `Order before ${totals.nextDayDeliveryCutoff}`,
-      amount: { currency: "GBP", value: totals.nextDayShippingFee.toFixed(2) },
-      selected: deliveryService === "next_day",
-    }] : []),
   ];
 
   return {
@@ -395,12 +392,7 @@ async function createExpressQuote(
         label: "Snus Village",
         amount: {
           currency: "GBP",
-          value: (
-            baseAfterDiscount +
-            (deliveryService === "next_day"
-              ? totals.nextDayShippingFee
-              : standardShipping)
-          ).toFixed(2),
+          value: (baseAfterDiscount + totals.shipping).toFixed(2),
         },
       },
     },
@@ -554,7 +546,7 @@ async function finalisePaidOrder(order) {
     );
   }
 
-  if (order.fulfilment?.method === "click_collect") {
+  if (order.fulfilment?.method === "click_collect" || order.fulfilment?.deliveryService === "hand_delivery") {
     order.royalMail = {
       ...order.royalMail,
       synced: false,
@@ -562,7 +554,9 @@ async function finalisePaidOrder(order) {
       orderReference: "",
       trackingNumber: "",
       syncStatus: "not_sent",
-      syncError: "Click & Collect order - Royal Mail not required.",
+      syncError: order.fulfilment?.method === "click_collect"
+        ? "Click & Collect order - Royal Mail not required."
+        : "Hand Delivery order - courier not required.",
       syncedAt: null,
     };
 
@@ -650,15 +644,11 @@ async function prepareOrder(req) {
   const fulfilmentMethod = req.body.fulfilmentMethod;
   const isClickCollect = fulfilmentMethod === "click_collect";
 
-  if (!isClickCollect && !["standard", "next_day"].includes(req.body.deliveryService)) {
-    throw new CheckoutError("Please select a valid delivery service.");
+  if (!isClickCollect && !["standard", "hand_delivery"].includes(req.body.deliveryService)) {
+    throw new CheckoutError("Postal delivery is no longer available. Please choose Hand Delivery or Click & Collect.");
   }
 
-  if (!isClickCollect && usesParcel2Go() && req.body.deliveryService !== "standard") {
-    throw new CheckoutError("Please select the available Parcel2Go delivery service.");
-  }
-
-  const deliveryService = isClickCollect ? "standard" : req.body.deliveryService;
+  const deliveryService = isClickCollect ? "standard" : "hand_delivery";
   const settings = await getCheckoutStoreSettings();
   const { subtotal, shipping, discountAmount, total, discountResult } =
     await calculateCheckoutTotals(req, cart, fulfilmentMethod, deliveryService);
@@ -671,6 +661,15 @@ async function prepareOrder(req) {
     requireCheckoutField(req.body.address, "Please enter your delivery address.");
     requireCheckoutField(req.body.city, "Please enter your delivery city.");
     requireCheckoutField(req.body.postcode, "Please enter your delivery postcode.");
+
+    // Hand Delivery is only offered within 2 miles of Edgware Road —
+    // checked here on the server from the delivery postcode.
+    const handCheck = await checkHandDelivery(req.body.postcode);
+    if (!handCheck.ok) {
+      throw new CheckoutError(
+        handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
+      );
+    }
   }
 
   const orderItems = cart.items
@@ -878,6 +877,14 @@ router.post("/express/create-order", async (req, res) => {
 
     if (!["GB", "GBR"].includes(countryCode)) {
       throw new CheckoutError("Express delivery is currently available only in the United Kingdom.");
+    }
+
+    // Express orders are Hand Delivery too — same 2-mile check.
+    const handCheck = await checkHandDelivery(delivery.postcode);
+    if (!handCheck.ok) {
+      throw new CheckoutError(
+        handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
+      );
     }
 
     const productId = String(req.body.productId || "").trim();
