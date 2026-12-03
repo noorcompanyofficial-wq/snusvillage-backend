@@ -171,12 +171,12 @@ async function sendAdminOrderEmail(order) {
     ? `
 IMPORTANT:
 CLICK & COLLECT ORDER.
-DO NOT SEND TO ROYAL MAIL.
+DO NOT SEND OUT FOR DELIVERY.
 CUSTOMER COLLECTS FROM EDGWARE ROAD ONLY.
 `.trim()
     : `
-Delivery order.
-Royal Mail fulfilment applies.
+Hand delivery order.
+Deliver by hand within 2 miles of Edgware Road (W2 2HX).
 `.trim();
 
   const text = `
@@ -209,12 +209,6 @@ Status: ${order.sumup?.status || "N/A"}
 Checkout ID: ${order.sumup?.checkoutId || "N/A"}
 Reference: ${order.sumup?.checkoutReference || "N/A"}
 Paid at: ${order.sumup?.paidAt ? new Date(order.sumup.paidAt).toLocaleString("en-GB") : "N/A"}
-
-Royal Mail:
-Status: ${order.royalMail?.syncStatus || "not_sent"}
-ID: ${order.royalMail?.orderIdentifier || "N/A"}
-Reference: ${order.royalMail?.orderReference || "N/A"}
-Error: ${order.royalMail?.syncError || "N/A"}
 `.trim();
 
   await transporter.sendMail({
@@ -244,7 +238,7 @@ async function sendCustomerShippingEmail(order) {
   const trackingText = trackingNumber
     ? `Tracking number: ${trackingNumber}`
     : royalMailReference
-      ? `Royal Mail reference: ${royalMailReference}`
+      ? `Delivery reference: ${royalMailReference}`
       : "Tracking information is not available yet. If tracking is added later, we will update you where possible.";
 
   const text = `
