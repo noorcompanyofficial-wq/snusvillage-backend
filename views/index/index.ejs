@@ -59,7 +59,7 @@
     <link rel="stylesheet" href="/css/age-gate.css?v=agepopup-20261203" />
     <link rel="stylesheet" href="/css/promo-popup.css?v=v4-20260725" />
     <link rel="stylesheet" href="/css/landing.css?v=navygold-20261203" />
-    <link rel="stylesheet" href="/css/landing-v4.css?v=navy2-20261203" />
+    <link rel="stylesheet" href="/css/landing-v4.css?v=megafix-20261203" />
 
     <!-- Footer preloaded -->
     <link
@@ -121,6 +121,8 @@
       .sv36-card__ph{flex:none;width:104px;height:96px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:8px;box-shadow:0 6px 16px rgba(0,0,0,.22);position:relative;z-index:1;transition:transform .25s ease}
       .sv36-card__img{max-height:80px;max-width:88px;width:auto;height:auto;object-fit:contain}
       .sv36-card:hover .sv36-card__ph{transform:scale(1.06)}
+      .sv36-card__ph--dark{background:#0e1a2b}
+      .sv36-card__ph--black{background:#000}
       @media (max-width:1020px){.sv36-grid{grid-template-columns:repeat(3,1fr)}}
       @media (max-width:720px){.sv36-grid{grid-template-columns:repeat(2,1fr)}.sv36-card{min-height:104px;padding:14px 12px}.sv36-card__ph{width:88px;height:80px}.sv36-card__img{max-height:64px;max-width:72px}.sv36-card__name{font-size:.98rem}}
     </style>
@@ -531,7 +533,12 @@
                 <span class="sv36-card__sub"><%= c.count %> varieties</span>
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
-              <% if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
+              <%
+                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png', 'VELO':'velo.jpg', 'RUSH':'rush.png', 'SIBERIA':'siberia.webp', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.webp' };
+                const logoFile = logos[cu];
+                const phMod = cu === 'NIC NAC' ? ' sv36-card__ph--dark' : (cu === 'GARANT' ? ' sv36-card__ph--black' : '');
+              %>
+              <% if (logoFile) { %><span class="sv36-card__ph<%= phMod %>"><img class="sv36-card__img" src="/images/brands/<%= logoFile %>" alt="<%= c.name %> logo" loading="lazy" decoding="async" /></span><% } else if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
             </a>
             <% }); %>
           </div>
