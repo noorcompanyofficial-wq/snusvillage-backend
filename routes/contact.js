@@ -79,4 +79,42 @@ router.post("/", contactLimiter, async (req, res) => {
   }
 });
 
+// POST /contact/direct — direct message from the website chat panel (JSON).
+// Customer leaves their phone number; the shop replies on WhatsApp.
+router.post("/direct", contactLimiter, async (req, res) => {
+  try {
+    const name = String(req.body.name || "").trim().slice(0, 80);
+    const phone = String(req.body.phone || "").trim().slice(0, 30);
+    const message = String(req.body.message || "").trim().slice(0, 2000);
+
+    if (!phone || phone.replace(/\D/g, "").length < 7 || !message) {
+      return res.status(400).json({ ok: false, message: "Please add your phone number and a message." });
+    }
+
+    const doc = {
+      name: name || "Website visitor",
+      email: "no-email@snusvillage.com",
+      phone,
+      subject: "Website direct message — reply on WhatsApp",
+      message,
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      await Contact.create(doc).catch((e) => console.log("Direct message save failed:", e.message));
+    }
+
+    try {
+      await sendEmail(doc);
+    } catch (mailError) {
+      console.log("Direct message email failed:", mailError.message);
+      return res.status(502).json({ ok: false, message: "Could not send just now — please try WhatsApp instead." });
+    }
+
+    return res.json({ ok: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ ok: false, message: "Something went wrong — please try WhatsApp instead." });
+  }
+});
+
 module.exports = router;
