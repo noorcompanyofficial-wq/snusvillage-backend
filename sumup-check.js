@@ -19,6 +19,8 @@ async function main() {
       const me = await meRes.json().catch(() => ({}));
       if (meRes.ok) {
         log("merchant_code_matches_env:", me.merchant_code === merchantCode);
+        log("true_merchant_code:", me.merchant_code);
+        log("account_name:", me.name || (me.account && me.account.name) || "");
         log("account_type:", me.account && me.account.type);
         log("country:", me.country);
       } else {
