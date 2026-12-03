@@ -197,7 +197,7 @@
       <% } else if (loyalty.balancePounds > 0) { %>
       <form action="/checkout/apply-points" method="POST" class="discount-row">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <input type="number" name="pointsPounds" min="1" max="<%= loyalty.balancePounds %>" step="1" placeholder="Points: <%= loyalty.balance %> (&pound;<%= loyalty.balancePounds %> available)">
+        <input type="number" name="pointsPounds" min="1" max="<%= loyalty.balancePounds %>" step="1" value="<%= loyalty.balancePounds %>" placeholder="Pounds to use (&pound;1 = 100 points)">
         <button type="submit">Use Points</button>
       </form>
       <div class="checkout-discount-error" style="color:#5b6b7f;">You have <%= loyalty.balance %> loyalty points &mdash; 100 points = &pound;1 off.</div>
@@ -222,15 +222,16 @@
       <strong>-£<%= mixAndMatch.amount.toFixed(2) %></strong>
     </div>
     <% } %>
-    <div class="checkout-total-row checkout-discount-total" id="checkoutDiscountRow" <%= discountAmount && discountAmount > 0 ? "" : "hidden" %>>
+    <% const codeOnlyDiscount = Math.max(0, (discountAmount || 0) - ((typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.amount || 0) : 0)); %>
+    <div class="checkout-total-row checkout-discount-total" id="checkoutDiscountRow" <%= codeOnlyDiscount > 0 ? "" : "hidden" %>>
       <span>Discount</span>
-      <strong id="checkoutDiscountAmount">-£<%= discountAmount.toFixed(2) %></strong>
+      <strong id="checkoutDiscountAmount">-£<%= codeOnlyDiscount.toFixed(2) %></strong>
     </div>
 
     <% if (typeof loyalty !== "undefined" && loyalty && loyalty.pointsDiscount > 0) { %>
     <div class="checkout-total-row checkout-discount-total">
-      <span>Loyalty points (<=% loyalty.pointsUsed %> points)</span>
-      <strong>-&pound;<=% loyalty.pointsDiscount.toFixed(2) %></strong>
+      <span>Loyalty points (<%= loyalty.pointsUsed %> points)</span>
+      <strong>-&pound;<%= loyalty.pointsDiscount.toFixed(2) %></strong>
     </div>
     <% } %>
 
