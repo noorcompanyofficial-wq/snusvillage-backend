@@ -7,6 +7,22 @@ const checkoutBtn = document.querySelector(".checkout-btn");
 const cartClearBtn = document.getElementById("cartClearBtn");
 const cartNavbar = document.querySelector(".cart-navbar");
 
+const CART_TINT = [
+  [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
+  [/strawberry|raspberry|cherry|berry|berries|bubblegum/i, '#c2274b'],
+  [/watermelon/i, '#ef5d7a'],
+  [/tropical|mango|pineapple|peach|passion/i, '#e8833a'],
+  [/cola|coffee|caramel/i, '#5b3a29'],
+  [/apple/i, '#3d9950'],
+  [/energy/i, '#2563eb'],
+  [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
+];
+const CART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+function cartTint(p) { const hay = (((p && p.flavour) || '') + ' ' + ((p && p.name) || '')); for (const [re, c] of CART_TINT) if (re.test(hay)) return c; return CART_BRAND[((p && p.brand) || '').toUpperCase()] || '#31435c'; }
+function cartThumb(p) { return (p.images && p.images.length) ? `<img src="${p.images[0]}" alt="${p.name}" />` : `<span class="sv-art__thumb" style="background:${cartTint(p)}">${(p.brand || 'S')[0].toUpperCase()}</span>`; }
+function headerBadge(n) { const b = document.getElementById("svCartCount"); if (!b) return; b.textContent = n; b.hidden = n <= 0; }
+
+
 function getFinalPrice(p) {
   return p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
 }
@@ -66,6 +82,7 @@ document.addEventListener("click", async (e) => {
     document.dispatchEvent(new CustomEvent("cart:added", { detail: { ok: res.ok, ...data } }));
 
     if (res.ok) {
+      headerBadge((parseInt((document.getElementById("svCartCount") || {}).textContent || "0", 10) || 0) + quantity);
       cart?.classList.add("active");
       overlay?.classList.add("active");
       loadCart();
@@ -98,6 +115,7 @@ function renderCart(items) {
     cartContainer.innerHTML = `<h3 style="text-align:center;margin-top:50px;color:#6b7a99;">YOUR BAG IS EMPTY</h3>`;
     subtotalEl.textContent = "£0.00";
     cartCount.textContent = "0";
+    headerBadge(0);
     if (checkoutBtn) checkoutBtn.style.display = "none";
     if (cartClearBtn) cartClearBtn.style.display = "none";
     return;
@@ -111,7 +129,7 @@ function renderCart(items) {
 
     cartContainer.innerHTML += `
       <div class="cart-item">
-        <img src="${p.images?.[0] || ""}" alt="${p.name}" />
+        ${cartThumb(p)}
         <div class="cart-info">
           <h4>${p.name}</h4>
           <span class="cart-price">£${getFinalPrice(p).toFixed(2)}</span>
@@ -130,6 +148,7 @@ function renderCart(items) {
 
   subtotalEl.textContent = "£" + subtotal.toFixed(2);
   cartCount.textContent = items.reduce((sum, i) => sum + i.quantity, 0);
+  headerBadge(items.reduce((sum, i) => sum + i.quantity, 0));
 
   if (checkoutBtn) checkoutBtn.style.display = "block";
   if (cartClearBtn) cartClearBtn.style.display = "block";
