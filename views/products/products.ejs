@@ -155,6 +155,14 @@
           <span class="pd2-price-per">per can</span>
         </div>
 
+        <% if (Number(activePrice) === 5) { %>
+        <div class="pd2-mixmatch" style="margin:10px 0;padding:10px 12px;border:1px solid #d4af37;border-radius:10px;background:#fffbe6;">
+          <strong>Mix &amp; Match — save across all brands</strong>
+          <div style="font-size:13px;margin-top:4px;">1 for &pound;5 &middot; 2 for &pound;9 &middot; 3 for &pound;12 &middot; 10 for &pound;38 &middot; 100 for &pound;350</div>
+          <div style="font-size:13px;color:#555;">Mix any brands and flavours in your cart — the bundle price applies automatically. E.g. any 3 cans = &pound;12, any 10 cans = &pound;38.</div>
+        </div>
+        <% } %>
+
         <% if (inStock) { %>
           <% if (bundleQuantities.length > 1) { %>
             <fieldset class="pd2-qty-options">
