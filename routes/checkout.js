@@ -684,7 +684,7 @@ async function prepareOrder(req) {
 
   const deliveryService = isClickCollect ? "standard" : "hand_delivery";
   const settings = await getCheckoutStoreSettings();
-  const { subtotal, shipping, discountAmount, total, discountResult } =
+  const { subtotal, shipping, discountAmount, total, discountResult, loyalty } =
     await calculateCheckoutTotals(req, cart, fulfilmentMethod, deliveryService);
 
   if (!discountResult.ok) {
@@ -721,7 +721,7 @@ async function prepareOrder(req) {
       };
     });
 
-  return Order.create({
+  const order = await Order.create({
     user: getUserId(req),
     sessionId: req.session?.cartId || "",
     customer: {
@@ -753,10 +753,32 @@ async function prepareOrder(req) {
       value: discountResult.discount ? discountResult.discount.value : 0,
       amount: discountAmount,
     },
+    loyalty: {
+      pointsRedeemed: loyalty ? loyalty.pointsUsed : 0,
+      pointsDiscount: loyalty ? loyalty.pointsDiscount : 0,
+      pointsEarned: 0,
+      pointsAwarded: false,
+      pointsReturned: false,
+    },
     total,
     paymentStatus: "pending",
     orderStatus: "new",
   });
+
+  if (loyalty && loyalty.pointsUsed > 0) {
+    const redeemed = await redeemPoints(order.user, loyalty.pointsUsed, order._id);
+    if (!redeemed) {
+      order.paymentStatus = "failed";
+      await order.save();
+      throw new CheckoutError("Your loyalty points balance changed. Please try again.");
+    }
+  }
+
+  if (req.session) {
+    req.session.loyaltyPounds = 0;
+  }
+
+  return order;
 }
 
 router.get("/", async (req, res, next) => {
