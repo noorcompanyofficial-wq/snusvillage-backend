@@ -1,9 +1,9 @@
 // Mix & Match FIXED bundle pricing — Snus Village online (v2, 3 Dec 2026).
 // Replaces the old percentage tiers. Prices are the in-store prices:
-//   1 can £5 · 2 for £9 · 3 for £12 · 10 for £38 · 100 for £350
+//   1 can £5 · 2 for £9 · 3 for £12 · 5 for £20 · 10 for £38 · 50 for £180 · 100 for £350
 // The cart total for any quantity is the CHEAPEST mix of those bundles
 // (worked out exactly with a small dynamic-programming pass), e.g.
-//   4 = 3+1 £17 · 5 = 3+2 £21 · 6 = 3+3 £24 · 9 = 3+3+3 £36 · 20 = 10+10 £76
+//   4 = 3+1 £17 · 5 = £20 tier · 6 = 3+3 £24 · 8 = 5+3 £32 · 9 = 3+3+3 £36 · 20 = 10+10 £76 · 60 = 50+10 £218
 //
 // Only £5 cans take part. A can whose unit price is not £5 (today that is
 // SIBERIA Red at £7.99, which Hai wants kept at £7.99) is charged at its
@@ -13,7 +13,9 @@
 // from this one file.
 const MIX_AND_MATCH_BUNDLES = [
   { cans: 100, price: 350 },
+  { cans: 50, price: 180 },
   { cans: 10, price: 38 },
+  { cans: 5, price: 20 },
   { cans: 3, price: 12 },
   { cans: 2, price: 9 },
   { cans: 1, price: 5 },
