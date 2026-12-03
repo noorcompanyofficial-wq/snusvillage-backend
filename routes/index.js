@@ -35,8 +35,8 @@ router.get("/", async (req, res) => {
         isActive: { $ne: false },
         brand: { $regex: "^nordic", $options: "i" },
       })
-        .sort({ isBestSeller: -1, updatedAt: -1 })
-        .limit(4)
+        .sort({ name: 1 })
+        .limit(8)
         .lean();
     }
   } catch (err) {
