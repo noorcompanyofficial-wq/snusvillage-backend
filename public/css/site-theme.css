@@ -2379,9 +2379,18 @@ main {
 .page-shell { background: transparent; }
 .nav-links.active,
 .nav-links.is-open { background: rgba(7, 18, 37, 0.98); border-color: rgba(255,255,255,0.1); }
-.header .nav-mega__inner { background: #0d1e3d; border-color: rgba(255,255,255,0.08); }
-.header .nav-mega__grid a { color: #f1f5f9; background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
-.header .nav-mega__grid a:hover { color: #ffffff; background: linear-gradient(135deg, #153fb8, #c91f36); }
+.header .nav-mega__inner { background: #0e1a2b; border: 1px solid rgba(212,160,23,0.35); box-shadow: 0 24px 80px rgba(3,8,16,0.45); }
+.header .nav-mega__intro { background: #081120; border: 1px solid rgba(255,255,255,0.06); color: #ffffff; }
+.header .nav-mega__intro span { background: #d4a017; color: #0e1a2b; }
+.header .nav-mega__intro h3 { color: #ffffff; }
+.header .nav-mega__intro p { color: rgba(255,255,255,0.72); }
+.header .nav-mega__intro a { background: #d4a017; color: #0e1a2b !important; }
+.header .nav-mega__grid a { color: #ffffff; background: #16283f; border-color: rgba(255,255,255,0.08); }
+.header .nav-mega__grid a::after { color: #d4a017; }
+.header .nav-mega__grid a:hover { color: #0e1a2b; background: #d4a017; }
+.header .nav-mega__grid a:hover::after { color: #0e1a2b; }
+.header .nav-mega__grid--brands a small { color: #d4a017; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+.header .nav-mega__grid--brands a:hover small { color: #0e1a2b; }
 /* ===== DARK NAVY THEME END ===== */
 
 /* ===== MOBILE HEADER FIT (v19) ===== */
