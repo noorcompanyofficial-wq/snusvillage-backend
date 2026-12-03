@@ -63,25 +63,33 @@
   color: #0e1a2b !important;
 }
 
-/* ---- Mega menu text fix ----
-   The mega panel is white; grid links have near-white text which is invisible.
-   Override to dark navy text on light grey tiles so they're legible. */
+/* ---- Mega menu: navy tiles, white text, gold arrows (matches the navy panel) ---- */
 .header .nav-mega__grid a {
-  color: var(--v4-navy) !important;
-  background: var(--v4-grey) !important;
-  border-color: var(--v4-border) !important;
+  color: #ffffff !important;
+  background: #16283f !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 .header .nav-mega__grid a:hover {
-  color: var(--v4-red) !important;
-  background: #ffffff !important;
-  border-color: var(--v4-red) !important;
+  color: #0e1a2b !important;
+  background: #d4a017 !important;
+  border-color: transparent !important;
 }
 .header .nav-mega__grid a::after {
-  color: var(--v4-red) !important;
+  color: #d4a017 !important;
+}
+.header .nav-mega__grid a:hover::after {
+  color: #0e1a2b !important;
+}
+.header .nav-mega__grid--brands a small {
+  color: #d4a017 !important;
+}
+.header .nav-mega__grid--brands a:hover small {
+  color: #0e1a2b !important;
 }
 /* Strength grid has nested strong/small — keep them readable */
 .header .nav-mega__grid a strong { color: inherit !important; }
-.header .nav-mega__grid a small  { color: var(--v4-muted) !important; }
+.header .nav-mega__grid a small  { color: rgba(255,255,255,0.75) !important; }
+.header .nav-mega__grid a:hover small { color: rgba(14,26,43,0.8) !important; }
 
 /* ---- Page wrapper reset (no card-style shell in V4) ---- */
 .v4-main { display: block; }
