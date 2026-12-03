@@ -288,6 +288,8 @@
         .sv2-howto__img{width:100%;border-radius:22px;box-shadow:0 18px 40px rgba(14,26,43,.14);display:block}
         .sv2-hero__chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
         .sv2-chip{background:rgba(255,255,255,.92);color:#0e1a2b;border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:600}
+        .sv2-chip--tap{border:0;cursor:pointer;font-family:inherit}
+        button.sv2-chip--tap:hover,a.sv2-chip--tap:hover{background:#fff}
         .sv7-nordic{background:#0b1526;padding:84px 0;text-align:center}
         .sv7-nordic__mark{color:#fff;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.42em;font-size:clamp(1.05rem,3.4vw,1.6rem);text-indent:.42em}
         .sv7-nordic__h{color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(1.7rem,4vw,2.6rem);margin:.3em 0 0}
@@ -374,9 +376,9 @@
             </div>
             <div class="sv2-hero__rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 5.0 on Google — Oxford Street shop</div>
             <div class="sv2-hero__chips">
-              <span class="sv2-chip">Hand delivery today — 2 miles</span>
-              <span class="sv2-chip">Click &amp; Collect — free</span>
-              <span class="sv2-chip">5 London shops</span>
+              <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="coverage">Hand delivery today — 2 miles</button>
+              <a class="sv2-chip sv2-chip--tap" href="/shop?mix=1" style="text-decoration:none">Click &amp; Collect — free</a>
+              <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="shops">5 London shops</button>
             </div>
           </div>
         </div>
@@ -791,6 +793,90 @@
     </script>
 
   
+
+  <!-- Shop maps modal (delivery coverage + all shops) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    .svmap-overlay{position:fixed;inset:0;z-index:1300;background:rgba(7,18,37,.66);display:none;align-items:flex-end;justify-content:center}
+    .svmap-overlay.open{display:flex}
+    .svmap-card{background:#fff;width:min(96vw,640px);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 22px;font-family:"Optimistic AI VF",system-ui,sans-serif}
+    @media (min-width:821px){.svmap-overlay{align-items:center}.svmap-card{border-radius:20px}}
+    .svmap-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .svmap-head h3{margin:0;font-size:1.15rem;color:#0e1a2b}
+    .svmap-close{background:#eef2f7;border:0;border-radius:999px;width:36px;height:36px;font-size:20px;cursor:pointer;color:#0e1a2b}
+    #svMap{height:340px;border-radius:14px;margin-top:12px;background:#e8edf3}
+    .svmap-status{margin:12px 2px 0;color:#33415c;font-size:.95rem;line-height:1.5}
+    .svmap-locate{margin-top:10px;background:#0e1a2b;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:.92rem}
+    .svmap-list{margin:12px 0 0;padding:0;list-style:none}
+    .svmap-list li{padding:9px 2px;border-top:1px solid #edf1f6;color:#33415c;font-size:.94rem}
+    .svmap-list b{color:#0e1a2b}
+  </style>
+  <div class="svmap-overlay" id="svMapOverlay" role="dialog" aria-label="Snus Village map">
+    <div class="svmap-card">
+      <div class="svmap-head"><h3 id="svMapTitle">Map</h3><button class="svmap-close" id="svMapClose" type="button" aria-label="Close map">&times;</button></div>
+      <div id="svMap"></div>
+      <p class="svmap-status" id="svMapStatus"></p>
+      <button class="svmap-locate" id="svMapLocate" type="button" style="display:none">Use my location</button>
+      <ul class="svmap-list" id="svMapList" style="display:none"></ul>
+    </div>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function(){
+      var SHOP={lat:51.51597,lng:-0.164735};
+      var SHOPS=[
+        {name:"Oxford Street",addr:"Central London",lat:51.5149,lng:-0.1440},
+        {name:"Edgware Road",addr:"89 Edgware Road, London W2 2HX",lat:SHOP.lat,lng:SHOP.lng},
+        {name:"Camden Town",addr:"North London",lat:51.5390,lng:-0.1426},
+        {name:"Angel",addr:"Islington",lat:51.5320,lng:-0.1058},
+        {name:"Soho",addr:"Central London",lat:51.5136,lng:-0.1365}
+      ];
+      var overlay=document.getElementById("svMapOverlay"),title=document.getElementById("svMapTitle"),
+          status=document.getElementById("svMapStatus"),locateBtn=document.getElementById("svMapLocate"),
+          list=document.getElementById("svMapList"),map=null,layer=null,circle=null;
+      function distMiles(a,b,c,d){var R=3958.8,toRad=function(x){return x*Math.PI/180;};var dLat=toRad(c-a),dLng=toRad(d-b);var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dLng/2)*Math.sin(dLng/2);return 2*R*Math.asin(Math.sqrt(h));}
+      function ensureMap(){if(map)return;map=L.map("svMap");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(map);layer=L.layerGroup().addTo(map);}
+      function openMap(mode){
+        ensureMap();layer.clearLayers();if(circle){circle.remove();circle=null;}
+        list.style.display="none";locateBtn.style.display="none";
+        if(mode==="coverage"){
+          title.textContent="Hand delivery — where we cover";
+          L.marker([SHOP.lat,SHOP.lng]).addTo(layer).bindPopup("<b>Snus Village — Edgware Road</b><br>89 Edgware Road, London W2 2HX").openPopup();
+          circle=L.circle([SHOP.lat,SHOP.lng],{radius:3218.69,color:"#b8860b",weight:2,fillColor:"#d4a017",fillOpacity:0.15}).addTo(map);
+          map.fitBounds(circle.getBounds());
+          status.textContent="The gold circle is our 2-mile hand-delivery area around Edgware Road. Tap below to check where you are.";
+          locateBtn.style.display="inline-block";
+        }else{
+          title.textContent="Our 5 London shops";
+          var pts=[];
+          SHOPS.forEach(function(sh){L.marker([sh.lat,sh.lng]).addTo(layer).bindPopup("<b>Snus Village — "+sh.name+"</b><br>"+sh.addr);pts.push([sh.lat,sh.lng]);});
+          map.fitBounds(pts,{padding:[24,24]});
+          status.textContent="Find the Snus Village nearest you — every shop has the full range at the same prices.";
+          list.innerHTML=SHOPS.map(function(sh){return "<li><b>"+sh.name+"</b> — "+sh.addr+"</li>";}).join("");
+          list.style.display="block";
+        }
+        overlay.classList.add("open");
+        setTimeout(function(){map.invalidateSize();},60);
+      }
+      document.querySelectorAll("[data-svmap]").forEach(function(el){el.addEventListener("click",function(){openMap(el.getAttribute("data-svmap"));});});
+      document.getElementById("svMapClose").addEventListener("click",function(){overlay.classList.remove("open");});
+      overlay.addEventListener("click",function(e){if(e.target===overlay)overlay.classList.remove("open");});
+      locateBtn.addEventListener("click",function(){
+        if(!navigator.geolocation){status.textContent="Your browser cannot share your location — but if your postcode is within 2 miles of W2 2HX, we can hand-deliver to you.";return;}
+        status.textContent="Finding you…";
+        navigator.geolocation.getCurrentPosition(function(pos){
+          var la=pos.coords.latitude,ln=pos.coords.longitude;
+          L.marker([la,ln]).addTo(layer).bindPopup("<b>You are here</b>").openPopup();
+          var d=distMiles(SHOP.lat,SHOP.lng,la,ln);
+          var dtxt=(Math.round(d*10)/10).toFixed(1);
+          if(d<=2){status.innerHTML="You are <b>"+dtxt+" miles</b> from our Edgware Road shop — <b>you are inside the hand-delivery area.</b> Hand delivery is &pound;4.99, and free on orders of 100+ cans.";}
+          else{status.innerHTML="You are <b>"+dtxt+" miles</b> from our Edgware Road shop — just outside the 2-mile hand-delivery area. <b>Click &amp; Collect from any shop is free</b>, or pop into your nearest Snus Village.";}
+          map.fitBounds([[SHOP.lat,SHOP.lng],[la,ln]],{padding:[30,30]});
+        },function(){status.textContent="We could not get your location. If your postcode is within 2 miles of W2 2HX, we can hand-deliver to you.";},{timeout:10000});
+      });
+    })();
+  </script>
+
   <!-- WhatsApp chat panel: start the chat on-site, continue in WhatsApp -->
   <style>
     .sv-wa{position:fixed;right:16px;bottom:20px;z-index:1200;display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;border:0;cursor:pointer;font:600 14px/1 "Optimistic AI VF",system-ui,sans-serif;padding:10px 16px 10px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
