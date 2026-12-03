@@ -21,7 +21,7 @@
     <div class="ch-inner">
       <div class="ch-text">
         <div class="ch-eye">Collection</div>
-        <h1 class="ch-title"><%= query?.brand ? query.brand : "All Nicotine Pouches" %></h1>
+        <h1 class="ch-title"><%= query?.brand || query?.category || "All Nicotine Pouches" %></h1>
         <p class="ch-sub">The UK&rsquo;s best selection of nicotine pouches in every strength. Tobacco-free, smoke-free &mdash; hand-delivered in London or collect in-store.</p>
         <div class="ch-stats">
           <div class="ch-stat"><strong><%= catalogueTotals.products %></strong><span>Products</span></div>
@@ -40,6 +40,23 @@
       <span>Shop All</span>
     </div>
   </div>
+
+  <% if (query?.brand || query?.category) { %>
+  <style>
+    .mm-banner{background:#0e1a2b;padding:16px 20px}
+    .mm-banner__inner{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
+    .mm-banner__text{color:#dbe4f0;font-size:.95rem}
+    .mm-banner__text strong{color:#fff}
+    .mm-banner__prices{color:#d4a017;font-weight:800;letter-spacing:.02em;font-size:.95rem}
+    @media (max-width:820px){.mm-banner__inner{justify-content:center;text-align:center}}
+  </style>
+  <div class="mm-banner">
+    <div class="mm-banner__inner">
+      <div class="mm-banner__text"><strong>Mix &amp; Match</strong> — mix this brand with any others. Bundle prices apply across everything.</div>
+      <div class="mm-banner__prices">1 for &pound;5 &middot; 2 for &pound;9 &middot; 3 for &pound;12 &middot; 10 for &pound;38 &middot; 100 for &pound;350</div>
+    </div>
+  </div>
+  <% } %>
 
   <div class="shop-wrap-v2">
 
