@@ -9,6 +9,7 @@ router.get("/", async (req, res) => {
   let featuredProducts = [];
   let nordicProducts = [];
   let brandCategories = [];
+  let mixProducts = [];
 
   try {
     if (HomepageContent.db.readyState === 1) {
@@ -40,6 +41,15 @@ router.get("/", async (req, res) => {
         .limit(40)
         .lean();
 
+      mixProducts = await Product.find({
+        isActive: { $ne: false },
+        brand: { $not: /^nordic/i },
+        nicotine: { $gt: 0 },
+      })
+        .sort({ nicotine: 1, brand: 1, name: 1 })
+        .limit(220)
+        .lean();
+
       const brandAgg = await Product.aggregate([
         { $match: { isActive: { $ne: false }, brand: { $nin: [null, ""] } } },
         { $group: { _id: "$brand", count: { $sum: 1 } } },
@@ -63,6 +73,7 @@ router.get("/", async (req, res) => {
     featuredProducts,
     nordicProducts,
     brandCategories,
+    mixProducts,
   });
 });
 
