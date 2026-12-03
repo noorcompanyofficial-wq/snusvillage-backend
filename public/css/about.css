@@ -1,12 +1,13 @@
 /* ==============================================
    ABOUT PAGE — V4 design system
-   Navy #071225, Red #b41232, Blue #123b8a
+   Navy #0e1a2b, Gold #d4a017 — light concept (3 Dec 2026)
    Montserrat 800/900, sharp corners
    ============================================== */
 
 :root {
-  --ab-navy:   #071225;
-  --ab-red:    #b41232;
+  --ab-navy:   #0e1a2b;
+  --ab-red:    #b8860b;
+  --ab-gold:   #d4a017;
   --ab-blue:   #123b8a;
   --ab-grey:   #f4f6fa;
   --ab-border: #e8ecf4;
@@ -21,7 +22,8 @@
 
 /* ── Breadcrumb bar ── */
 .ab4-crumb {
-  background: var(--ab-navy);
+  background: #fff;
+  border-bottom: 1px solid var(--ab-border);
   padding: 14px 0;
 }
 .ab4-crumb__nav {
@@ -33,15 +35,15 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.45);
+  color: var(--ab-muted);
 }
 .ab4-crumb__nav a {
-  color: rgba(255,255,255,0.55);
+  color: #42506a;
   text-decoration: none;
   transition: color 0.18s;
 }
-.ab4-crumb__nav a:hover { color: #fff; }
-.ab4-crumb__nav span:last-child { color: rgba(255,255,255,0.85); }
+.ab4-crumb__nav a:hover { color: var(--ab-navy); }
+.ab4-crumb__nav span:last-child { color: var(--ab-navy); }
 
 /* ── Shared eyebrow ── */
 .ab4-eyebrow {
@@ -60,7 +62,7 @@
   content: '';
   width: 20px;
   height: 2px;
-  background: var(--ab-red);
+  background: var(--ab-gold);
   flex-shrink: 0;
 }
 .ab4-eyebrow--dark {
@@ -120,20 +122,20 @@
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.ab4-btn--red    { background: var(--ab-red); color: #fff; }
-.ab4-btn--red:hover { background: #8a0d24; color: #fff; }
+.ab4-btn--red    { background: var(--ab-gold); color: var(--ab-navy); }
+.ab4-btn--red:hover { background: var(--ab-red); color: #fff; }
 .ab4-btn--outline {
   background: transparent;
-  color: #fff;
-  border: 2px solid rgba(255,255,255,0.35);
+  color: var(--ab-navy);
+  border: 2px solid rgba(14,26,43,0.35);
 }
-.ab4-btn--outline:hover { border-color: #fff; color: #fff; }
-.ab4-btn--white  { background: #fff; color: var(--ab-red); }
-.ab4-btn--white:hover { background: var(--ab-grey); color: var(--ab-red); }
+.ab4-btn--outline:hover { border-color: var(--ab-navy); color: var(--ab-navy); }
+.ab4-btn--white  { background: #fff; color: var(--ab-navy); }
+.ab4-btn--white:hover { background: var(--ab-grey); color: var(--ab-navy); }
 
 /* ── Hero ── */
 .ab4-hero {
-  background: var(--ab-navy);
+  background: linear-gradient(180deg, #ffffff 0%, var(--ab-grey) 100%);
   padding: 80px 0;
 }
 .ab4-hero__inner {
@@ -148,7 +150,7 @@
   font-weight: 900;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  color: #fff;
+  color: var(--ab-navy);
   margin: 0 0 24px;
 }
 .ab4-hero__copy h1 em {
@@ -158,7 +160,7 @@
 .ab4-hero__copy > p {
   font-size: 16px;
   line-height: 1.75;
-  color: rgba(255,255,255,0.6);
+  color: var(--ab-muted);
   max-width: 460px;
   margin: 0 0 36px;
 }
@@ -170,28 +172,29 @@
 
 /* Hero stat panel */
 .ab4-hero__panel {
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--ab-border);
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(14,26,43,0.08);
   padding: 40px;
 }
 .ab4-stat-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1px;
-  background: rgba(255,255,255,0.08);
+  background: var(--ab-border);
 }
 .ab4-stat {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 32px 28px;
-  background: rgba(255,255,255,0.04);
+  background: #fff;
 }
 .ab4-stat__num {
   font-family: var(--ab-sans);
   font-size: clamp(36px, 4vw, 52px);
   font-weight: 900;
-  color: #fff;
+  color: var(--ab-navy);
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -206,7 +209,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
+  color: var(--ab-muted);
 }
 
 /* ── Pillars ── */
@@ -265,14 +268,14 @@
   font-weight: 800;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--ab-red);
+  color: var(--ab-gold);
   margin-bottom: 32px;
 }
 .ab4-mission__eyebrow::before {
   content: '';
   width: 20px;
   height: 2px;
-  background: var(--ab-red);
+  background: var(--ab-gold);
 }
 .ab4-mission__quote {
   font-family: var(--ab-sans);
@@ -405,7 +408,7 @@
 
 /* ── CTA banner ── */
 .ab4-cta {
-  background: var(--ab-red);
+  background: var(--ab-navy);
   padding: 72px 0;
 }
 .ab4-cta__inner {
