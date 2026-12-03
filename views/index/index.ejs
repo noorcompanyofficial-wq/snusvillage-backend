@@ -433,6 +433,17 @@
         .sv7-card__price{color:#0e1a2b;font-weight:700;font-size:1.05rem}
         .sv7-card__btn{margin-top:auto;background:#111;color:#fff;width:100%;padding:12px 0;border-radius:6px;font-weight:700;font-size:.95rem}
         .sv7-nordic__cta{display:inline-flex;align-items:center;gap:8px;margin-top:34px;background:#fff;color:#0b1526;padding:14px 28px;border-radius:999px;font-weight:800;text-decoration:none}
+        .sv8-cuba{background:#0d0b08;padding:84px 0;text-align:center}
+        .sv8-cuba__mark{color:#d4a017;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.42em;font-size:clamp(1.05rem,3.4vw,1.6rem);text-indent:.42em}
+        .sv8-cuba__h{color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(1.7rem,4vw,2.6rem);margin:.3em 0 0}
+        .sv8-cuba__sub{color:#c9bda6;font-size:1.05rem;line-height:1.65;max-width:620px;margin:12px auto 0}
+        .sv8-cuba__sub strong{color:#d4a017}
+        .sv8-line{position:absolute;top:10px;left:10px;color:#0d0b08;background:#d4a017;font-size:.68rem;font-weight:800;letter-spacing:.14em;padding:4px 9px;border-radius:3px;z-index:2}
+        .sv8-line--black{background:#fff;color:#0d0b08}
+        .sv8-line--ninja{background:#17130c;color:#d4a017}
+        .sv8-card__btn{margin-top:auto;background:#d4a017;color:#0d0b08;width:100%;padding:12px 0;border-radius:6px;font-weight:800;font-size:.95rem}
+        .sv8-cuba__cta{display:inline-flex;align-items:center;gap:8px;margin-top:34px;background:#d4a017;color:#0d0b08;padding:14px 28px;border-radius:999px;font-weight:800;text-decoration:none}
+        @media (max-width:820px){.sv8-cuba{padding:52px 0}}
         .sv2-reviews{padding:84px 0;background:#fff}
         .sv-revc{position:relative;margin-top:34px}
         .sv-revc__viewport{overflow:hidden}
@@ -715,6 +726,40 @@
             <% }) %>
           </div>
           <a class="sv7-nordic__cta" href="/shop?category=NORDIC%20SPIRIT">Shop all <%= nordicProducts.length %> Nordic Spirit cans <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </section>
+      <% } %>
+
+
+      <!-- CUBA COLLECTION — black and gold -->
+      <% if (typeof cubaProducts !== 'undefined' && cubaProducts && cubaProducts.length) { %>
+      <%
+        const cubaLine = (name) => { const m = /CUBA\s+(WHITE|BLACK|NINJA)/i.exec(name || ''); return m ? m[1].toUpperCase() : 'CUBA'; };
+        const cubaShort = (name) => (name || '').replace(/^CUBA\s+(WHITE|BLACK|NINJA)\s*-\s*/i, '');
+      %>
+<section class="sv8-cuba" id="cuba">
+        <div class="sv2-wrap">
+          <div class="sv8-cuba__mark">CUBA &#10022; NICOTINE POUCHES</div>
+          <h2 class="sv8-cuba__h">The Collection</h2>
+          <p class="sv8-cuba__sub">All 56 cans — White 10.4mg, Ninja 15.6mg and Black 43mg. <strong>Every can &pound;5.00</strong>, and even less in bundles.</p>
+          <div class="sv7-grid">
+            <% cubaProducts.forEach((p) => { const cImg = p.images && p.images.length ? p.images[0] : null; const line = cubaLine(p.name); const tint = artTint(p); %>
+              <div class="sv7-card-wrap"><a class="sv7-card" href="/products/<%= p.slug || p._id %>">
+                <div class="sv7-card__img"<% if (!cImg) { %> style="background:<%= tint %>"<% } %>>
+                  <span class="sv8-line sv8-line--<%= line.toLowerCase() %>"><%= line %></span>
+                  <% if (cImg) { %><img src="<%= optimiseImageUrl(cImg, { width: 500 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" /><% } else { %><span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span><% } %>
+                </div>
+                <div class="sv7-card__body">
+                  <div class="sv7-card__name"><%= cubaShort(p.name) %></div>
+                  <div class="sv7-card__price">&pound;5.00<% if (p.nicotine) { %> &middot; <%= p.nicotine %> mg<% } %></div>
+                  <span class="sv8-card__btn">Shop Now</span>
+                </div>
+              </a>
+              <button type="button" class="v4-add v4-add--nordic" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
+            </div>
+            <% }) %>
+          </div>
+          <a class="sv8-cuba__cta" href="/shop?category=CUBA">Shop all <%= cubaProducts.length %> Cuba cans <i class="fa-solid fa-arrow-right"></i></a>
         </div>
       </section>
       <% } %>
