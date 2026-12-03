@@ -16,7 +16,7 @@
 
       const pageDescription = typeof description !== "undefined" && description
         ? description
-        : "Shop premium nicotine pouches and smoke-free alternatives from Snus Village. London retail support, age-restricted checkout and fast UK delivery.";
+        : "Shop premium nicotine pouches and smoke-free alternatives from Snus Village. London shops, hand delivery within 2 miles of Edgware Road, free Click & Collect and age-restricted checkout.";
 
       const pageUrl = typeof canonical !== "undefined" && canonical
         ? canonical
@@ -145,7 +145,7 @@
         </div>
         <div class="age-gate__trust">
           <div class="age-gate__trust-item"><i class="fa-solid fa-shield-halved"></i> Age-restricted products only</div>
-          <div class="age-gate__trust-item"><i class="fa-solid fa-truck-fast"></i> Fast UK delivery</div>
+          <div class="age-gate__trust-item"><i class="fa-solid fa-truck-fast"></i> Hand delivery in London</div>
           <div class="age-gate__trust-item"><i class="fa-solid fa-store"></i> London retail locations</div>
         </div>
       </div>
@@ -154,16 +154,12 @@
         <div class="age-gate__badge">18+ Only</div>
         <h1 class="age-gate__heading" id="ageModalTitle">Confirm<br>your <em>age.</em></h1>
         <p class="age-gate__desc">Snus Village sells age-restricted nicotine products. You must be 18 or over to browse and purchase. Formal age verification is required at checkout.</p>
-        <label class="age-gate__dob-label" for="ageDob">
-          <span>Date of birth</span>
-          <input id="ageDob" class="age-gate__dob-input" type="date" autocomplete="bday" required />
-        </label>
         <p class="age-gate__error" id="ageError" aria-live="polite"></p>
         <div class="age-gate__actions">
-          <button id="enterSite" class="age-gate__enter" type="button">Enter Site <i class="fa-solid fa-arrow-right"></i></button>
+          <button id="enterSite" class="age-gate__enter" type="button">I am 18 or over — Enter <i class="fa-solid fa-arrow-right"></i></button>
           <button id="exitSite" class="age-gate__exit" type="button">I am under 18 — exit</button>
         </div>
-        <p class="age-gate__note">Your age is verified once every 24 hours. We do not store your date of birth.</p>
+        <p class="age-gate__note">One tap — no date of birth needed. Your confirmation is remembered for 24 hours, and formal age verification takes place at checkout.</p>
       </div>
     </div>
     <div class="cookie-banner" id="cookieBanner">
