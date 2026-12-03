@@ -23,6 +23,19 @@
     product.flavour && `${product.flavour} flavour`,
     product.brand && `Made by ${product.brand}`,
   ].filter(Boolean);
+  const ART_TINT = [
+    [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
+    [/strawberry|raspberry|cherry|berry|berries|bubblegum/i, '#c2274b'],
+    [/watermelon/i, '#ef5d7a'],
+    [/tropical|mango|pineapple|peach|passion/i, '#e8833a'],
+    [/cola|coffee|caramel/i, '#5b3a29'],
+    [/apple/i, '#3d9950'],
+    [/energy/i, '#2563eb'],
+    [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
+  ];
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+  const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC)\s*/i, '').trim(); return (f || n).toUpperCase(); };
 %>
 
 <% if (typeof schema !== "undefined" && schema) { %>
@@ -55,7 +68,7 @@
     <div class="pd2-product">
       <!-- Gallery -->
       <div class="pd2-gallery">
-        <div class="pd2-gallery-main">
+        <div class="pd2-gallery-main"<% if (!productImages.length) { %> style="background:<%= artTint(product) %>"<% } %>>
           <div class="pd2-gallery-badges">
             <% if (product.isBestSeller) { %><span class="pd2-g-badge pd2-gb-hot">Best Seller</span><% } %>
             <% if (hasSalePrice) { %><span class="pd2-g-badge pd2-gb-sale">Sale</span><% } %>
@@ -73,7 +86,7 @@
               <button class="pd2-gallery-nav pd2-gallery-nav--next" type="button" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
             <% } %>
           <% } else { %>
-            <span style="color:var(--pd2-mu);font-size:12px;">No image</span>
+            <span class="sv-art__txt sv-art--lg"><span class="sv-art__fl"><%= artFlavour(product) %></span><span class="sv-art__mg"><%= product.nicotine ? product.nicotine + ' mg \u00b7 ' : '' %><%= pouchesPerCan %> pouches</span></span>
           <% } %>
 
           <div class="pd2-gallery-strip pd2-str-<%= strengthClass %>"></div>
@@ -360,10 +373,10 @@
               const relatedStrengthClass = STRENGTH_CLASS[item.strength] || "medium";
             %>
               <a class="pd2-pc" href="/products/<%= item.slug || item._id %>">
-                <div class="pd2-pc-img">
+                <div class="pd2-pc-img"<% if (!relatedImage) { %> style="background:<%= artTint(item) %>"<% } %>>
                   <% if (relatedImage) { %>
                     <img src="<%= optimiseImageUrl(relatedImage, { width: 420, quality: 'auto:good' }) %>" alt="<%= item.name %>" loading="lazy" decoding="async">
-                  <% } else { %><span style="color:var(--pd2-mu);font-size:11px;">No image</span><% } %>
+                  <% } else { %><span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(item) %></span><% if (item.nicotine) { %><span class="sv-art__mg"><%= item.nicotine %> mg</span><% } %></span><% } %>
                   <div class="pd2-pc-strip pd2-str-<%= relatedStrengthClass %>"></div>
                 </div>
                 <div class="pd2-pc-body">
@@ -741,6 +754,13 @@
 </div>
 <style>
   .sv-buybar { display: none; }
+.sv-art__txt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:10px}
+.sv-art__fl{color:#fff;font-weight:900;font-size:15px;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.sv-art__mg{color:rgba(255,255,255,.88);font-weight:800;font-size:11px;letter-spacing:.14em}
+.sv-art--lg .sv-art__fl{font-size:26px}
+.sv-art--lg .sv-art__mg{font-size:13px}
+.sv-art--sm .sv-art__fl{font-size:24px}
+
   @media (max-width: 900px) {
     .sv-buybar { display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; background: #0e1a2b; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(0,0,0,.25); }
     .sv-buybar__info { display: flex; flex-direction: column; line-height: 1.15; }
