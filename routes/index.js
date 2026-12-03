@@ -8,6 +8,7 @@ router.get("/", async (req, res) => {
   let bestSellerProducts = [];
   let featuredProducts = [];
   let nordicProducts = [];
+  let brandCategories = [];
 
   try {
     if (HomepageContent.db.readyState === 1) {
@@ -38,6 +39,15 @@ router.get("/", async (req, res) => {
         .sort({ name: 1 })
         .limit(40)
         .lean();
+
+      const brandAgg = await Product.aggregate([
+        { $match: { isActive: { $ne: false }, brand: { $nin: [null, ""] } } },
+        { $group: { _id: "$brand", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]);
+      brandCategories = brandAgg
+        .map((b) => ({ name: String(b._id || "").trim(), count: b.count }))
+        .filter((b) => b.name);
     }
   } catch (err) {
     console.log("Homepage content/products load failed:", err.message);
@@ -52,6 +62,7 @@ router.get("/", async (req, res) => {
     bestSellerProducts,
     featuredProducts,
     nordicProducts,
+    brandCategories,
   });
 });
 
