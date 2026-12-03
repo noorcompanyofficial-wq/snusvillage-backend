@@ -56,19 +56,19 @@
     <link rel="icon" href="/images/logo/snus-village-logo.webp" />
 
     <!-- Core CSS: age-gate, landing (keeps header/nav/footer/mega-menu styles), v4 sections -->
-    <link rel="stylesheet" href="/css/age-gate.css?v=navy2-20261203" />
+    <link rel="stylesheet" href="/css/age-gate.css?v=agepopup-20261203" />
     <link rel="stylesheet" href="/css/promo-popup.css?v=v4-20260725" />
-    <link rel="stylesheet" href="/css/landing.css?v=megamenu-fix-20260713" />
+    <link rel="stylesheet" href="/css/landing.css?v=navygold-20261203" />
     <link rel="stylesheet" href="/css/landing-v4.css?v=navy2-20261203" />
 
     <!-- Footer preloaded -->
     <link
       rel="preload"
-      href="/css/footer.css?v=navy2-20261203"
+      href="/css/footer.css?v=footerlogo-20261203"
       as="style"
       onload="this.onload=null;this.rel='stylesheet'"
     />
-    <noscript><link rel="stylesheet" href="/css/footer.css?v=navy2-20261203" /></noscript>
+    <noscript><link rel="stylesheet" href="/css/footer.css?v=footerlogo-20261203" /></noscript>
     <link rel="stylesheet" href="/css/browser-fixes.css?v=safari-20260611" />
   </head>
 
@@ -416,10 +416,10 @@
       <!-- HERO — big London lion photo, VELO-style clean -->
       <section class="sv2-hero sv2-hero--photo sv-slider" id="svSlider">
         <div class="sv5-slide is-active" data-eyebrow="Snus Village &middot; UK No.1 Specialist Nicotine Store" data-sub="VELO, Nordic Spirit, White Fox and all your favourite brands &mdash; one simple price, and the more you buy, the less you pay."><video class="sv2-hero__bg sv-hero-video" autoplay muted loop playsinline preload="auto" poster="/images/hero-guard.jpg"><source src="/images/hero-guard.mp4" type="video/mp4"></video></div>
-        <div class="sv5-slide" data-eyebrow="Nordic Spirit &mdash; the full collection" data-sub="All 38 Nordic Spirit cans, from Mellow to Max &mdash; &pound;5 a can here, &pound;6.50 on their own site."><div class="sv2-hero__bg" style="background-image:url('/images/slide-nordic.jpg')"></div></div>
-        <div class="sv5-slide" data-eyebrow="Cuba &mdash; White, Black &amp; Ninja" data-sub="The full Cuba range has landed: 56 cans, from smooth White to the mighty Black &mdash; still just &pound;5 a can."><div class="sv2-hero__bg" style="background-image:url('/images/slide-cuba.jpg')"></div></div>
-        <div class="sv5-slide" data-eyebrow="Mix &amp; Match bundles" data-sub="Mix any brands: 2 for &pound;9, 3 for &pound;12, 10 for &pound;38, 100 for &pound;350. The more you mix, the less you pay."><div class="sv2-hero__bg" style="background-image:url('/images/slide-mix.jpg')"></div></div>
-        <div class="sv5-slide" data-eyebrow="5 London shops" data-sub="Oxford Street, Edgware Road, Camden Town, Angel and Soho &mdash; walk in today, or get it hand-delivered within 2 miles."><div class="sv2-hero__bg" style="background-image:url('/images/slide-london.jpg')"></div></div>
+        <div class="sv5-slide" data-eyebrow="Siberia &mdash; guarded day and night" data-sub="The strongest cans in the game &mdash; SIBERIA, watched over by the lion himself. From &pound;5 a can at Snus Village."><video class="sv2-hero__bg sv-hero-video" muted loop playsinline preload="none" poster="/images/hero-guard-siberia.jpg"><source src="/images/hero-guard-siberia.mp4" type="video/mp4"></video></div>
+        <div class="sv5-slide" data-eyebrow="White Fox &mdash; the mint legend" data-sub="Double Mint, Mint and Peppermint &mdash; the full White Fox mint range under the lion's guard. &pound;5 a can, 3 for &pound;12."><video class="sv2-hero__bg sv-hero-video" muted loop playsinline preload="none" poster="/images/hero-guard-whitefox.jpg"><source src="/images/hero-guard-whitefox.mp4" type="video/mp4"></video></div>
+        <div class="sv5-slide" data-eyebrow="Nordic Spirit &mdash; the full collection" data-sub="All 38 Nordic Spirit cans, from Mellow to Max &mdash; &pound;5 a can here, &pound;6.50 on their own site."><video class="sv2-hero__bg sv-hero-video" muted loop playsinline preload="none" poster="/images/hero-guard-nordic.jpg"><source src="/images/hero-guard-nordic.mp4" type="video/mp4"></video></div>
+        <div class="sv5-slide" data-eyebrow="Pablo &mdash; pure power" data-sub="PABLO Exclusive &mdash; heavyweight cans, big flavour, under the lion's guard. &pound;5 a can, 3 for &pound;12."><video class="sv2-hero__bg sv-hero-video" muted loop playsinline preload="none" poster="/images/hero-guard-pablo.jpg"><source src="/images/hero-guard-pablo.mp4" type="video/mp4"></video></div>
         <div class="sv2-hero__overlay"></div>
         <div class="sv2-wrap sv2-hero__wrap">
           <div class="sv2-hero__inner">
@@ -1039,7 +1039,7 @@
   </script>
 
   <script>
-    (function(){var root=document.getElementById("svSlider");if(!root)return;var slides=[].slice.call(root.querySelectorAll(".sv5-slide"));var dotsWrap=document.getElementById("svSliderDots");var eb=document.getElementById("svHeroEyebrow"),sb=document.getElementById("svHeroSub");var i=0,timer=null;slides.forEach(function(_,n){var d=document.createElement("button");d.type="button";d.className="sv-slider__dot"+(n===0?" is-active":"");d.setAttribute("aria-label","Slide "+(n+1));d.addEventListener("click",function(){go(n);restart();});dotsWrap.appendChild(d);});var dots=[].slice.call(dotsWrap.children);function go(n){slides[i].classList.remove("is-active");dots[i].classList.remove("is-active");i=(n+slides.length)%slides.length;slides[i].classList.add("is-active");dots[i].classList.add("is-active");var v=root.querySelector("video.sv-hero-video");if(v){if(i===0){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else{v.pause();}}if(eb&&sb){eb.classList.add("is-out");sb.classList.add("is-out");setTimeout(function(){eb.innerHTML=slides[i].getAttribute("data-eyebrow");sb.innerHTML=slides[i].getAttribute("data-sub");eb.classList.remove("is-out");sb.classList.remove("is-out");},330);}}function restart(){if(timer)clearInterval(timer);timer=setInterval(function(){go(i+1);},5500);}var x0=null;root.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;},{passive:true});root.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>42){go(i+(dx<0?1:-1));restart();}x0=null;},{passive:true});root.addEventListener("pointerdown",function(){if(timer)clearInterval(timer);});root.addEventListener("pointerleave",restart);restart();})();
+    (function(){var root=document.getElementById("svSlider");if(!root)return;var slides=[].slice.call(root.querySelectorAll(".sv5-slide"));var dotsWrap=document.getElementById("svSliderDots");var eb=document.getElementById("svHeroEyebrow"),sb=document.getElementById("svHeroSub");var i=0,timer=null;slides.forEach(function(_,n){var d=document.createElement("button");d.type="button";d.className="sv-slider__dot"+(n===0?" is-active":"");d.setAttribute("aria-label","Slide "+(n+1));d.addEventListener("click",function(){go(n);restart();});dotsWrap.appendChild(d);});var dots=[].slice.call(dotsWrap.children);function go(n){slides[i].classList.remove("is-active");dots[i].classList.remove("is-active");i=(n+slides.length)%slides.length;slides[i].classList.add("is-active");dots[i].classList.add("is-active");var vids=slides.map(function(sl){return sl.querySelector("video");});vids.forEach(function(v,k){if(!v)return;if(k===i){if(v.preload==="none"){v.preload="auto";try{v.load();}catch(e){}}var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else{v.pause();}});if(eb&&sb){eb.classList.add("is-out");sb.classList.add("is-out");setTimeout(function(){eb.innerHTML=slides[i].getAttribute("data-eyebrow");sb.innerHTML=slides[i].getAttribute("data-sub");eb.classList.remove("is-out");sb.classList.remove("is-out");},330);}}function restart(){if(timer)clearInterval(timer);timer=setInterval(function(){go(i+1);},5500);}var x0=null;root.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;},{passive:true});root.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>42){go(i+(dx<0?1:-1));restart();}x0=null;},{passive:true});root.addEventListener("pointerdown",function(){if(timer)clearInterval(timer);});root.addEventListener("pointerleave",restart);restart();})();
   </script>
 
   <script>
