@@ -6,6 +6,7 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const WholesaleApplication = require("../models/WholesaleApplication");
 const Order = require("../models/order");
+const LoyaltyTransaction = require("../models/LoyaltyTransaction");
 const Cart = require("../models/cart");
 const Product = require("../models/Products");
 const Address = require("../models/Address");
@@ -634,6 +635,11 @@ router.get("/dashboard", isAuth, async (req, res, next) => {
 
     req.session.user = user;
 
+    const loyaltyTxns = await LoyaltyTransaction.find({ user: user._id })
+      .sort({ createdAt: -1 })
+      .limit(5)
+        .lean();
+    
     const orderQuery = await getCustomerOrderQuery(req);
     const allOrders = await Order.find(orderQuery).sort({ createdAt: -1 }).lean();
     const paidOrders = allOrders.filter((o) => o.paymentStatus === "paid");
@@ -707,6 +713,7 @@ router.get("/dashboard", isAuth, async (req, res, next) => {
       usualProduct,
       recentOrders: allOrders.slice(0, 4).map((order) => ({ ...order, pill: orderPillInfo(order), itemsSummary: orderItemsSummary(order) })),
       activity: activity.slice(0, 6),
+      loyaltyTxns,
       memberSince: user._id.getTimestamp(),
     });
   } catch (error) {
