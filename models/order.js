@@ -105,6 +105,15 @@ const orderSchema = new mongoose.Schema(
       },
     },
 
+    // Loyalty points on this order (see utils/loyalty.js)
+    loyalty: {
+      pointsRedeemed: { type: Number, default: 0 },
+      pointsDiscount: { type: Number, default: 0 },
+      pointsEarned: { type: Number, default: 0 },
+      pointsAwarded: { type: Boolean, default: false },
+      pointsReturned: { type: Boolean, default: false },
+    },
+
     total: {
       type: Number,
       required: true,
