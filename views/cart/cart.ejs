@@ -20,9 +20,8 @@
   <% } else { %>
     <%
       const subtotal = cart.items.reduce((sum, item) => sum + (item.priceAtTime * item.quantity), 0);
-      const freeDeliveryThreshold = Number(storeSettings?.freeDeliveryThreshold || 10);
-      const standardDeliveryFee = Number(storeSettings?.deliveryPrice || 1.99);
-      const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : standardDeliveryFee;
+      const totalCansInCartPage = cart.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      const deliveryFee = totalCansInCartPage >= 100 ? 0 : 4.99;
       const mm = typeof mixAndMatch !== "undefined" && mixAndMatch ? mixAndMatch : { cans: 0, percent: 0, amount: 0, bundleTotal: 0, nextBundle: null, nextTier: null };
       const cartTotal = Math.max(0, subtotal + deliveryFee - mm.amount);
     %>
@@ -114,19 +113,19 @@
           </div>
           <% } %>
           <div class="cv4-summary__row">
-            <span>Delivery</span>
+            <span>Hand Delivery</span>
             <strong>
               <% if (deliveryFee === 0) { %>Free
-              <% } else { %>£<%= standardDeliveryFee.toFixed(2) %><% } %>
+              <% } else { %>£<%= deliveryFee.toFixed(2) %><% } %>
             </strong>
           </div>
           <% if (deliveryFee > 0) { %>
             <div class="cv4-summary__shipping-note">
-              Spend <strong>£<%= (freeDeliveryThreshold - subtotal).toFixed(2) %></strong> more for free delivery
+              Hand Delivery is &pound;4.99 within 2 miles of Edgware Road — free on 100+ cans. Or collect free from Edgware Road.
             </div>
           <% } else { %>
             <div class="cv4-summary__shipping-note cv4-summary__shipping-note--free">
-              <i class="fa-solid fa-circle-check"></i> You qualify for free delivery
+              <i class="fa-solid fa-circle-check"></i> You qualify for free Hand Delivery (100+ cans)
             </div>
           <% } %>
         </div>
