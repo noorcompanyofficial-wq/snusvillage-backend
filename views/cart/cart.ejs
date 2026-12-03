@@ -1,4 +1,12 @@
 <div class="cv4-page">
+<style>
+.sv-art__txt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:10px}
+.sv-art__fl{color:#fff;font-weight:900;font-size:15px;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.sv-art__mg{color:rgba(255,255,255,.88);font-weight:800;font-size:11px;letter-spacing:.14em}
+.sv-art--lg .sv-art__fl{font-size:26px}
+.sv-art--lg .sv-art__mg{font-size:13px}
+.sv-art--sm .sv-art__fl{font-size:24px}
+</style>
 
   <!-- Dark nav breadcrumb strip -->
   <div class="cv4-breadcrumb-bar">
@@ -23,6 +31,20 @@
       const totalCansInCartPage = cart.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
       const deliveryFee = totalCansInCartPage >= 100 ? 0 : 4.99;
       const mm = typeof mixAndMatch !== "undefined" && mixAndMatch ? mixAndMatch : { cans: 0, percent: 0, amount: 0, bundleTotal: 0, nextBundle: null, nextTier: null };
+  const ART_TINT = [
+    [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
+    [/strawberry|raspberry|cherry|berry|berries|bubblegum/i, '#c2274b'],
+    [/watermelon/i, '#ef5d7a'],
+    [/tropical|mango|pineapple|peach|passion/i, '#e8833a'],
+    [/cola|coffee|caramel/i, '#5b3a29'],
+    [/apple/i, '#3d9950'],
+    [/energy/i, '#2563eb'],
+    [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
+  ];
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+  const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+
       const cartTotal = Math.max(0, subtotal + deliveryFee - mm.amount);
     %>
     <div class="cv4-layout">
@@ -43,11 +65,11 @@
           <% cart.items.forEach(item => { %>
             <% if (item.product) { %>
               <div class="cv4-item">
-                <div class="cv4-item__img">
+                <div class="cv4-item__img"<% if (!item.product.images || !item.product.images.length) { %> style="background:<%= artTint(item.product) %>"<% } %>>
                   <% if (item.product.images && item.product.images.length > 0) { %>
                     <img src="<%= item.product.images[0] %>" alt="<%= item.product.name %>">
                   <% } else { %>
-                    <span>No image</span>
+                    <span class="sv-art__txt sv-art--sm"><span class="sv-art__fl"><%= (item.product.brand || 'S')[0].toUpperCase() %></span></span>
                   <% } %>
                 </div>
 
