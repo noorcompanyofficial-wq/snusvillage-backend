@@ -7,6 +7,7 @@ router.get("/", async (req, res) => {
   let homepageContent = null;
   let bestSellerProducts = [];
   let featuredProducts = [];
+  let nordicProducts = [];
 
   try {
     if (HomepageContent.db.readyState === 1) {
@@ -29,6 +30,14 @@ router.get("/", async (req, res) => {
         .sort({ updatedAt: -1 })
         .limit(4)
         .lean();
+
+      nordicProducts = await Product.find({
+        isActive: { $ne: false },
+        brand: { $regex: "^nordic", $options: "i" },
+      })
+        .sort({ isBestSeller: -1, updatedAt: -1 })
+        .limit(4)
+        .lean();
     }
   } catch (err) {
     console.log("Homepage content/products load failed:", err.message);
@@ -42,6 +51,7 @@ router.get("/", async (req, res) => {
     homepageContent,
     bestSellerProducts,
     featuredProducts,
+    nordicProducts,
   });
 });
 
