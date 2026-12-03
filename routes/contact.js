@@ -7,6 +7,7 @@ const mongoose = require("mongoose");
 
 const { contactLimiter } = require("../middleware/rateLimit");
 const { sendEmail } = require("../utils/mailer");
+const transporter = require("../config/mailer");
 
 const captchaEnabled = () => Boolean(process.env.RECAPTCHA_SITE && process.env.RECAPTCHA_SECRET);
 
@@ -104,7 +105,20 @@ router.post("/direct", contactLimiter, async (req, res) => {
     }
 
     try {
-      await sendEmail(doc);
+      const mailConfig = transporter.snusMailConfig || {};
+      const fromEmail = mailConfig.emailFrom || mailConfig.emailUser || process.env.EMAIL_USER;
+      await transporter.sendMail({
+        from: `"Snus Village Website" <${fromEmail}>`,
+        to: process.env.DIRECT_MESSAGE_EMAIL || "snusvillage@gmail.com",
+        subject: doc.subject,
+        html: `
+      <h3>New website direct message</h3>
+      <p><b>Name:</b> ${doc.name}</p>
+      <p><b>Phone:</b> ${doc.phone}</p>
+      <p><b>Message:</b> ${doc.message}</p>
+      <p>Reply to this customer on WhatsApp.</p>
+    `,
+      });
     } catch (mailError) {
       console.log("Direct message email failed:", mailError.message);
       return res.status(502).json({ ok: false, message: "Could not send just now — please try WhatsApp instead." });
