@@ -287,9 +287,39 @@
         .sv2-panel strong{color:#0e1a2b}
         .sv2-howto__img{width:100%;border-radius:22px;box-shadow:0 18px 40px rgba(14,26,43,.14);display:block}
         .sv2-hero__chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+        .sv-slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none}
+        .sv-slide.is-active{opacity:1}
+        .sv2-hero__overlay{z-index:1}
+        .sv2-hero__wrap{z-index:2}
+        .sv-slider__dots{position:absolute;z-index:3;left:20px;bottom:26px;display:flex;gap:8px}
+        .sv-slider__dot{width:34px;height:5px;border-radius:99px;border:0;background:rgba(255,255,255,.35);cursor:pointer;padding:0}
+        .sv-slider__dot.is-active{background:#d4a017}
+        .sv-hero-fade{transition:opacity .35s ease}
+        .sv-hero-fade.is-out{opacity:0}
+        @media (max-width:820px){.sv-slider__dots{bottom:auto;top:76px;left:16px}}
         .sv2-chip{background:rgba(255,255,255,.92);color:#0e1a2b;border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:600}
         .sv2-chip--tap{border:0;cursor:pointer;font-family:inherit}
         button.sv2-chip--tap:hover,a.sv2-chip--tap:hover{background:#fff}
+        .sv-ig{background:#fff;padding:56px 0;border-top:1px solid #e7ecf2}
+        .sv-ig__inner{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;text-align:left;padding:0 16px}
+        .sv-ig__icon{width:58px;height:58px;border-radius:16px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);display:flex;align-items:center;justify-content:center;flex:none}
+        .sv-ig__icon svg{width:32px;height:32px;fill:#fff}
+        .sv-ig__name{font-family:Montserrat,sans-serif;font-weight:900;font-size:1.35rem;color:#0e1a2b;display:flex;align-items:center;gap:8px}
+        .sv-ig__badge{color:#0095f6;font-size:1.05rem}
+        .sv-ig__stats{color:#5a6a80;margin-top:3px;font-size:.98rem}
+        .sv-ig__stats b{color:#0e1a2b}
+        .sv-ig__btn{background:#0e1a2b;color:#fff;text-decoration:none;font-weight:800;padding:13px 24px;border-radius:999px;font-family:Montserrat,sans-serif}
+        @media (max-width:820px){.sv-ig__inner{flex-direction:column;text-align:center}.sv-ig__name{justify-content:center}}
+        .sv-watch{background:#0e1a2b;padding:64px 0 56px}
+        .sv-watch__head{text-align:center;max-width:640px;margin:0 auto 30px;padding:0 16px}
+        .sv-watch__head h2{color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(1.7rem,4.5vw,2.4rem);margin:0 0 8px}
+        .sv-watch__head p{color:#aebacd;margin:0}
+        .sv-watch__grid{display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:18px;justify-content:center;padding:0 16px}
+        .sv-watch__card{aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+        .sv-watch__card iframe{width:100%;height:100%;border:0;display:block}
+        .sv-watch__more{display:flex;justify-content:center;margin-top:26px}
+        .sv-watch__more a{color:#0e1a2b;background:#d4a017;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:999px;font-family:Montserrat,sans-serif}
+        @media (max-width:820px){.sv-watch__grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;justify-content:flex-start;padding:0 16px 8px}.sv-watch__card{flex:0 0 68vw;scroll-snap-align:center}}
         .sv7-nordic{background:#0b1526;padding:84px 0;text-align:center}
         .sv7-nordic__mark{color:#fff;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.42em;font-size:clamp(1.05rem,3.4vw,1.6rem);text-indent:.42em}
         .sv7-nordic__h{color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(1.7rem,4vw,2.6rem);margin:.3em 0 0}
@@ -362,14 +392,18 @@
       </style>
 
       <!-- HERO — big London lion photo, VELO-style clean -->
-      <section class="sv2-hero sv2-hero--photo">
-        <div class="sv2-hero__bg" style="background-image:url('/images/hero-london-lion.jpg')"></div>
+      <section class="sv2-hero sv2-hero--photo sv-slider" id="svSlider">
+        <div class="sv-slide is-active" data-eyebrow="Snus Village &middot; UK No.1 Specialist Nicotine Store" data-sub="VELO, Nordic Spirit, White Fox and all your favourite brands &mdash; one simple price, and the more you buy, the less you pay."><div class="sv2-hero__bg" style="background-image:url('/images/hero-london-lion.jpg')"></div></div>
+        <div class="sv-slide" data-eyebrow="Nordic Spirit &mdash; the full collection" data-sub="All 38 Nordic Spirit cans, from Mellow to Max &mdash; &pound;5 a can here, &pound;6.50 on their own site."><div class="sv2-hero__bg" style="background-image:url('/images/slide-nordic.jpg')"></div></div>
+        <div class="sv-slide" data-eyebrow="Cuba &mdash; White, Black &amp; Ninja" data-sub="The full Cuba range has landed: 56 cans, from smooth White to the mighty Black &mdash; still just &pound;5 a can."><div class="sv2-hero__bg" style="background-image:url('/images/slide-cuba.jpg')"></div></div>
+        <div class="sv-slide" data-eyebrow="Mix &amp; Match bundles" data-sub="Mix any brands: 2 for &pound;9, 3 for &pound;12, 10 for &pound;38, 100 for &pound;350. The more you mix, the less you pay."><div class="sv2-hero__bg" style="background-image:url('/images/slide-mix.jpg')"></div></div>
+        <div class="sv-slide" data-eyebrow="5 London shops" data-sub="Oxford Street, Edgware Road, Camden Town, Angel and Soho &mdash; walk in today, or get it hand-delivered within 2 miles."><div class="sv2-hero__bg" style="background-image:url('/images/slide-london.jpg')"></div></div>
         <div class="sv2-hero__overlay"></div>
         <div class="sv2-wrap sv2-hero__wrap">
           <div class="sv2-hero__inner">
-            <div class="sv2-hero__eyebrow">Snus Village &middot; UK No.1 Specialist Nicotine Store</div>
+            <div class="sv2-hero__eyebrow sv-hero-fade" id="svHeroEyebrow">Snus Village &middot; UK No.1 Specialist Nicotine Store</div>
             <h1 class="sv2-hero__title">Every can <span>&pound;5.</span></h1>
-            <p class="sv2-hero__sub">VELO, Nordic Spirit, White Fox and all your favourite brands — one simple price, and the more you buy, the less you pay.</p>
+            <p class="sv2-hero__sub sv-hero-fade" id="svHeroSub">VELO, Nordic Spirit, White Fox and all your favourite brands — one simple price, and the more you buy, the less you pay.</p>
             <div class="sv2-hero__btns">
               <a href="/shop" class="sv2-btn-dark">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
               <a href="#shops" class="sv2-btn-light">Visit Our Shops</a>
@@ -382,6 +416,7 @@
             </div>
           </div>
         </div>
+        <div class="sv-slider__dots" id="svSliderDots"></div>
       </section>
 
       <!-- BUNDLE PRICES -->
@@ -437,7 +472,29 @@
         const nsDots = (name) => { const m = /(\d)\s*DOT/i.exec(name || ''); return m ? parseInt(m[1], 10) : 0; };
         const nsFormula = (name) => { return (/mint/i.test(name || '') && !/frosty/i.test(name || '')) ? 'DRY' : 'MOIST'; };
       %>
-      <section class="sv7-nordic" id="nordic-spirit">
+                  <section class="sv-ig">
+        <div class="sv-ig__inner">
+          <div class="sv-ig__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 3.25.15 4.73 1.68 4.88 4.88.06 1.27.07 1.65.07 4.85s0 3.6-.07 4.85c-.15 3.2-1.63 4.73-4.88 4.88-1.3.06-1.65.07-4.9.07s-3.6 0-4.85-.07c-3.26-.15-4.73-1.7-4.88-4.88C2.2 15.6 2.2 15.25 2.2 12s0-3.6.08-4.85C2.43 3.95 3.9 2.42 7.15 2.27 8.4 2.2 8.8 2.2 12 2.2zm0 3.7a6.1 6.1 0 1 0 0 12.2 6.1 6.1 0 0 0 0-12.2zm0 10.06a3.96 3.96 0 1 1 0-7.92 3.96 3.96 0 0 1 0 7.92zm6.35-11.73a1.43 1.43 0 1 0 0 2.86 1.43 1.43 0 0 0 0-2.86z"/></svg></div>
+          <div>
+            <div class="sv-ig__name">@snusvillage.uk <i class="fa-solid fa-circle-check sv-ig__badge"></i></div>
+            <div class="sv-ig__stats"><b>2,674</b> followers &middot; <b>96</b> posts &middot; daily offers, new drops &amp; shop life</div>
+          </div>
+          <a class="sv-ig__btn" href="https://www.instagram.com/snusvillage.uk" target="_blank" rel="noopener">Follow us</a>
+        </div>
+      </section>
+<section class="sv-watch">
+        <div class="sv-watch__head">
+          <h2>Watch Snus Village</h2>
+          <p>Short videos from the shops &mdash; new drops, offers and London life.</p>
+        </div>
+        <div class="sv-watch__grid">
+          <div class="sv-watch__card"><iframe src="https://www.youtube-nocookie.com/embed/09yry3c1BZU" title="Snus Village video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+          <div class="sv-watch__card"><iframe src="https://www.youtube-nocookie.com/embed/26lf5ro0PeE" title="Snus Village video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+          <div class="sv-watch__card"><iframe src="https://www.youtube-nocookie.com/embed/3mkMPjfvGf0" title="Snus Village video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        </div>
+        <div class="sv-watch__more"><a href="https://youtube.com/@snusvillage" target="_blank" rel="noopener">More on YouTube</a></div>
+      </section>
+<section class="sv7-nordic" id="nordic-spirit">
         <div class="sv2-wrap">
           <div class="sv7-nordic__mark">NORDIC &#10022; SPIRIT</div>
           <h2 class="sv7-nordic__h">The Collection</h2>
@@ -934,6 +991,10 @@
   </div>
   <script>
     (function(){var b=document.getElementById("svWaBtn"),p=document.getElementById("svWaPanel"),c=document.getElementById("svWaClose");if(!b||!p)return;b.addEventListener("click",function(){p.classList.toggle("open");});if(c){c.addEventListener("click",function(){p.classList.remove("open");});var msg=document.getElementById("svWaMsg");var go=document.getElementById("svWaGo");if(go){go.addEventListener("click",function(){var t=(msg.value||"").trim()||"Hi Snus Village, I have a question.";window.open("https://wa.me/447777222771?text="+encodeURIComponent(t),"_blank");});}var f=document.getElementById("svWaDirect");if(f){f.addEventListener("submit",function(e){e.preventDefault();var name=document.getElementById("svWaName").value.trim();var phone=document.getElementById("svWaPhone").value.trim();var m=(msg.value||"").trim();var err=document.getElementById("svWaErr");function showErr(t){err.textContent=t;err.style.display="block";}if(!m){showErr("Please write your message above first.");msg.focus();return;}if(phone.replace(/\D/g,"").length<7){showErr("Please add your phone number so we can reply.");return;}err.style.display="none";var token=(document.querySelector('meta[name="csrf-token"]')||{}).content||"";fetch("/contact/direct",{method:"POST",headers:{"Content-Type":"application/json","x-csrf-token":token},body:JSON.stringify({name:name,phone:phone,message:m})}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok){f.style.display="none";document.getElementById("svWaDone").style.display="block";}else{showErr((d&&d.message)||"Could not send just now, please try WhatsApp instead.");}}).catch(function(){showErr("Could not send just now, please try WhatsApp instead.");});});}})();
+  </script>
+
+  <script>
+    (function(){var root=document.getElementById("svSlider");if(!root)return;var slides=[].slice.call(root.querySelectorAll(".sv-slide"));var dotsWrap=document.getElementById("svSliderDots");var eb=document.getElementById("svHeroEyebrow"),sb=document.getElementById("svHeroSub");var i=0,timer=null;slides.forEach(function(_,n){var d=document.createElement("button");d.type="button";d.className="sv-slider__dot"+(n===0?" is-active":"");d.setAttribute("aria-label","Slide "+(n+1));d.addEventListener("click",function(){go(n);restart();});dotsWrap.appendChild(d);});var dots=[].slice.call(dotsWrap.children);function go(n){slides[i].classList.remove("is-active");dots[i].classList.remove("is-active");i=(n+slides.length)%slides.length;slides[i].classList.add("is-active");dots[i].classList.add("is-active");if(eb&&sb){eb.classList.add("is-out");sb.classList.add("is-out");setTimeout(function(){eb.innerHTML=slides[i].getAttribute("data-eyebrow");sb.innerHTML=slides[i].getAttribute("data-sub");eb.classList.remove("is-out");sb.classList.remove("is-out");},330);}}function restart(){if(timer)clearInterval(timer);timer=setInterval(function(){go(i+1);},5500);}var x0=null;root.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;},{passive:true});root.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>42){go(i+(dx<0?1:-1));restart();}x0=null;},{passive:true});root.addEventListener("pointerdown",function(){if(timer)clearInterval(timer);});root.addEventListener("pointerleave",restart);restart();})();
   </script>
 </body>
 </html>
