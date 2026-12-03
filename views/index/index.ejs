@@ -118,10 +118,11 @@
       .sv36-card__name{font-family:Montserrat,sans-serif;font-weight:900;font-size:1.12rem;letter-spacing:.02em;text-transform:uppercase;color:#fff;line-height:1.1}
       .sv36-card__sub{font-size:.8rem;font-weight:600;color:rgba(255,255,255,.82)}
       .sv36-card__cta{margin-top:7px;display:inline-flex;align-items:center;gap:5px;font-family:Montserrat,sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:999px;width:max-content}
-      .sv36-card__img{height:96px;width:auto;max-width:44%;object-fit:contain;transform:rotate(-7deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.4));transition:transform .25s ease;position:relative;z-index:1}
-      .sv36-card:hover .sv36-card__img{transform:rotate(-3deg) scale(1.07)}
+      .sv36-card__ph{flex:none;width:104px;height:96px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:8px;box-shadow:0 6px 16px rgba(0,0,0,.22);position:relative;z-index:1;transition:transform .25s ease}
+      .sv36-card__img{max-height:80px;max-width:88px;width:auto;height:auto;object-fit:contain}
+      .sv36-card:hover .sv36-card__ph{transform:scale(1.06)}
       @media (max-width:1020px){.sv36-grid{grid-template-columns:repeat(3,1fr)}}
-      @media (max-width:720px){.sv36-grid{grid-template-columns:repeat(2,1fr)}.sv36-card{min-height:104px;padding:14px 12px}.sv36-card__img{height:78px}.sv36-card__name{font-size:.98rem}}
+      @media (max-width:720px){.sv36-grid{grid-template-columns:repeat(2,1fr)}.sv36-card{min-height:104px;padding:14px 12px}.sv36-card__ph{width:88px;height:80px}.sv36-card__img{max-height:64px;max-width:72px}.sv36-card__name{font-size:.98rem}}
     </style>
   </head>
 
@@ -527,10 +528,10 @@
             <a class="sv36-card" style="background:<%= bg %>" href="/shop?category=<%= encodeURIComponent(c.name) %>">
               <span class="sv36-card__txt">
                 <span class="sv36-card__name"><%= c.name %></span>
-                <span class="sv36-card__sub"><%= c.count %> cans &middot; &pound;5 each</span>
+                <span class="sv36-card__sub"><%= c.count %> varieties &middot; &pound;5 a can</span>
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
-              <% if (c.img) { %><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /><% } %>
+              <% if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
             </a>
             <% }); %>
           </div>
