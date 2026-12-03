@@ -53,7 +53,7 @@ const orderSchema = new mongoose.Schema(
       },
       deliveryService: {
         type: String,
-        enum: ["standard", "next_day", "collection"],
+        enum: ["standard", "next_day", "collection", "hand_delivery"],
         default: "standard",
       },
       deliveryServiceLabel: {
