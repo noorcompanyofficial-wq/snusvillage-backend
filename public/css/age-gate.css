@@ -53,7 +53,7 @@ body.age-modal-open { overflow: hidden; }
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #b41232 50%, #123b8a 50%);
+  background: #d4a017;
 }
 
 .age-gate__brand-top {
