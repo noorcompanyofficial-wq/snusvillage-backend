@@ -96,6 +96,20 @@
       .sv33-card{flex:0 0 218px;scroll-snap-align:start}
       @media (max-width:640px){.sv33-card{flex-basis:168px}.sv33-row__mg{font-size:1.45rem}}
     </style>
+      <style>
+      .sv2-bundle.sv35-b1{background:#a63d2f;border-color:#8c3226}
+      .sv2-bundle.sv35-b2{background:#d97c2b;border-color:#bd6820}
+      .sv2-bundle.sv35-b3{background:#d4a017;border-color:#b8860b}
+      .sv2-bundle.sv35-b4{background:#a3a838;border-color:#878d2c}
+      .sv2-bundle.sv35-b5{background:#7d9b3a;border-color:#678231}
+      .sv2-bundle.sv35-b6{background:#3d9950;border-color:#2f7d40}
+      .sv2-bundle.sv35-b7{background:#1e7a49;border-color:#145c35;box-shadow:0 10px 26px rgba(30,122,73,.4)}
+      .sv2-bundle[class*="sv35-b"] .sv2-bundle__price{color:#fff}
+      .sv2-bundle[class*="sv35-b"] .sv2-bundle__label{color:rgba(255,255,255,.85)}
+      .sv2-bundle__save{margin-top:6px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.22);display:inline-block;padding:3px 8px;border-radius:999px}
+      a.sv2-bundle{text-decoration:none;display:block;cursor:pointer;transition:transform .15s ease}
+      a.sv2-bundle:hover{transform:translateY(-3px)}
+    </style>
   </head>
 
   <body class="age-modal-open">
@@ -473,11 +487,13 @@
           <div class="sv2-eyebrow">Mix &amp; Match — Any Brands</div>
           <h2 class="sv2-h2">Simple bundle prices</h2>
           <div class="sv2-bundle-row">
-            <div class="sv2-bundle"><div class="sv2-bundle__price">&pound;5</div><div class="sv2-bundle__label">1 can</div></div>
-            <div class="sv2-bundle"><div class="sv2-bundle__price">&pound;9</div><div class="sv2-bundle__label">2 cans</div></div>
-            <div class="sv2-bundle sv2-bundle--star"><div class="sv2-bundle__price">&pound;12</div><div class="sv2-bundle__label">3 cans</div></div>
-            <div class="sv2-bundle sv2-bundle--star"><div class="sv2-bundle__price">&pound;38</div><div class="sv2-bundle__label">10 cans</div></div>
-            <div class="sv2-bundle"><div class="sv2-bundle__price">&pound;350</div><div class="sv2-bundle__label">100 cans</div></div>
+            <a class="sv2-bundle sv35-b1" href="/shop"><div class="sv2-bundle__price">&pound;5</div><div class="sv2-bundle__label">1 can</div><div class="sv2-bundle__save">&pound;5.00 a can</div></a>
+            <a class="sv2-bundle sv35-b2" href="/bundle/2"><div class="sv2-bundle__price">&pound;9</div><div class="sv2-bundle__label">2 cans</div><div class="sv2-bundle__save">Save &pound;1</div></a>
+            <a class="sv2-bundle sv35-b3" href="/bundle/3"><div class="sv2-bundle__price">&pound;12</div><div class="sv2-bundle__label">3 cans</div><div class="sv2-bundle__save">Save &pound;3</div></a>
+            <a class="sv2-bundle sv35-b4" href="/bundle/5"><div class="sv2-bundle__price">&pound;20</div><div class="sv2-bundle__label">5 cans</div><div class="sv2-bundle__save">Save &pound;5</div></a>
+            <a class="sv2-bundle sv35-b5" href="/bundle/10"><div class="sv2-bundle__price">&pound;38</div><div class="sv2-bundle__label">10 cans</div><div class="sv2-bundle__save">Save &pound;12</div></a>
+            <a class="sv2-bundle sv35-b6" href="/bundle/50"><div class="sv2-bundle__price">&pound;180</div><div class="sv2-bundle__label">50 cans</div><div class="sv2-bundle__save">Save &pound;70</div></a>
+            <a class="sv2-bundle sv35-b7" href="/bundle/100"><div class="sv2-bundle__price">&pound;350</div><div class="sv2-bundle__label">100 cans</div><div class="sv2-bundle__save">Save &pound;150 &middot; Best value</div></a>
           </div>
           <p class="sv2-note">Mix any brands and flavours — your bundle price is worked out automatically in the cart. SIBERIA Red is &pound;7.99 and does not take part in bundles.</p>
         </div>
@@ -531,7 +547,7 @@
             <div>
               <div class="v4-eyebrow">Mix &amp; Match Collection</div>
               <h2>Mix by strength</h2>
-              <p style="margin:6px 0 0;color:#5a6a82;max-width:600px">Take 6mg? Every 6mg can from every brand sits together below — mix across brands and the bundle price still applies: 2 for &pound;9, 3 for &pound;12, 10 for &pound;38, 100 for &pound;350.</p>
+              <p style="margin:6px 0 0;color:#5a6a82;max-width:600px">Take 6mg? Every 6mg can from every brand sits together below — mix across brands and the bundle price still applies: 2 for &pound;9, 3 for &pound;12, 5 for &pound;20, 10 for &pound;38, 50 for &pound;180, 100 for &pound;350.</p>
             </div>
             <a href="/shop?mix=1" class="v4-section-link">Build your mix</a>
           </div>
