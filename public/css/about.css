@@ -320,6 +320,29 @@
   display: block;
   background: var(--ab-grey);
 }
+.ab4-loc-card--brand {
+  background: #0e1a2b;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 24px;
+  gap: 10px;
+}
+.ab4-loc-card__logo { height: 110px; width: auto; display: block; }
+.ab4-loc-card--brand h3 { color: #fff; margin: 6px 0 0; }
+.ab4-loc-card--brand p { color: rgba(255,255,255,0.72); margin: 0; }
+.ab4-loc-card__cta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #d4a017;
+  color: #0e1a2b !important;
+  font-weight: 800;
+  padding: 12px 24px;
+  border-radius: 999px;
+  text-decoration: none;
+}
 .ab4-loc-card__body {
   padding: 28px 24px 32px;
   flex: 1;
