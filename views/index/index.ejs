@@ -528,7 +528,7 @@
             <a class="sv36-card" style="background:<%= bg %>" href="/shop?category=<%= encodeURIComponent(c.name) %>">
               <span class="sv36-card__txt">
                 <span class="sv36-card__name"><%= c.name %></span>
-                <span class="sv36-card__sub"><%= c.count %> varieties &middot; &pound;5 a can</span>
+                <span class="sv36-card__sub"><%= c.count %> varieties</span>
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
               <% if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
