@@ -1,15 +1,21 @@
 /* ==============================================
-   AGE GATE — V4 design system
-   Full-screen split: brand panel left, form right
-   Navy #071225, Red #b41232, Montserrat, sharp
+   AGE GATE — popup over the page (3 Dec 2026)
+   The page shows behind, blurred; a navy + gold
+   Snus Village card floats in the centre.
+   Navy #0e1a2b, Gold #d4a017, Montserrat
    ============================================== */
 
 .age-gate {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  display: grid;
-  grid-template-columns: 2fr 3fr;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 9, 18, 0.48);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
@@ -24,15 +30,22 @@
 
 body.age-modal-open { overflow: hidden; }
 
-/* ── Left brand panel ── */
+/* ── Left brand panel (desktop) ── */
 .age-gate__brand {
-  background: #071225;
-  padding: 64px 52px;
+  background: #081120;
+  padding: 48px 40px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
   overflow: hidden;
+  flex: 0 1 330px;
+  align-self: stretch;
+  max-height: 92vh;
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-right: none;
+  border-radius: 22px 0 0 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 
 /* Subtle grid texture */
@@ -47,7 +60,7 @@ body.age-modal-open { overflow: hidden; }
   pointer-events: none;
 }
 
-/* Red accent line at top */
+/* Gold accent line at top */
 .age-gate__brand::after {
   content: '';
   position: absolute;
@@ -61,26 +74,25 @@ body.age-modal-open { overflow: hidden; }
 }
 
 .age-gate__logo {
-  width: 72px;
+  width: 74px;
   height: auto;
-  margin-bottom: 28px;
-  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.3));
+  display: block;
+  margin-bottom: 18px;
 }
 
 .age-gate__brand-name {
   font-family: 'Montserrat', system-ui, sans-serif;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: #ffffff;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .age-gate__brand-sub {
   font-size: 13px;
   line-height: 1.6;
-  color: rgba(255,255,255,0.45);
-  max-width: 260px;
+  color: rgba(255,255,255,0.55);
   margin: 0;
 }
 
@@ -94,9 +106,9 @@ body.age-modal-open { overflow: hidden; }
 .age-gate__trust-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: rgba(255,255,255,0.6);
+  gap: 10px;
   font-size: 12px;
+  color: rgba(255,255,255,0.75);
   font-weight: 600;
 }
 
@@ -106,20 +118,26 @@ body.age-modal-open { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(180,18,50,0.15);
-  color: #b41232;
+  background: rgba(212,160,23,0.16);
+  color: #d4a017;
   flex-shrink: 0;
   font-size: 11px;
+  border-radius: 8px;
 }
 
-/* ── Right form panel ── */
+/* ── Form panel ── */
 .age-gate__form {
-  background: #ffffff;
-  padding: 64px 72px;
+  background: #0e1a2b;
+  padding: 48px 52px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   overflow-y: auto;
+  flex: 0 1 480px;
+  max-height: 92vh;
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-radius: 0 22px 22px 0;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 
 .age-gate__badge {
@@ -128,41 +146,42 @@ body.age-modal-open { overflow: hidden; }
   gap: 8px;
   height: 30px;
   padding: 0 14px;
-  background: #b41232;
+  background: #d4a017;
   font-family: 'Montserrat', system-ui, sans-serif;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #ffffff;
-  margin-bottom: 28px;
+  color: #0e1a2b;
+  margin-bottom: 24px;
   align-self: flex-start;
+  border-radius: 999px;
 }
 
 .age-gate__heading {
   font-family: 'Montserrat', system-ui, sans-serif;
-  font-size: clamp(32px, 4vw, 52px);
+  font-size: clamp(32px, 4vw, 46px);
   font-weight: 900;
   letter-spacing: -0.03em;
   line-height: 1.05;
-  color: #071225;
+  color: #ffffff;
   margin: 0 0 16px;
 }
 
 .age-gate__heading em {
   font-style: normal;
-  color: #b41232;
+  color: #d4a017;
 }
 
 .age-gate__desc {
   font-size: 14px;
   line-height: 1.7;
-  color: #6b7a99;
-  margin: 0 0 36px;
+  color: #a7b4c8;
+  margin: 0 0 30px;
   max-width: 440px;
 }
 
-/* DOB field */
+/* DOB field (legacy — styled to match, if shown) */
 .age-gate__dob-label {
   display: flex;
   flex-direction: column;
@@ -176,17 +195,17 @@ body.age-modal-open { overflow: hidden; }
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #071225;
+  color: #ffffff;
 }
 
 .age-gate__dob-input {
   width: 100%;
   height: 54px;
   padding: 0 18px;
-  border: 2px solid #e8ecf4;
-  border-radius: 0;
-  background: #f4f6fa;
-  color: #071225;
+  border: 2px solid #263650;
+  border-radius: 12px;
+  background: #0a1424;
+  color: #ffffff;
   font-family: 'Montserrat', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
@@ -194,15 +213,16 @@ body.age-modal-open { overflow: hidden; }
   transition: border-color 0.2s;
   appearance: none;
   -webkit-appearance: none;
+  color-scheme: dark;
 }
 
 .age-gate__dob-input:focus {
-  border-color: #123b8a;
-  background: #fff;
+  border-color: #d4a017;
+  background: #0a1424;
 }
 
 .age-gate__dob-input::-webkit-calendar-picker-indicator {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: pointer;
 }
 
@@ -210,7 +230,7 @@ body.age-modal-open { overflow: hidden; }
 .age-gate__error {
   font-size: 12px;
   font-weight: 700;
-  color: #b41232;
+  color: #ff8296;
   margin: 8px 0 0;
   min-height: 18px;
 }
@@ -220,14 +240,15 @@ body.age-modal-open { overflow: hidden; }
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .age-gate__enter {
   height: 56px;
-  background: #b41232;
-  color: #ffffff;
+  background: #d4a017;
+  color: #0e1a2b;
   border: none;
+  border-radius: 12px;
   font-family: 'Montserrat', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 800;
@@ -240,13 +261,14 @@ body.age-modal-open { overflow: hidden; }
   justify-content: center;
   gap: 10px;
 }
-.age-gate__enter:hover { background: #8a0d24; }
+.age-gate__enter:hover { background: #e6bc33; }
 
 .age-gate__exit {
   height: 48px;
   background: transparent;
-  color: #6b7a99;
-  border: 1px solid #e8ecf4;
+  color: #c6d2e4;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 12px;
   font-family: 'Montserrat', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
@@ -255,24 +277,30 @@ body.age-modal-open { overflow: hidden; }
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 }
-.age-gate__exit:hover { border-color: #071225; color: #071225; }
+.age-gate__exit:hover { border-color: #d4a017; color: #ffffff; }
 
 /* Note */
 .age-gate__note {
   margin-top: 20px;
   font-size: 11px;
   line-height: 1.5;
-  color: #aab2c4;
+  color: #7e8da6;
 }
 
-/* ── Responsive ── */
+/* ── Responsive: card on its own, page blurred behind ── */
 @media (max-width: 900px) {
-  .age-gate { grid-template-columns: 1fr; }
+  .age-gate { padding: 16px; }
   .age-gate__brand { display: none; }
-  .age-gate__form { padding: 48px 32px; justify-content: flex-start; padding-top: 72px; }
+  .age-gate__form {
+    flex: 0 1 430px;
+    width: 100%;
+    padding: 38px 28px;
+    border-radius: 22px;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 480px) {
-  .age-gate__form { padding: 48px 24px; }
+  .age-gate__form { padding: 34px 22px; }
   .age-gate__heading { font-size: 30px; }
 }
