@@ -86,25 +86,25 @@ const pages = {
         ],
       },
       {
-        heading: "8. Delivery through Royal Mail",
+        heading: "8. Delivery and collection",
         body: [
-          "We use Royal Mail as our delivery service. Delivery options, estimated delivery times and delivery charges will be shown at checkout where available.",
-          "Delivery times are estimates and are not guaranteed unless expressly stated. Orders may be delayed by age verification, payment review, stock checks, incorrect address details, courier disruption, weather, strikes, public holidays, customs, or events outside our reasonable control.",
-          "Risk in the products passes to you once Royal Mail or another authorised delivery partner confirms delivery, collection, handover or completion of the delivery process at the address or collection point provided.",
+          "We deliver orders ourselves by hand within 2 miles of our Edgware Road shop, and offer free Click & Collect from Edgware Road. We do not offer postal delivery. Delivery charges will be shown at checkout where available.",
+          "Delivery times are estimates and are not guaranteed unless expressly stated. Orders may be delayed by age verification, payment review, stock checks, incorrect address details, traffic, weather, public holidays, or events outside our reasonable control.",
+          "Risk in the products passes to you once we hand the products to you, or you collect them from our Edgware Road shop.",
         ],
       },
       {
-        heading: "9. Failed delivery, incorrect addresses and uncollected parcels",
+        heading: "9. Failed delivery, incorrect addresses and uncollected orders",
         body: [
-          "You are responsible for providing a complete and accurate delivery address and for monitoring tracking updates. If a parcel cannot be delivered, is refused, is not collected, is returned to sender, or fails because of incomplete information or failed age checks, we may deduct reasonable delivery, return, handling and administration costs from any refund.",
-          "An uncollected or refused parcel is not automatically treated as a valid cancellation or return request. If a parcel is delivered to the address provided or lost because the delivery information supplied was incorrect, we may not be able to refund or replace the order.",
+          "You are responsible for providing a complete and accurate delivery address and postcode. If an order cannot be delivered, is refused, is not collected, or fails because of incomplete information or failed age checks, we may deduct reasonable delivery, handling and administration costs from any refund.",
+          "An uncollected or refused order is not automatically treated as a valid cancellation or return request. If an order is handed over at the address provided or cannot be delivered because the delivery information supplied was incorrect, we may not be able to refund or replace the order.",
         ],
       },
       {
-        heading: "10. International orders",
+        heading: "10. Areas we serve",
         body: [
-          "Where international delivery is offered, you are responsible for checking whether the products can legally be imported, purchased, possessed, supplied or used in the destination country or region.",
-          "You are responsible for customs duties, import VAT, taxes, clearance charges, local compliance requirements and any other fees payable in the destination country. We are not responsible if products are delayed, seized, destroyed, returned or refused by customs or local authorities because of destination-country rules.",
+          "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX only, and Click & Collect is from the same address. We do not offer UK-wide postal delivery or international delivery.",
+          "If you are outside the hand-delivery area, please visit one of our London shops or call us on +44 7777 222771 and we will try to help.",
         ],
       },
       {
@@ -119,14 +119,14 @@ const pages = {
         heading: "12. Faulty, damaged or incorrect items",
         body: [
           "If you receive a faulty, damaged or incorrect item, email hello@snusvillage.com as soon as possible with your order number, photos of the item and packaging, and a description of the issue.",
-          "If we confirm that the item is faulty, damaged in transit or incorrect due to our error, we may offer a refund, replacement or other appropriate remedy. We may ask you to return the item or keep the packaging while the issue is investigated with Royal Mail or another relevant party.",
+          "If we confirm that the item is faulty, damaged in transit or incorrect due to our error, we may offer a refund, replacement or other appropriate remedy. We may ask you to return the item or keep the packaging while the issue is investigated.",
         ],
       },
       {
         heading: "13. Refunds",
         body: [
           "Approved refunds are normally issued to the original payment method through SumUp or the relevant payment process. Refund timing may depend on SumUp, your bank, your card provider or your payment method.",
-          "We may deduct delivery charges, return costs, handling costs or administration costs where permitted by law, including for failed deliveries, refused parcels, uncollected parcels, incorrect addresses or returns not caused by our error.",
+          "We may deduct delivery charges, return costs, handling costs or administration costs where permitted by law, including for failed deliveries, refused orders, uncollected orders, incorrect addresses or returns not caused by our error.",
         ],
       },
       {
@@ -199,7 +199,7 @@ const pages = {
           "Order and transaction information, including order history, products ordered, basket contents, payment status, delivery tracking, returns, refunds, customer service messages and complaint records.",
           "Age verification information required to verify age and identity through Didit, including verification result, identity document information, liveness or biometric check results, audit logs and compliance evidence where needed.",
           "Payment information processed through SumUp. We do not store full card numbers on our website.",
-          "Delivery information shared with Royal Mail where needed to deliver your order.",
+          "Delivery information used by our own team to hand-deliver your order or prepare it for collection.",
           "Technical and usage information including IP address, browser type, device type, operating system, pages viewed, referring pages, approximate location, cookie identifiers and session data.",
           "Marketing information, where you subscribe or where the law allows.",
         ],
@@ -208,7 +208,7 @@ const pages = {
         heading: "4. How we use personal information",
         list: [
           "To operate the website, manage accounts and provide customer service.",
-          "To process orders, take payment through SumUp, dispatch orders and manage delivery through Royal Mail.",
+          "To process orders, take payment through SumUp, prepare orders and arrange hand delivery or collection.",
           "To verify age and identity through Didit and prevent underage sales.",
           "To prevent fraud, misuse, unauthorised payments and unlawful activity.",
           "To handle returns, refunds, complaints, disputes and product issues.",
@@ -242,9 +242,9 @@ const pages = {
         ],
       },
       {
-        heading: "8. Delivery through Royal Mail",
+        heading: "8. Delivery information",
         body: [
-          "We share information with Royal Mail where necessary to dispatch, track, deliver, investigate or resolve delivery issues. This may include your name, delivery address, contact details, order reference, tracking details and any delivery instructions.",
+          "We do not use postal couriers. Our own team uses your name, delivery address, contact details, order reference and any delivery instructions to hand-deliver your order, contact you about handover, and investigate or resolve delivery issues.",
         ],
       },
       {
@@ -264,7 +264,7 @@ const pages = {
       {
         heading: "11. Sharing personal information",
         body: [
-          "We may share personal information with trusted service providers and third parties where necessary, including Didit, SumUp, Royal Mail, website hosting providers, IT and security providers, analytics providers, email/SMS providers, fraud-prevention services, professional advisers, insurers, regulators, courts, law enforcement and public authorities where required.",
+          "We may share personal information with trusted service providers and third parties where necessary, including Didit, SumUp, website hosting providers, IT and security providers, analytics providers, email/SMS providers, fraud-prevention services, professional advisers, insurers, regulators, courts, law enforcement and public authorities where required.",
           "We require service providers to handle personal information appropriately and only for authorised purposes.",
         ],
       },
@@ -316,112 +316,116 @@ const pages = {
     title: "Shipping Policy",
     metaTitle: "Shipping Policy | Snus Village",
     description:
-      "Read the Snus Village shipping policy for UK delivery, dispatch, tracking, age-restricted delivery and order support.",
+      "Read the Snus Village shipping policy for hand delivery within 2 miles of Edgware Road, free Click & Collect, charges and order support.",
     intro:
-      "This Shipping Policy explains how Snus Village handles dispatch, delivery, tracking, failed deliveries, international orders and delivery-related issues.",
+      "This Shipping Policy explains how Snus Village handles hand delivery, Click & Collect, delivery charges, age checks and delivery-related issues. We do not offer postal delivery.",
     sections: [
       {
         heading: "1. Overview",
         body: [
           "Snus Village is operated by X London Group Ltd. By placing an order, you agree to this Shipping Policy.",
+          "We offer two ways to receive your order: Hand Delivery within 2 miles of our Edgware Road shop, and free Click & Collect from Edgware Road. We do not post orders and we do not deliver outside the hand-delivery area.",
         ],
       },
       {
-        heading: "2. Delivery service",
+        heading: "2. Hand Delivery",
         body: [
-          "We use Royal Mail as our delivery service. Delivery options, estimated delivery times and delivery charges will be shown at checkout where available.",
-          "Royal Mail delivery times are estimates only and are not guaranteed unless expressly stated. Delivery may be affected by age verification checks, payment review, stock availability, public holidays, courier disruption, weather, strikes, incorrect address details, or events outside our reasonable control.",
+          "Hand Delivery is our own delivery service, carried out by the Snus Village team. It is available for addresses within 2 miles of Snus Village, 89 Edgware Road, London W2 2HX.",
+          "Your postcode is checked at checkout. If your address is outside the 2-mile area, hand delivery will not be offered and you can choose Click & Collect instead, or call us on +44 7777 222771 and we will try to help.",
+          "Delivery times are estimates and are not guaranteed. Delivery may be affected by age verification checks, payment review, stock availability, traffic, weather, public holidays, incorrect address details, or events outside our reasonable control.",
         ],
       },
       {
-        heading: "3. Order processing and dispatch",
-        body: ["We aim to process orders promptly. Orders may be processed on working days and may be delayed if placed after a daily cut-off time, during weekends, during bank holidays, or during periods of high demand."],
+        heading: "3. Click & Collect",
+        body: [
+          "Click & Collect is free. Order online and collect from Snus Village, 89 Edgware Road, London W2 2HX. We will confirm when your order is ready, and you may be asked for identification and proof of age when you collect.",
+        ],
+      },
+      {
+        heading: "4. Order processing",
+        body: ["We aim to prepare orders promptly. Orders may be delayed if placed during weekends, bank holidays, or periods of high demand."],
         list: [
-          "Orders may not be dispatched until payment has been authorised through SumUp.",
-          "Orders may not be dispatched until age verification has been completed through Didit where required.",
+          "Orders may not be prepared until payment has been authorised through SumUp.",
+          "Orders may not be prepared until age verification has been completed through Didit where required.",
           "Orders may be delayed if address details are incomplete, stock needs to be checked, or fraud-prevention review is required.",
         ],
       },
       {
-        heading: "4. Delivery charges",
+        heading: "5. Delivery charges",
         body: [
-          "Delivery charges are displayed at checkout before you complete payment. Charges may vary depending on order value, parcel weight, delivery location, selected service and any special handling or age-verification requirements.",
-          "Free delivery offers may be introduced, changed or withdrawn and may be subject to minimum order values, product exclusions or promotional conditions.",
+          "Hand Delivery costs \u00a34.99 for any order, and is free on orders of 100 or more cans. Click & Collect is always free.",
+          "Delivery charges are displayed at checkout before you complete payment. Charges or free-delivery thresholds may be changed, and any change will be shown at checkout before you pay.",
         ],
       },
       {
-        heading: "5. Age-restricted delivery and verification",
+        heading: "6. Age-restricted delivery and verification",
         body: [
-          "Because our products are intended only for adults aged 18 or over, orders may be subject to online age verification through Didit and/or delivery checks.",
-          "Royal Mail or another delivery agent may refuse delivery if age or identity checks cannot be completed, if no eligible adult is available, if suitable identification cannot be provided where requested, or if delivery would breach courier requirements or applicable law.",
-          "If delivery fails because age verification is not completed, we may deduct reasonable delivery, return, handling and administration costs from any refund where permitted by law.",
+          "Because our products are intended only for adults aged 18 or over, orders may be subject to online age verification through Didit and/or checks at handover.",
+          "Our driver may refuse to hand over an order if age or identity checks cannot be completed, if no eligible adult is available to receive it, or if suitable identification cannot be provided where requested.",
+          "If delivery fails because age verification is not completed, we may deduct reasonable delivery, handling and administration costs from any refund where permitted by law.",
         ],
       },
       {
-        heading: "6. Tracking",
+        heading: "7. Delivery updates",
         body: [
-          "Where tracking is available, we will send tracking information by email, SMS, website account update or another appropriate method. You are responsible for monitoring tracking updates and following Royal Mail instructions for redelivery, collection or delivery changes.",
+          "Hand-delivered orders are not tracked by a postal courier. We will contact you by phone, email or SMS to arrange and confirm handover of your order. Please keep your phone available on the delivery day.",
         ],
       },
       {
-        heading: "7. Delivery address",
+        heading: "8. Delivery address",
         body: [
-          "You must provide a complete and accurate delivery address at checkout. We are not responsible for delays, failed deliveries, lost parcels, incorrect delivery or additional costs caused by incorrect, incomplete or outdated address details supplied by you.",
-          "If a parcel is returned to us because of an incorrect or incomplete address, we may deduct original delivery, return delivery, handling and administration costs from any refund.",
+          "You must provide a complete and accurate delivery address and postcode at checkout. Your postcode decides whether hand delivery is available, so please check it carefully.",
+          "We are not responsible for delays, failed deliveries or additional costs caused by incorrect, incomplete or outdated address details supplied by you.",
         ],
       },
       {
-        heading: "8. Missed deliveries and collection points",
+        heading: "9. Missed deliveries",
         body: [
-          "If Royal Mail cannot deliver your parcel, it may attempt redelivery, leave instructions, hold the parcel at a collection point or return the parcel to us. You are responsible for arranging redelivery or collecting the parcel within the time stated by Royal Mail.",
-          "If you do not collect the parcel and it is returned to us, we may treat it as an uncollected parcel and deduct reasonable costs from any refund.",
+          "If we attend your address and cannot hand over your order — for example because nobody is available or age checks cannot be completed — we will contact you to rearrange. Repeated failed deliveries may incur a further delivery charge, or the order may be cancelled and refunded minus reasonable costs.",
         ],
       },
       {
-        heading: "9. Uncollected, refused or returned parcels",
+        heading: "10. Uncollected orders",
         body: [
-          "If a parcel is uncollected, refused, rejected, returned to sender or not deliverable, we may deduct reasonable costs from any refund, including original delivery cost, return delivery cost, Royal Mail charges, handling costs and administration costs.",
-          "An uncollected or refused parcel is not automatically treated as a valid cancellation or return request.",
+          "Click & Collect orders should be collected within 7 days of us confirming they are ready. If an order is not collected and we cannot reach you, we may cancel it and refund you minus any reasonable handling or administration costs where permitted by law.",
+          "An uncollected or refused order is not automatically treated as a valid cancellation or return request.",
         ],
       },
       {
-        heading: "10. Lost parcels",
+        heading: "11. Missing orders",
         body: [
-          "If you believe your parcel is lost, contact hello@snusvillage.com with your order number and tracking details. We may need to investigate with Royal Mail before issuing any refund or replacement.",
-          "If Royal Mail confirms delivery to the address provided, we may not be able to refund or replace the order unless there is evidence of courier error or another issue for which we are responsible.",
+          "If you believe your order is missing, contact hello@snusvillage.com with your order number. We will check our delivery records and, where an error on our side is confirmed, we may offer a replacement, redelivery or refund.",
         ],
       },
       {
-        heading: "11. Damaged parcels",
+        heading: "12. Damaged items",
         body: [
-          "If your parcel arrives damaged, contact hello@snusvillage.com as soon as possible with your order number, photos of the outer packaging, photos of the damaged product and a description of the issue.",
-          "Please keep the product and packaging until we confirm the next step, as Royal Mail may require evidence during investigation.",
+          "If your order arrives damaged, contact hello@snusvillage.com as soon as possible with your order number, photos of the packaging, photos of the damaged product and a description of the issue.",
+          "Please keep the product and packaging until we confirm the next step.",
         ],
       },
       {
-        heading: "12. Incorrect items",
+        heading: "13. Incorrect items",
         body: [
           "If you receive the wrong item, contact hello@snusvillage.com as soon as possible with your order number, photos of the item received and details of what you ordered. If the error is confirmed, we may offer a replacement, refund or another appropriate solution.",
         ],
       },
       {
-        heading: "13. International delivery",
+        heading: "14. Areas we serve",
         body: [
-          "Where international delivery is available, you are responsible for checking that the products can legally be imported, purchased, possessed, supplied and used in the destination country or region.",
-          "You are responsible for customs duties, import VAT, taxes, clearance fees, local rules and any documents required by the destination country. We are not responsible if products are delayed, seized, destroyed, returned or refused by customs or local authorities.",
-          "If an international parcel is returned to us, we may deduct delivery, return, customs, handling and administration costs from any refund where permitted by law.",
+          "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX only. Click & Collect is from the same address. We do not offer UK-wide postal delivery or international delivery.",
         ],
       },
       {
-        heading: "14. Order changes and cancellations before dispatch",
+        heading: "15. Order changes and cancellations",
         body: [
-          "If you need to cancel or change an order, contact hello@snusvillage.com immediately. We process orders quickly and cannot guarantee that changes or cancellations can be made once an order has been placed, packed, dispatched or handed to Royal Mail.",
-          "If your order has already been dispatched, you may need to follow our returns process.",
+          "If you need to cancel or change an order, contact hello@snusvillage.com or call +44 7777 222771 immediately. We prepare orders quickly and cannot guarantee changes or cancellations once an order has been prepared or is out for delivery.",
+          "If your order has already been handed over, you may need to follow our returns process.",
         ],
       },
       {
-        heading: "15. Contact for shipping support",
-        body: ["For delivery questions, tracking issues, damaged parcels, missing parcels or incorrect orders, contact Snus Village customer service at hello@snusvillage.com."],
+        heading: "16. Contact for delivery support",
+        body: ["For delivery questions, missed deliveries, damaged items, missing orders or incorrect orders, contact Snus Village customer service at hello@snusvillage.com or call +44 7777 222771."],
       },
     ],
   },
@@ -477,7 +481,7 @@ const pages = {
         list: [
           "Didit is used for age verification and compliance checks.",
           "SumUp is used as a payment gateway and to support secure payment processing.",
-          "Royal Mail is used as a delivery service and to support order fulfilment, delivery updates and tracking where applicable.",
+          "Postcodes.io is used at checkout to check whether a delivery postcode is within our hand-delivery area.",
         ],
         after: [
           "Third-party providers may process information in accordance with their own privacy notices, cookie policies and legal obligations. We recommend reviewing their policies where relevant.",
@@ -498,10 +502,10 @@ const pages = {
         ],
       },
       {
-        heading: "8. Delivery and tracking technologies",
+        heading: "8. Delivery technologies",
         body: [
-          "We use Royal Mail as our delivery service. Where tracking links, delivery updates or fulfilment tools are used, cookies or similar technologies may be used by Royal Mail or related delivery systems when you access their websites, tracking pages or services.",
-          "Royal Mail may apply its own privacy and cookie terms when you use its tracking or delivery services.",
+          "At checkout we check your postcode against our hand-delivery area using a postcode lookup service. That check may use cookies or similar technologies provided by the lookup service.",
+          "The postcode lookup provider may apply its own privacy and cookie terms.",
         ],
       },
       {
@@ -540,7 +544,7 @@ const pages = {
           "Strictly necessary cookies: website security, age-gate, account login, shopping basket, checkout, payment flow, fraud prevention and cookie preference storage. These are usually session cookies or retained for up to 12 months depending on function, and consent is not normally required where strictly necessary.",
           "Age verification cookies: Didit age verification, identity checks, age assurance, compliance and anti-fraud controls. Duration is determined by Didit and our compliance settings.",
           "Payment cookies: SumUp checkout, payment security, transaction processing, fraud prevention and payment authentication. Duration is determined by SumUp and payment/security settings.",
-          "Delivery or tracking cookies: Royal Mail delivery tools, tracking pages and fulfilment-related services. Duration is determined by Royal Mail or related tools.",
+          "Delivery check cookies: postcode lookup and delivery-area checking at checkout. Duration is determined by the lookup provider or our settings.",
           "Functional cookies: remembering preferences and improving website usability. Consent may be required where they are not strictly necessary.",
           "Analytics or performance cookies: understanding website visits, page performance, errors, popular products and customer journeys. Consent is required unless a valid exemption applies.",
           "Marketing or advertising cookies: campaign measurement, advertising performance, retargeting or personalised marketing where used. Consent is required.",
@@ -591,7 +595,7 @@ const customerServiceFaq = {
     {
       icon: "fa-truck-fast",
       title: "Delivery",
-      text: "Royal Mail tracking, missed delivery and delivery address help.",
+      text: "Hand delivery, missed delivery and delivery address help.",
       href: "#delivery",
     },
     {
@@ -620,7 +624,7 @@ const customerServiceFaq = {
         {
           question: "Can I change or cancel my order?",
           answer:
-            "Email us as soon as possible. We process orders quickly, so changes are not guaranteed once an order has been packed, dispatched or handed to Royal Mail.",
+            "Email us as soon as possible. We process orders quickly, so changes are not guaranteed once an order has been prepared or is out for hand delivery.",
         },
         {
           question: "Why did my payment fail?",
@@ -631,22 +635,22 @@ const customerServiceFaq = {
     },
     {
       id: "delivery",
-      title: "Delivery & Tracking",
+      title: "Delivery & Collection",
       items: [
         {
-          question: "How do I track my parcel?",
+          question: "How does hand delivery work?",
           answer:
-            "Where tracking is available, tracking details are sent by email or shown in your account/order updates. Follow Royal Mail instructions for redelivery, collection or delivery changes.",
+            "We deliver by hand within 2 miles of our Edgware Road shop. We will contact you by phone, email or SMS to arrange handover. There is no postal tracking — if you need an update, contact us with your order number.",
         },
         {
-          question: "What if my parcel is late?",
+          question: "What if my delivery is late?",
           answer:
-            "Delivery estimates can be affected by Royal Mail delays, bank holidays, weather, strikes, address issues, payment review or age verification. If tracking has not updated for a while, contact us with your order number and tracking reference.",
+            "Delivery estimates can be affected by traffic, bank holidays, weather, address issues, payment review or age verification. If your delivery has not arrived when expected, contact us with your order number.",
         },
         {
           question: "I entered the wrong delivery address. What should I do?",
           answer:
-            "Email hello@snusvillage.com immediately. If the parcel has already been dispatched, we may not be able to change the address. Returned parcels may have delivery, return or handling costs deducted where permitted.",
+            "Email hello@snusvillage.com immediately. If your order is already out for delivery, we may not be able to change the address. Failed deliveries caused by an incorrect address may have delivery or handling costs deducted where permitted.",
         },
       ],
     },
@@ -657,7 +661,7 @@ const customerServiceFaq = {
         {
           question: "Why do I need to verify my age?",
           answer:
-            "Snus Village sells age-restricted products for adult customers only. We may use Didit to confirm that customers are aged 18 or over before checkout, dispatch or delivery.",
+            "Snus Village sells age-restricted products for adult customers only. We may use Didit to confirm that customers are aged 18 or over before checkout or delivery.",
         },
         {
           question: "What happens if verification fails?",
