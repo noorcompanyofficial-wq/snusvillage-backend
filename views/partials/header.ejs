@@ -141,6 +141,7 @@
             <a href="#" data-sh="facebook" target="_blank" rel="noopener">Facebook</a>
             <a href="#" data-sh="x" target="_blank" rel="noopener">X</a>
             <a href="#" data-sh="telegram" target="_blank" rel="noopener">Telegram</a>
+            <a href="#" data-sh="linkedin" target="_blank" rel="noopener">LinkedIn</a>
             <a href="#" data-sh="email">Email</a>
             <button type="button" data-sh="copy">Copy link</button>
           </div>
@@ -192,7 +193,7 @@
   function pageUrl(){return window.location.href.split('#')[0];}
   function links(){
     var u=encodeURIComponent(pageUrl()),t=encodeURIComponent(text);
-    return {whatsapp:'https://wa.me/?text='+t+'%20'+u,facebook:'https://www.facebook.com/sharer/sharer.php?u='+u,x:'https://twitter.com/intent/tweet?text='+t+'&url='+u,telegram:'https://t.me/share/url?url='+u+'&text='+t,email:'mailto:?subject='+encodeURIComponent(title)+'&body='+t+'%0A'+u};
+    return {whatsapp:'https://wa.me/?text='+t+'%20'+u,facebook:'https://www.facebook.com/sharer/sharer.php?u='+u,x:'https://twitter.com/intent/tweet?text='+t+'&url='+u,telegram:'https://t.me/share/url?url='+u+'&text='+t,linkedin:'https://www.linkedin.com/sharing/share-offsite/?url='+u,email:'mailto:?subject='+encodeURIComponent(title)+'&body='+t+'%0A'+u};
   }
   btn.addEventListener('click',function(e){
     e.stopPropagation();
