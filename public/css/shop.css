@@ -2005,3 +2005,10 @@ body {
   .shop-v2 .tool-search input { width: 140px; }
 }
 /* ===== SHOP PAGE V2 END ===== */
+
+/* === SV MOBILE BUY (3 Dec 2026): Quick Add always visible on touch/small screens === */
+@media (hover: none), (max-width: 900px) {
+  .shop-v2 .pc-quick { position: static; opacity: 1; transform: none; padding: 10px 12px 12px; }
+  .shop-v2 .pc-quick button { height: 48px; font-size: 12px; background: #d4a017; color: #0e1a2b; border-radius: 10px; }
+  .shop-v2 .pc-wish { width: 40px; height: 40px; font-size: 15px; }
+}
