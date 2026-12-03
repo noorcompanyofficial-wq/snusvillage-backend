@@ -143,7 +143,7 @@
             <button type="button" data-sh="copy">Copy link</button>
           </div>
         </div>
-        <a class="header-cart" href="/cart">Cart</a>
+        <a class="header-cart" href="/cart">Cart <span class="sv-cart-count" id="svCartCount" hidden>0</span></a>
 
 
         <% if (user) { %>
@@ -167,6 +167,8 @@
 .sv-share__panel a,.sv-share__panel button{color:#fff!important;text-decoration:none;padding:9px 12px;border-radius:9px;font-size:13.5px;font-weight:700;text-align:left;background:none;border:0;cursor:pointer;font-family:inherit}
 .sv-share__panel a:hover,.sv-share__panel button:hover{background:#d4a017;color:#0e1a2b!important}
 @media (max-width:560px){.sv-share__btn{padding:0 11px;font-size:11px;min-height:34px}}
+.sv-cart-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#0e1a2b;color:#fff;font-size:11px;font-weight:900;margin-left:6px;vertical-align:middle}
+.sv-cart-count[hidden]{display:none}
 /* Header tidy: quiet account link, mobile search toggle */
 .header .customer-nav__link{background:transparent!important;color:#fff!important;box-shadow:none!important;border:0!important}
 .header .customer-nav__link:hover{color:#d4a017!important}
