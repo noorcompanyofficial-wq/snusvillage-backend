@@ -14,6 +14,7 @@
   data-subtotal="<%= subtotal.toFixed(2) %>"
   data-shipping="<%= shipping.toFixed(2) %>"
   data-discount="<%= discountAmount.toFixed(2) %>"
+  data-total-cans="<%= (typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.cans + (mixAndMatch.excludedCans || 0)) : 0 %>"
   data-total="<%= total.toFixed(2) %>"
   data-free-shipping-threshold="<%= typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10 %>"
   data-standard-shipping-fee="<%= typeof standardShippingFee !== "undefined" ? standardShippingFee : 1.99 %>"
@@ -43,8 +44,8 @@
         <label class="checkout-fulfilment-card is-active" data-fulfilment-card="delivery">
           <input type="radio" name="fulfilmentMethod" value="delivery" checked>
           <span>
-            <strong>Delivery</strong>
-            <small>Pay online and have your order delivered.</small>
+            <strong>Hand Delivery</strong>
+            <small>Pay online — hand delivered within 2 miles of Edgware Road.</small>
           </span>
         </label>
 
@@ -64,7 +65,7 @@
       </div>
 
       <div id="deliveryFields">
-        <div class="ck4-section-label"><span>03</span>Delivery</div>
+        <div class="ck4-section-label"><span>03</span>Hand Delivery</div>
 
         <% if (typeof savedAddresses !== "undefined" && savedAddresses.length) { %>
           <select id="checkoutSavedAddress" data-saved-address-select>
@@ -86,29 +87,13 @@
         <% } %>
 
         <div class="checkout-delivery-service-options" id="deliveryServiceOptions">
-          <label class="checkout-delivery-service-card is-active" data-delivery-service-card="standard">
-            <input type="radio" name="deliveryService" value="standard" checked>
+          <label class="checkout-delivery-service-card is-active" data-delivery-service-card="hand_delivery">
+            <input type="radio" name="deliveryService" value="hand_delivery" checked>
             <span>
-              <strong><%= shippingProvider === "parcel2go" ? parcel2goCheckoutLabel : "Standard Delivery" %></strong>
-              <small>
-                <% if (subtotal >= (typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10)) { %>
-                  Free for this order<%= shippingProvider === "parcel2go" ? ", booked securely through Parcel2Go." : "." %>
-                <% } else { %>
-                  £<%= (typeof standardShippingFee !== "undefined" ? standardShippingFee : 1.99).toFixed(2) %>, or free over £<%= (typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10).toFixed(2) %><%= shippingProvider === "parcel2go" ? ". Booked securely through Parcel2Go." : "." %>
-                <% } %>
-              </small>
+              <strong>Hand Delivery — Edgware Road</strong>
+              <small>&pound;4.99 for any order, <strong>free on 100+ cans</strong>. Only within 2 miles of W2 2HX — we check it from your postcode below. Postal delivery is no longer available.</small>
             </span>
           </label>
-
-          <% if (shippingProvider !== "parcel2go") { %>
-          <label class="checkout-delivery-service-card" data-delivery-service-card="next_day">
-            <input type="radio" name="deliveryService" value="next_day">
-            <span>
-              <strong>Royal Mail Next Day</strong>
-              <small>£<%= (typeof nextDayShippingFee !== "undefined" ? nextDayShippingFee : 4.99).toFixed(2) %>. Order before <%= typeof nextDayDeliveryCutoff !== "undefined" ? nextDayDeliveryCutoff : "4:30pm" %>.</small>
-            </span>
-          </label>
-          <% } %>
         </div>
 
         <select name="country" required>
@@ -216,11 +201,7 @@
     </div>
 
     <div class="checkout-free-shipping-note" id="checkoutShippingNote">
-      <% if (subtotal >= (typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10)) { %>
-        You qualify for free delivery.
-      <% } else { %>
-        Spend £<%= ((typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10) - subtotal).toFixed(2) %> more to get free delivery.
-      <% } %>
+      Hand Delivery &pound;4.99 — within 2 miles of Edgware Road. Free on 100+ cans.
     </div>
 
     <div class="checkout-grand-total">
@@ -247,10 +228,8 @@
     const shippingNote = document.getElementById("checkoutShippingNote");
     const subtotal = Number(checkoutPage?.dataset.subtotal || 0);
     let discount = Number(checkoutPage?.dataset.discount || 0);
-    const freeShippingThreshold = Number(checkoutPage?.dataset.freeShippingThreshold || 10);
-    const standardShippingFee = Number(checkoutPage?.dataset.standardShippingFee || 1.99);
-    const nextDayShippingFee = Number(checkoutPage?.dataset.nextDayShippingFee || 4.99);
-    const nextDayCutoff = checkoutPage?.dataset.nextDayCutoff || "4:30pm";
+    const totalCans = Number(checkoutPage?.dataset.totalCans || 0);
+    const handDeliveryFee = totalCans >= 100 ? 0 : 4.99;
 
     function formatMoney(value) {
       return "£" + Number(value || 0).toFixed(2);
@@ -258,15 +237,7 @@
 
     function updateShipping(selected) {
       const isCollect = selected === "click_collect";
-      const selectedDeliveryService =
-        document.querySelector('input[name="deliveryService"]:checked')?.value || "standard";
-      const shipping = isCollect
-        ? 0
-        : selectedDeliveryService === "next_day"
-          ? nextDayShippingFee
-          : subtotal >= freeShippingThreshold
-            ? 0
-            : standardShippingFee;
+      const shipping = isCollect ? 0 : handDeliveryFee;
       const total = Math.max(0, subtotal + shipping - discount);
 
       if (shippingAmount) {
@@ -280,14 +251,10 @@
       if (shippingNote) {
         if (isCollect) {
           shippingNote.textContent = "Click & Collect is free.";
-        } else if (selectedDeliveryService === "next_day") {
-          shippingNote.textContent =
-            "Royal Mail Next Day costs " + formatMoney(nextDayShippingFee) + ". Order before " + nextDayCutoff + ".";
-        } else if (subtotal >= freeShippingThreshold) {
-          shippingNote.textContent = "You qualify for free delivery.";
+        } else if (handDeliveryFee === 0) {
+          shippingNote.textContent = "Hand Delivery is free on orders of 100+ cans.";
         } else {
-          shippingNote.textContent =
-            "Spend " + formatMoney(freeShippingThreshold - subtotal) + " more to get free delivery.";
+          shippingNote.textContent = "Hand Delivery " + formatMoney(handDeliveryFee) + " — within 2 miles of Edgware Road. Free on 100+ cans.";
         }
       }
     }
