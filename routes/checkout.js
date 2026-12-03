@@ -273,12 +273,37 @@ async function calculateCheckoutTotals(req, cart, fulfilmentMethod = "delivery",
   const mixAndMatch = mixAndMatchFor(cart);
   const codeDiscountAmount = discountResult.ok ? discountResult.discountAmount : 0;
   const discountAmount = Number((codeDiscountAmount + mixAndMatch.amount).toFixed(2));
-  const total = Math.max(0, subtotal + shipping - discountAmount);
+
+  // Loyalty points: whole pounds only (100 points = £1), capped by the
+  // customer's balance and by what is left to pay on this order.
+  let loyalty = null;
+  const loyaltyUserId = getUserId(req);
+  const wantedPounds = Math.max(0, Math.floor(Number(req.session?.loyaltyPounds || 0)));
+  if (loyaltyUserId) {
+    const loyaltyUser = await User.findById(loyaltyUserId).select("loyaltyPoints").lean();
+    const balance = Math.max(0, Math.floor(Number(loyaltyUser?.loyaltyPoints || 0)));
+    const balancePounds = Math.floor(balance / POINTS_PER_POUND);
+    const remaining = Math.max(0, subtotal + shipping - discountAmount);
+    const appliedPounds = Math.min(wantedPounds, balancePounds, Math.floor(remaining));
+    loyalty = {
+      balance,
+      balancePounds,
+      wantedPounds,
+      appliedPounds,
+      pointsDiscount: appliedPounds,
+      pointsUsed: appliedPounds * POINTS_PER_POUND,
+    };
+  } else if (req.session) {
+    req.session.loyaltyPounds = 0;
+  }
+
+  const total = Math.max(0, subtotal + shipping - discountAmount - (loyalty ? loyalty.pointsDiscount : 0));
 
   return {
     subtotal,
     shipping,
     discountAmount,
+    loyalty,
     mixAndMatch,
     total,
     discountResult,
