@@ -84,13 +84,6 @@ if (ageModal) {
 
 /* Enter site */
 enterBtn?.addEventListener("click", () => {
-  const dob = ageDob?.value || "";
-  if (!hasValidDob(dob)) {
-    if (ageError) ageError.textContent = "Please enter a valid date of birth.";
-    ageDob?.focus();
-    return;
-  }
-  if (!isAdultFromDob(dob)) { redirectUnderage(); return; }
   setAgeVerified();
   hideAgeGate();
   schedulePromoPopup();
