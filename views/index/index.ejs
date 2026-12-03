@@ -123,9 +123,25 @@
       .sv36-card:hover .sv36-card__ph{transform:scale(1.06)}
       .sv36-card__ph--dark{background:#0e1a2b}
       .sv36-card__ph--black{background:#000}
+      .sv42-strip{background:#d4a017}
+      .sv42-strip__in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+      .sv42-strip p{margin:0;font-weight:700;color:#0e1a2b;font-size:1rem}
+      .sv42-strip p strong{font-weight:950;letter-spacing:.04em}
+      .sv42-strip__btn{background:#0e1a2b;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;font-size:.78rem;cursor:pointer;font-family:inherit}
+      .sv42-strip__btn:hover{background:#16283f}
       @media (max-width:1020px){.sv36-grid{grid-template-columns:repeat(3,1fr)}}
       @media (max-width:720px){.sv36-grid{grid-template-columns:repeat(2,1fr)}.sv36-card{min-height:104px;padding:14px 12px}.sv36-card__ph{width:88px;height:80px}.sv36-card__img{max-height:64px;max-width:72px}.sv36-card__name{font-size:.98rem}}
     </style>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Snus Village" />
+    <meta property="og:title" content="Snus Village \u2014 UK No.1 Nicotine Store" />
+    <meta property="og:description" content="Every can \u00a35. Forward this page to 5 friends on WhatsApp and get a free can in store. Five London shops." />
+    <meta property="og:url" content="https://www.snusvillage.com/" />
+    <meta property="og:image" content="https://www.snusvillage.com/images/logo/snus-village-logo.webp" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Snus Village \u2014 UK No.1 Nicotine Store" />
+    <meta name="twitter:description" content="Every can \u00a35. Forward this page to 5 friends on WhatsApp and get a free can in store." />
+    <meta name="twitter:image" content="https://www.snusvillage.com/images/logo/snus-village-logo.webp" />
   </head>
 
   <body class="age-modal-open">
@@ -498,6 +514,12 @@
       </section>
 
       <!-- BUNDLE PRICES -->
+      <section class="sv42-strip">
+        <div class="sv42-strip__in">
+          <p><strong>FREE CAN</strong> &mdash; forward this page to 5 friends on WhatsApp, show us in any Snus Village shop, and your next can is on us.</p>
+          <button type="button" class="sv42-strip__btn" onclick="var b=document.getElementById('svShareBtn');if(b){b.click();}">Share now</button>
+        </div>
+      </section>
       <section class="sv2-bundles">
         <div class="sv2-wrap">
           <div class="sv2-eyebrow">Mix &amp; Match — Any Brands</div>
