@@ -94,6 +94,10 @@ const userSchema = new mongoose.Schema({
 
   wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
 
+  // LOYALTY POINTS — 5 points per can bought, 100 points = £1 off.
+  // Movements are logged in the LoyaltyTransaction collection.
+  loyaltyPoints: { type: Number, default: 0 },
+
   notificationPrefs: {
     orderUpdates: { type: Boolean, default: true },
     marketingEmails: { type: Boolean, default: false },
