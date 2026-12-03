@@ -571,6 +571,8 @@ async function finalisePaidOrder(order) {
 
   await reduceStockForPaidOrder(order);
 
+  await awardPointsForOrder(order);
+
   if (order.discount?.code) {
     await DiscountCode.findOneAndUpdate(
       { code: order.discount.code },
