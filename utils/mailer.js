@@ -22,6 +22,7 @@ exports.sendEmail = async (data) => {
       <h3>New Contact</h3>
       <p><b>Name:</b> ${data.name}</p>
       <p><b>Email:</b> ${data.email}</p>
+      <p><b>Phone:</b> ${data.phone || ""}</p>
       <p><b>Message:</b> ${data.message}</p>
     `,
   });
