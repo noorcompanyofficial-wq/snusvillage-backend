@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Cart = require("../models/cart");
 const Product = require("../models/Products");
+const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
 
 function databaseReady(res) {
   if (Cart.db.readyState === 1) return true;
@@ -31,6 +32,8 @@ router.get("/", async (req, res, next) => {
     res.render("cart/cart", {
       title: "Your Cart",
       cart: cart || { items: [] },
+      mixAndMatch: mixAndMatchFor(cart || { items: [] }),
+      mixAndMatchTiers: MIX_AND_MATCH_TIERS,
       sumupPublicKey: process.env.SUMUP_PUBLIC_KEY || "",
       googlePayMerchantId: process.env.GOOGLE_PAY_MERCHANT_ID || "",
     });

@@ -5,6 +5,7 @@ const Cart = require("../models/cart");
 const Order = require("../models/order");
 const Product = require("../models/Products");
 const DiscountCode = require("../models/DiscountCode");
+const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
 const StoreSettings = require("../models/StoreSettings");
 const Address = require("../models/Address");
 const { sendOrderToRoyalMail } = require("../utils/royalMail");
@@ -256,13 +257,17 @@ async function calculateCheckoutTotals(req, cart, fulfilmentMethod = "delivery",
     req.session.checkoutDiscountCode = "";
   }
 
-  const discountAmount = discountResult.ok ? discountResult.discountAmount : 0;
+  // Mix & Match bulk discount: automatic, based on total cans in the cart.
+  const mixAndMatch = mixAndMatchFor(cart);
+  const codeDiscountAmount = discountResult.ok ? discountResult.discountAmount : 0;
+  const discountAmount = Number((codeDiscountAmount + mixAndMatch.amount).toFixed(2));
   const total = Math.max(0, subtotal + shipping - discountAmount);
 
   return {
     subtotal,
     shipping,
     discountAmount,
+    mixAndMatch,
     total,
     discountResult,
     freeShippingThreshold,
@@ -328,9 +333,12 @@ async function createExpressQuote(
         : product.price;
     cart = { items: [{ product, quantity, priceAtTime: price }] };
     const cartTotals = calculateCartTotals(cart, "delivery", deliveryService);
+    const mm = mixAndMatchFor(cart);
     totals = {
       ...cartTotals,
-      discountAmount: 0,
+      mixAndMatch: mm,
+      total: Math.max(0, cartTotals.total - mm.amount),
+      discountAmount: mm.amount,
       discountResult: {
         ok: true,
         code: "",
@@ -727,7 +735,7 @@ router.get("/", async (req, res, next) => {
     }
 
     const settings = await getCheckoutStoreSettings();
-    const { subtotal, shipping, discountAmount, total, discountResult, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
+    const { subtotal, shipping, discountAmount, mixAndMatch, total, discountResult, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
       await calculateCheckoutTotals(req, cart, "delivery");
 
     const savedAddresses = req.session?.user?._id
@@ -742,6 +750,7 @@ router.get("/", async (req, res, next) => {
       subtotal,
       shipping,
       discountAmount,
+      mixAndMatch,
       total,
       discountResult,
       appliedDiscountCode: req.session.checkoutDiscountCode || "",
