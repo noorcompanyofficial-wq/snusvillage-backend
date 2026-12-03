@@ -8,6 +8,7 @@ router.get("/", async (req, res) => {
   let bestSellerProducts = [];
   let featuredProducts = [];
   let nordicProducts = [];
+  let cubaProducts = [];
   let brandCategories = [];
   let mixProducts = [];
 
@@ -39,6 +40,14 @@ router.get("/", async (req, res) => {
       })
         .sort({ name: 1 })
         .limit(40)
+        .lean();
+
+      cubaProducts = await Product.find({
+        isActive: { $ne: false },
+        brand: { $regex: "^cuba", $options: "i" },
+      })
+        .sort({ nicotine: 1, name: 1 })
+        .limit(60)
         .lean();
 
       mixProducts = await Product.find({
@@ -95,6 +104,7 @@ router.get("/", async (req, res) => {
     bestSellerProducts,
     featuredProducts,
     nordicProducts,
+    cubaProducts,
     brandCategories,
     mixProducts,
   });
