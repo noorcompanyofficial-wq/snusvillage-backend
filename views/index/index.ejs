@@ -84,7 +84,7 @@
         </div>
         <div class="age-gate__trust">
           <div class="age-gate__trust-item"><i class="fa-solid fa-shield-halved"></i> Age-restricted products only</div>
-          <div class="age-gate__trust-item"><i class="fa-solid fa-truck-fast"></i> Fast UK delivery</div>
+          <div class="age-gate__trust-item"><i class="fa-solid fa-truck-fast"></i> Hand delivery in London</div>
           <div class="age-gate__trust-item"><i class="fa-solid fa-store"></i> London retail locations</div>
         </div>
       </div>
@@ -92,16 +92,12 @@
         <div class="age-gate__badge">18+ Only</div>
         <h1 class="age-gate__heading" id="ageModalTitle">Confirm<br>your <em>age.</em></h1>
         <p class="age-gate__desc">Snus Village sells age-restricted nicotine products. You must be 18 or over to browse and purchase. Formal age verification is required at checkout.</p>
-        <label class="age-gate__dob-label" for="ageDob">
-          <span>Date of birth</span>
-          <input id="ageDob" class="age-gate__dob-input" type="date" autocomplete="bday" required />
-        </label>
         <p class="age-gate__error" id="ageError" aria-live="polite"></p>
         <div class="age-gate__actions">
-          <button id="enterSite" class="age-gate__enter" type="button">Enter Site <i class="fa-solid fa-arrow-right"></i></button>
+          <button id="enterSite" class="age-gate__enter" type="button">I am 18 or over — Enter <i class="fa-solid fa-arrow-right"></i></button>
           <button id="exitSite" class="age-gate__exit" type="button">I am under 18 — exit</button>
         </div>
-        <p class="age-gate__note">Your age is verified once every 24 hours. We do not store your date of birth.</p>
+        <p class="age-gate__note">One tap — no date of birth needed. Your confirmation is remembered for 24 hours, and formal age verification takes place at checkout.</p>
       </div>
     </div>
 
@@ -214,132 +210,114 @@
             ];
       %>
 
-      <!-- ========================
-           HERO — centered slideshow (light theme)
-           ======================== -->
-      <section class="v4-hero">
+      <style>
+        .sv2-wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+        .sv2-eyebrow{font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:#b8860b;text-align:center}
+        .sv2-h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(1.9rem,4.5vw,3rem);color:#0e1a2b;text-align:center;margin:.35em 0 0;line-height:1.08}
+        .sv2-hero{position:relative;background:linear-gradient(180deg,#ffffff 0%,#f4f6f9 100%);overflow:hidden;text-align:center;padding:72px 20px 56px}
+        .sv2-hero__bg{position:absolute;inset:0;background-size:cover;background-position:center}
+        .sv2-hero__overlay{position:absolute;inset:0;background:rgba(10,18,32,.55)}
+        .sv2-hero__inner{position:relative;max-width:860px;margin:0 auto}
+        .sv2-hero__eyebrow{font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:#b8860b}
+        .sv2-hero__title{font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(3rem,9vw,6.2rem);line-height:.98;color:#0e1a2b;margin:.18em 0 .1em}
+        .sv2-hero__title span{color:#b8860b}
+        .sv2-hero--photo .sv2-hero__title,.sv2-hero--photo .sv2-hero__sub{color:#fff}
+        .sv2-hero__sub{font-size:clamp(1rem,2.2vw,1.3rem);color:#44506a;max-width:620px;margin:0 auto;line-height:1.55}
+        .sv2-hero__btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+        .sv2-btn-dark{display:inline-flex;align-items:center;gap:10px;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;padding:16px 34px;border-radius:999px;text-decoration:none;font-size:1rem}
+        .sv2-btn-light{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#0e1a2b;border:2px solid #0e1a2b;font-family:Montserrat,sans-serif;font-weight:800;padding:14px 32px;border-radius:999px;text-decoration:none;font-size:1rem}
+        .sv2-hero--photo .sv2-btn-light{background:transparent;color:#fff;border-color:#fff}
+        .sv2-hero__img{display:block;margin:38px auto 0;width:min(430px,82vw);height:auto;filter:drop-shadow(0 24px 34px rgba(14,26,43,.25))}
+        .sv2-hero__price{display:inline-block;margin-top:18px;background:#b8860b;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;padding:8px 18px;border-radius:999px;font-size:.95rem}
+        .sv2-bundles{background:#0e1a2b;padding:74px 0}
+        .sv2-bundles .sv2-h2{color:#fff}
+        .sv2-bundle-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+        .sv2-bundle{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:22px 26px;text-align:center;min-width:128px}
+        .sv2-bundle__price{font-family:Montserrat,sans-serif;font-weight:900;font-size:2rem;color:#fff}
+        .sv2-bundle__label{color:#c8d2e0;font-weight:600;margin-top:2px}
+        .sv2-bundle--star{background:#b8860b;border-color:#b8860b}
+        .sv2-bundle--star .sv2-bundle__label{color:#fff}
+        .sv2-note{text-align:center;color:#93a3ba;margin:26px auto 0;max-width:640px;line-height:1.6}
+        .sv2-brands{background:#fff;padding:78px 0 8px}
+        .sv2-brand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:40px}
+        .sv2-brand{display:block;border:1px solid #e6eaf0;border-radius:20px;padding:34px 22px;text-align:center;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease;background:#fff}
+        .sv2-brand:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(14,26,43,.10)}
+        .sv2-brand__name{font-family:Montserrat,sans-serif;font-weight:900;font-size:1.45rem;color:#0e1a2b;letter-spacing:.01em}
+        .sv2-brand__sub{color:#b8860b;font-weight:700;margin-top:6px;font-size:.92rem}
+        .sv2-delivery{background:#f4f6f9;padding:78px 0}
+        .sv2-del-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:40px}
+        .sv2-del{background:#fff;border-radius:22px;padding:36px 30px;text-align:center;box-shadow:0 10px 30px rgba(14,26,43,.06)}
+        .sv2-del__icon{font-size:2rem;color:#b8860b}
+        .sv2-del h3{font-family:Montserrat,sans-serif;font-weight:900;color:#0e1a2b;font-size:1.4rem;margin:.45em 0 .3em}
+        .sv2-del p{color:#44506a;line-height:1.65;margin:0}
+        .sv2-del strong{color:#0e1a2b}
+        .sv2-shops{background:#fff;padding:78px 0}
+        .sv2-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:40px}
+        .sv2-shop{border:1px solid #e6eaf0;border-radius:20px;padding:28px 20px;text-align:center}
+        .sv2-shop__name{font-family:Montserrat,sans-serif;font-weight:900;font-size:1.2rem;color:#0e1a2b}
+        .sv2-shop__addr{margin-top:6px;line-height:1.55;color:#5a6678}
+        .sv2-shop a{color:#b8860b;font-weight:700;text-decoration:none;display:inline-block;margin-top:10px}
+        .sv2-trust{background:#fff;padding:0 0 74px}
+        .sv2-trust-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+        .sv2-trust-item{display:inline-flex;align-items:center;gap:9px;border:1px solid #e6eaf0;border-radius:999px;padding:11px 20px;font-weight:700;color:#0e1a2b;font-size:.95rem}
+        .sv2-trust-item i{color:#b8860b}
+      </style>
 
-        <!-- Trust strip -->
-        <div class="v4-hero__trust-strip">
-          <div class="v4-hero__trust-item"><i class="fa-solid fa-shield-halved"></i> Age Verified</div>
-          <div class="v4-hero__trust-item"><i class="fa-solid fa-truck-fast"></i> UK Delivery from &pound;1.99</div>
-          <div class="v4-hero__trust-item"><i class="fa-solid fa-map-pin"></i> 3 London Stores</div>
-          <div class="v4-hero__trust-item"><i class="fa-solid fa-certificate"></i> 100% Authentic</div>
-        </div>
-
-        <!-- Slides -->
-        <div class="v4-hero__slides" id="heroCarousel">
-          <% if (v4CarouselProds.length) { %>
-            <% v4CarouselProds.forEach((p, idx) => {
-              const cImg = p.images && p.images.length ? p.images[0] : null;
-              const cSc  = v4sc(p.strength);
-              const cFinalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-              const cEyebrow = p.isBestSeller ? "Best Seller At Snus Village" : (p.isFeatured ? "Featured This Week" : "Customer Favourite");
-              const cLine2 = p.flavour || p.name;
-              const cDesc = p.description
-                ? (p.description.length > 150 ? p.description.slice(0, 150).trim() + "…" : p.description)
-                : "Trusted by adult customers across London and the UK, with fast delivery and age-verified checkout on every order.";
-            %>
-              <div class="v4-hero__slide <%= idx === 0 ? 'is-active' : '' %>" data-idx="<%= idx %>">
-                <% if (p.heroBgImage) { %>
-                  <div class="v4-hero__bg" style="background-image:url('<%= optimiseImageUrl(p.heroBgImage, { width: 1600 }) %>')"></div>
-                  <div class="v4-hero__bg-overlay"></div>
-                <% } %>
-                <div class="v4-hero__ring v4-hero__ring--1"></div>
-                <div class="v4-hero__ring v4-hero__ring--2"></div>
-
-                <div class="v4-hero__top">
-                  <div class="v4-hero__eyebrow"><%= cEyebrow %></div>
-                  <div class="v4-hero__headline"><%= p.brand || 'Snus Village' %><span><%= cLine2 %></span></div>
-                </div>
-
-                <div class="v4-hero__image-wrap">
-                  <% if (p.strength) { %>
-                    <span class="v4-hero__img-badge v4-badge--<%= cSc %>"><%= p.strength %><% if (p.nicotine) { %> &middot; <%= p.nicotine %>mg<% } %></span>
-                  <% } %>
-                  <a href="/products/<%= p.slug || p._id %>" aria-label="View <%= p.name %>">
-                    <% if (cImg) { %>
-                      <img class="v4-hero__img" src="<%= optimiseImageUrl(cImg, { width: 600 }) %>" alt="<%= p.name %>" loading="<%= idx === 0 ? 'eager' : 'lazy' %>" decoding="async" />
-                    <% } else { %>
-                      <div class="v4-hero__img v4-hero__no-img"><i class="fa-solid fa-box-open"></i></div>
-                    <% } %>
-                  </a>
-                  <span class="v4-hero__price-tag">&pound;<%= Number(cFinalPrice || 0).toFixed(2) %> &middot; <%= p.pouchesPerCan || 20 %> Pouches</span>
-                </div>
-
-                <div class="v4-hero__bottom">
-                  <div class="v4-hero__desc"><%= cDesc %></div>
-                  <div class="v4-hero__btns">
-                    <a href="/products/<%= p.slug || p._id %>" class="v4-btn-red">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
-                    <a href="/shop?brand=<%= encodeURIComponent(p.brand || '') %>" class="v4-hero__btn-ghost">View All <%= p.brand || 'Products' %></a>
-                  </div>
-                </div>
-              </div>
-            <% }) %>
-          <% } else { %>
-            <div class="v4-hero__slide is-active">
-              <div class="v4-hero__top">
-                <div class="v4-hero__eyebrow">Snus Village</div>
-                <div class="v4-hero__headline">Products<span>Coming Soon</span></div>
-              </div>
-              <div class="v4-hero__image-wrap">
-                <a href="/shop"><div class="v4-hero__img v4-hero__no-img"><i class="fa-solid fa-box-open"></i></div></a>
-              </div>
-              <div class="v4-hero__bottom">
-                <div class="v4-hero__btns">
-                  <a href="/shop" class="v4-btn-red">Browse Shop <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-              </div>
-            </div>
+      <!-- HERO — one big statement, VELO-style clean -->
+      <% const sv2Hero = v4CarouselProds && v4CarouselProds.length ? v4CarouselProds[0] : null; const sv2HeroImg = sv2Hero && sv2Hero.images && sv2Hero.images.length ? sv2Hero.images[0] : null; const sv2HeroBg = sv2Hero && sv2Hero.heroBgImage ? sv2Hero.heroBgImage : null; %>
+      <section class="sv2-hero <%= sv2HeroBg ? 'sv2-hero--photo' : '' %>">
+        <% if (sv2HeroBg) { %>
+          <div class="sv2-hero__bg" style="background-image:url('<%= optimiseImageUrl(sv2HeroBg, { width: 1800 }) %>')"></div>
+          <div class="sv2-hero__overlay"></div>
+        <% } %>
+        <div class="sv2-hero__inner">
+          <div class="sv2-hero__eyebrow">Snus Village &middot; UK No.1 Specialist Nicotine Store</div>
+          <h1 class="sv2-hero__title">Every can <span>&pound;5.</span></h1>
+          <p class="sv2-hero__sub">VELO, Nordic Spirit, White Fox and all your favourite brands — one simple price, and the more you buy, the less you pay.</p>
+          <div class="sv2-hero__btns">
+            <a href="/shop" class="sv2-btn-dark">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#shops" class="sv2-btn-light">Visit Our Shops</a>
+          </div>
+          <% if (sv2HeroImg) { %>
+            <img class="sv2-hero__img" src="<%= optimiseImageUrl(sv2HeroImg, { width: 700 }) %>" alt="<%= sv2Hero.name %>" loading="eager" decoding="async" />
+            <div><span class="sv2-hero__price"><%= sv2Hero.brand || '' %> &middot; &pound;5.00 &middot; <%= sv2Hero.pouchesPerCan || 20 %> Pouches</span></div>
           <% } %>
         </div>
-
-        <!-- Bottom thumbnail bar -->
-        <% if (v4CarouselProds.length > 1) { %>
-          <div class="v4-hero__bar">
-            <% v4CarouselProds.forEach((p, idx) => {
-              const tImg = p.images && p.images.length ? p.images[0] : null;
-              const tFinalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-            %>
-              <div class="v4-hero__thumb <%= idx === 0 ? 'is-active' : '' %>" data-target="<%= idx %>">
-                <div class="v4-hero__thumb-fill"></div>
-                <% if (tImg) { %>
-                  <img class="v4-hero__thumb-img" src="<%= optimiseImageUrl(tImg, { width: 100 }) %>" alt="" />
-                <% } %>
-                <div>
-                  <div class="v4-hero__thumb-brand"><%= p.brand || 'Snus Village' %></div>
-                  <div class="v4-hero__thumb-name"><%= p.flavour || p.name %></div>
-                  <div class="v4-hero__thumb-price">&pound;<%= Number(tFinalPrice || 0).toFixed(2) %></div>
-                </div>
-              </div>
-            <% }) %>
-            <div class="v4-hero__bar-controls">
-              <button class="v4-hero__arrow" id="heroPrevBtn" type="button" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
-              <div class="v4-hero__counter"><em id="heroCounterNum">1</em>/<%= v4CarouselProds.length %></div>
-              <button class="v4-hero__arrow" id="heroNextBtn" type="button" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
-            </div>
-          </div>
-        <% } %>
       </section>
 
-      <!-- ========================
-           ANNOUNCEMENT STRIP
-           ======================== -->
-      <div class="v4-strip" aria-hidden="true">
-        <div class="v4-strip__track">
-          <div class="v4-strip__item"><i class="fa-solid fa-shield-halved"></i> Age-Verified Checkout</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-truck-fast"></i> UK Delivery from &pound;1.99</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-map-pin"></i> Camden &middot; Oxford Street &middot; Edgware Road</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-certificate"></i> 100% Authentic Stock</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-box-open"></i> 100+ Products In Stock</div>
-          <!-- duplicated for seamless loop -->
-          <div class="v4-strip__item"><i class="fa-solid fa-shield-halved"></i> Age-Verified Checkout</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-truck-fast"></i> UK Delivery from &pound;1.99</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-map-pin"></i> Camden &middot; Oxford Street &middot; Edgware Road</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-certificate"></i> 100% Authentic Stock</div>
-          <div class="v4-strip__item"><i class="fa-solid fa-box-open"></i> 100+ Products In Stock</div>
+      <!-- BUNDLE PRICES -->
+      <section class="sv2-bundles">
+        <div class="sv2-wrap">
+          <div class="sv2-eyebrow">Mix &amp; Match — Any Brands</div>
+          <h2 class="sv2-h2">Simple bundle prices</h2>
+          <div class="sv2-bundle-row">
+            <div class="sv2-bundle"><div class="sv2-bundle__price">&pound;5</div><div class="sv2-bundle__label">1 can</div></div>
+            <div class="sv2-bundle"><div class="sv2-bundle__price">&pound;9</div><div class="sv2-bundle__label">2 cans</div></div>
+            <div class="sv2-bundle sv2-bundle--star"><div class="sv2-bundle__price">&pound;12</div><div class="sv2-bundle__label">3 cans</div></div>
+            <div class="sv2-bundle sv2-bundle--star"><div class="sv2-bundle__price">&pound;38</div><div class="sv2-bundle__label">10 cans</div></div>
+            <div class="sv2-bundle"><div class="sv2-bundle__price">&pound;350</div><div class="sv2-bundle__label">100 cans</div></div>
+          </div>
+          <p class="sv2-note">Mix any brands and flavours — your bundle price is worked out automatically in the cart. SIBERIA Red is &pound;7.99 and does not take part in bundles.</p>
         </div>
-      </div>
+      </section>
+
+      <!-- PARTNER BRANDS -->
+      <section class="sv2-brands">
+        <div class="sv2-wrap">
+          <div class="sv2-eyebrow">Our Partners</div>
+          <h2 class="sv2-h2">The brands you love, all in one place</h2>
+          <div class="sv2-brand-grid">
+            <a class="sv2-brand" href="/shop?brand=VELO"><div class="sv2-brand__name">VELO</div><div class="sv2-brand__sub">View Range &rarr;</div></a>
+            <a class="sv2-brand" href="/shop?brand=NORDIC%20SPIRIT"><div class="sv2-brand__name">Nordic Spirit</div><div class="sv2-brand__sub">View Range &rarr;</div></a>
+            <a class="sv2-brand" href="/shop?brand=WHITE%20FOX"><div class="sv2-brand__name">White Fox</div><div class="sv2-brand__sub">View Range &rarr;</div></a>
+            <a class="sv2-brand" href="/shop?brand=SIBERIA"><div class="sv2-brand__name">Siberia</div><div class="sv2-brand__sub">View Range &rarr;</div></a>
+            <a class="sv2-brand" href="/shop?brand=PABLO"><div class="sv2-brand__name">Pablo</div><div class="sv2-brand__sub">View Range &rarr;</div></a>
+            <a class="sv2-brand" href="/shop?brand=ZYN"><div class="sv2-brand__name">ZYN</div><div class="sv2-brand__sub">View Range &rarr;</div></a>
+            <a class="sv2-brand" href="/shop?brand=ICEBERG"><div class="sv2-brand__name">Iceberg</div><div class="sv2-brand__sub">View Range &rarr;</div></a>
+            <a class="sv2-brand" href="/shop"><div class="sv2-brand__name">All Brands</div><div class="sv2-brand__sub">View All &rarr;</div></a>
+          </div>
+        </div>
+      </section>
 
       <!-- ========================
            BEST SELLERS
@@ -400,312 +378,49 @@
         </div>
       </section>
 
-      <!-- ========================
-           RED CTA BAND
-           ======================== -->
-      <div class="v4-cta-band">
-        <div class="v4-wrap">
-          <div class="v4-cta-band__inner">
-            <div>
-              <h2>Shop Over 100 Premium Nicotine Pouches</h2>
-              <p>Browse trusted brands, filter by strength or flavour, and order with age-verified checkout.</p>
+      <!-- HAND DELIVERY + CLICK & COLLECT -->
+      <section class="sv2-delivery">
+        <div class="sv2-wrap">
+          <div class="sv2-eyebrow">Getting Your Order</div>
+          <h2 class="sv2-h2">Hand delivered, or collect in store</h2>
+          <div class="sv2-del-grid">
+            <div class="sv2-del">
+              <div class="sv2-del__icon"><i class="fa-solid fa-truck-fast"></i></div>
+              <h3>Hand Delivery</h3>
+              <p><strong>&pound;4.99</strong> for any order within <strong>2 miles of Edgware Road</strong> — and <strong>free on 100+ cans</strong>. We check your postcode at checkout. No postal delivery.</p>
             </div>
-            <a href="/shop" class="v4-btn-white">Browse All Products <i class="fa-solid fa-arrow-right"></i></a>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========================
-           BRAND SHOWCASE
-           ======================== -->
-      <section class="v4-brands">
-        <div class="v4-wrap">
-          <div class="v4-section-head v4-brands-section-head">
-            <div>
-              <div class="v4-eyebrow">Available Brands</div>
-              <h2>Shop By Brand</h2>
-            </div>
-          </div>
-        </div>
-        <div class="v4-wrap">
-          <div class="v4-brands-row">
-            <a href="/shop?brand=WHITE%20FOX" class="v4-brand-card">
-              <div class="v4-brand-card__name">White Fox</div>
-              <div class="v4-brand-card__sub">View Range &rarr;</div>
-            </a>
-            <a href="/shop?brand=PABLO" class="v4-brand-card">
-              <div class="v4-brand-card__name">Pablo</div>
-              <div class="v4-brand-card__sub">View Range &rarr;</div>
-            </a>
-            <a href="/shop?brand=SIBERIA" class="v4-brand-card">
-              <div class="v4-brand-card__name">Siberia</div>
-              <div class="v4-brand-card__sub">View Range &rarr;</div>
-            </a>
-            <a href="/shop?brand=ICEBERG" class="v4-brand-card">
-              <div class="v4-brand-card__name">Iceberg</div>
-              <div class="v4-brand-card__sub">View Range &rarr;</div>
-            </a>
-            <a href="/shop?brand=KILLA" class="v4-brand-card">
-              <div class="v4-brand-card__name">Killa</div>
-              <div class="v4-brand-card__sub">View Range &rarr;</div>
-            </a>
-            <a href="/shop?brand=VELO" class="v4-brand-card">
-              <div class="v4-brand-card__name">Velo</div>
-              <div class="v4-brand-card__sub">View Range &rarr;</div>
-            </a>
-            <a href="/shop?brand=ZYN" class="v4-brand-card">
-              <div class="v4-brand-card__name">Zyn</div>
-              <div class="v4-brand-card__sub">View Range &rarr;</div>
-            </a>
-            <a href="/shop" class="v4-brand-card v4-brand-card--dark">
-              <div class="v4-brand-card__name">All Brands</div>
-              <div class="v4-brand-card__sub">View All &rarr;</div>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================
-           COLLECTIONS
-           ======================== -->
-      <section class="v4-collections" id="collections">
-        <div class="v4-wrap">
-          <div class="v4-section-head">
-            <div>
-              <div class="v4-eyebrow"><%= svCollections.eyebrow || 'Shop By Category' %></div>
-              <h2><%= svCollections.heading || 'Find Your Perfect Pouch' %></h2>
-            </div>
-            <a href="<%= svCollections.buttonLink || '/shop' %>" class="v4-section-link"><%= svCollections.buttonText || 'Open Shop' %></a>
-          </div>
-        </div>
-        <div class="v4-wrap">
-          <div class="v4-coll-grid">
-            <% v4CollCards.forEach((card, idx) => { %>
-              <%
-                const isMainCard = idx === 0;
-                const collColorClass = v4CollColors[idx] || 'v4-coll-c1';
-                const collImgStyle = card.imageSrc
-                  ? `background-image:url('${optimiseImageUrl(card.imageSrc, { width: 1200 })}');`
-                  : '';
-              %>
-              <article class="v4-coll-card <%= isMainCard ? 'v4-coll-card--main' : '' %> <%= collColorClass %>">
-                <div class="v4-coll-card__bg" style="<%= collImgStyle %>"></div>
-                <div class="v4-coll-card__overlay"></div>
-                <div class="v4-coll-card__body">
-                  <div class="v4-coll-card__num"><%= card.number || ('0' + (idx + 1)) %> &rarr;</div>
-                  <h3><%= card.title || 'Collection' %></h3>
-                  <% if (card.text) { %>
-                    <p><%= card.text %></p>
-                  <% } %>
-                  <a href="<%= card.linkUrl || '/shop' %>" class="v4-coll-link"><%= card.linkText || 'Shop Now' %></a>
-                </div>
-              </article>
-            <% }) %>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================
-           LOCATIONS + DISTRO
-           ======================== -->
-      <section class="v4-locations" id="shops">
-        <div class="v4-wrap">
-          <% if (svLocations.enabled !== false) { %>
-          <div class="v4-section-head">
-            <div>
-              <div class="v4-eyebrow"><%= svLocations.eyebrow || 'London Stores' %></div>
-              <h2><%= svLocations.heading || 'Find Snus Village Near You' %></h2>
-            </div>
-            <a href="<%= svLocations.buttonLink || '/contact' %>" class="v4-section-link"><%= svLocations.buttonText || 'Contact Us' %></a>
-          </div>
-
-          <div class="v4-loc-grid">
-            <% svLocationCards.slice(0, 3).forEach((loc) => { %>
-              <div class="v4-loc-card">
-                <iframe
-                  class="v4-loc-card__map"
-                  loading="lazy"
-                  src="<%= loc.mapUrl || 'https://www.google.com/maps?q=London&output=embed' %>"
-                  title="<%= loc.mapTitle || loc.title || 'Snus Village' %>"
-                ></iframe>
-                <div class="v4-loc-card__body">
-                  <div class="v4-loc-card__label"><%= loc.label || 'London Branch' %></div>
-                  <h3><%= loc.title || 'Snus Village' %></h3>
-                  <p><%= loc.description || '' %></p>
-                  <a href="<%= loc.buttonLink || '/contact' %>" class="v4-loc-card__link"><%= loc.buttonText || 'Ask About Stock' %></a>
-                </div>
-              </div>
-            <% }) %>
-          </div>
-          <% } %>
-
-          <!-- Distro panel -->
-          <% if (svDistro.enabled !== false) { %>
-          <div class="v4-distro">
-            <div class="v4-distro__copy">
-              <div class="v4-distro__eyebrow"><%= svDistro.kicker || 'Distribution Hub' %></div>
-              <h3><%= svDistro.title || 'SVG Distro' %></h3>
-              <div class="v4-distro__addr"><%= svDistro.address || 'Snus Village Charles House, Southall' %></div>
-              <p><%= svDistro.description || 'Our Southall hub supports stock availability, trade enquiries, local distribution and product support for adult customers and approved traders.' %></p>
-              <div class="v4-distro__badges">
-                <% svDistroBadges.forEach((badge) => { %>
-                  <span class="v4-distro__badge"><%= badge %></span>
-                <% }) %>
-              </div>
-              <a href="<%= svDistro.buttonLink || '/contact' %>" class="v4-btn-red" style="width:fit-content;">
-                <%= svDistro.buttonText || 'Contact For Details' %> <i class="fa-solid fa-arrow-right"></i>
-              </a>
-            </div>
-            <div class="v4-distro__visual">
-              <div class="v4-distro__visual-inner">
-                <div class="v4-distro__visual-title">SVG<br>Distro</div>
-                <div class="v4-distro__visual-sub">Southall &middot; London</div>
-              </div>
-            </div>
-          </div>
-          <% } %>
-        </div>
-      </section>
-
-      <!-- ========================
-           SOCIAL SHOWCASE
-           ======================== -->
-      <section class="v4-social" id="social-showcase">
-        <div class="v4-wrap v4-social__inner">
-
-          <!-- Left copy -->
-          <div class="v4-social__copy">
-            <div class="v4-eyebrow"><%= svSocial.eyebrow || 'Social Media' %></div>
-            <h2>See Snus Village <span><%= svSocial.heading ? '' : 'In Action' %></span><%= svSocial.heading || '' %></h2>
-            <p><%= svSocial.description || 'Discover new stock, best sellers, promotions, branch updates and behind-the-scenes clips from Snus Village.' %></p>
-            <div class="v4-social__points">
-              <div class="v4-social__point">
-                <div class="v4-social__point-icon"><i class="fa-solid fa-box-open"></i></div>
-                <div>
-                  <strong>New Stock</strong>
-                  <span>See fresh arrivals and best-selling products as they land in store.</span>
-                </div>
-              </div>
-              <div class="v4-social__point">
-                <div class="v4-social__point-icon"><i class="fa-solid fa-map-pin"></i></div>
-                <div>
-                  <strong>Store Updates</strong>
-                  <span>Follow what's happening across our three London locations.</span>
-                </div>
-              </div>
-              <div class="v4-social__point">
-                <div class="v4-social__point-icon"><i class="fa-solid fa-tag"></i></div>
-                <div>
-                  <strong>Promotions</strong>
-                  <span>Spot limited offers, events and featured product drops.</span>
-                </div>
-              </div>
-            </div>
-            <div class="v4-social__actions">
-              <a href="<%= svSocial.instagramUrl || 'https://www.instagram.com/snusvillage.uk/' %>" target="_blank" rel="noopener noreferrer" class="v4-btn-red">
-                <i class="fa-brands fa-instagram"></i> Open Instagram
-              </a>
-              <a href="/contact" class="v4-btn-navy">Contact Us</a>
-            </div>
-          </div>
-
-          <!-- Right: phone mockup with real video slides (existing sv-phone structure) -->
-          <div class="sv-phone-wrap">
-            <div class="sv-phone">
-              <div class="sv-phone__notch"></div>
-              <div class="sv-phone__screen">
-                <div class="sv-ig-top">
-                  <div class="sv-ig-profile">
-                    <div class="sv-ig-avatar">
-                      <img src="/images/logo/snus-village-logo.webp" alt="Snus Village" />
-                    </div>
-                    <div>
-                      <strong>snusvillage.uk</strong>
-                      <span>Snus Village</span>
-                    </div>
-                  </div>
-                  <div class="sv-ig-live">REELS</div>
-                </div>
-                <div class="sv-ig-stories">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-                <div class="sv-social-reel" id="svSocialReel">
-                  <% svSocialSlides.slice(0, 3).forEach((slide, index) => { %>
-                    <div class="sv-social-slide <%= index === 0 ? 'is-active' : '' %>">
-                      <video
-                        src="<%= slide.videoSrc %>"
-                        muted
-                        <%= index === 0 ? 'autoplay' : '' %>
-                        loop
-                        playsinline
-                        poster="<%= optimiseImageUrl(slide.posterSrc || '/images/header/h-1.jpeg', { width: 900 }) %>"
-                      ></video>
-                      <div class="sv-social-caption">
-                        <strong><%= slide.title || 'Snus Village Update' %></strong>
-                        <span><%= slide.subtitle || 'Latest Content From Snus Village' %></span>
-                      </div>
-                    </div>
-                  <% }) %>
-                </div>
-                <div class="sv-social-controls">
-                  <button type="button" class="sv-social-arrow sv-social-prev" aria-label="Previous Social Slide">&#8249;</button>
-                  <div class="sv-social-dots">
-                    <button type="button" class="is-active" aria-label="Go To Slide 1"></button>
-                    <button type="button" aria-label="Go To Slide 2"></button>
-                    <button type="button" aria-label="Go To Slide 3"></button>
-                  </div>
-                  <button type="button" class="sv-social-arrow sv-social-next" aria-label="Next Social Slide">&#8250;</button>
-                </div>
-                <div class="sv-ig-bottom"><span></span></div>
-              </div>
+            <div class="sv2-del">
+              <div class="sv2-del__icon"><i class="fa-solid fa-store"></i></div>
+              <h3>Click &amp; Collect</h3>
+              <p><strong>Free</strong> — order online and collect from our <strong>Edgware Road</strong> shop, ready the same day.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ========================
-           WHY US
-           ======================== -->
-      <section class="v4-why" id="info">
-        <div class="v4-wrap">
-          <div class="v4-section-head">
-            <div>
-              <div class="v4-eyebrow">Why Snus Village</div>
-              <h2>Trusted by Adult Customers Across the UK</h2>
-            </div>
-            <a href="/contact" class="v4-section-link">Get Support</a>
+      <!-- SHOPS -->
+      <section class="sv2-shops" id="shops">
+        <div class="sv2-wrap">
+          <div class="sv2-eyebrow">Find Us In London</div>
+          <h2 class="sv2-h2">Five London shops</h2>
+          <div class="sv2-shop-grid">
+            <div class="sv2-shop"><div class="sv2-shop__name">Oxford Street</div><div class="sv2-shop__addr">Central London</div><a href="/contact">Ask About Stock &rarr;</a></div>
+            <div class="sv2-shop"><div class="sv2-shop__name">Edgware Road</div><div class="sv2-shop__addr">89 Edgware Road, W2 2HX</div><a href="/contact">Ask About Stock &rarr;</a></div>
+            <div class="sv2-shop"><div class="sv2-shop__name">Camden Town</div><div class="sv2-shop__addr">North London</div><a href="/contact">Ask About Stock &rarr;</a></div>
+            <div class="sv2-shop"><div class="sv2-shop__name">Angel</div><div class="sv2-shop__addr">Islington</div><a href="/contact">Ask About Stock &rarr;</a></div>
+            <div class="sv2-shop"><div class="sv2-shop__name">Soho</div><div class="sv2-shop__addr">Central London</div><a href="/contact">Ask About Stock &rarr;</a></div>
           </div>
-          <div class="v4-why-grid">
-            <div class="v4-why-card v4-why-card--red">
-              <div class="v4-why-card__icon">18+</div>
-              <h3>Adults Only</h3>
-              <p>Age-restricted nicotine products for customers 18 and over, with clear messaging throughout.</p>
-            </div>
-            <div class="v4-why-card">
-              <div class="v4-why-card__icon"><i class="fa-solid fa-check"></i></div>
-              <h3>Authentic Brands</h3>
-              <p>Genuine nicotine pouch brands UK customers trust &mdash; mint, fruit, strong and beyond.</p>
-            </div>
-            <div class="v4-why-card">
-              <div class="v4-why-card__icon"><i class="fa-solid fa-truck-fast"></i></div>
-              <h3>Fast UK Delivery</h3>
-              <p>Order online for UK-wide delivery from &pound;1.99 with next-day options available.</p>
-            </div>
-            <div class="v4-why-card v4-why-card--navy">
-              <div class="v4-why-card__icon"><i class="fa-solid fa-map-pin"></i></div>
-              <h3>London Specialist</h3>
-              <p>Three London stores with knowledgeable staff and full product availability.</p>
-            </div>
-            <div class="v4-why-card">
-              <div class="v4-why-card__icon"><i class="fa-solid fa-leaf"></i></div>
-              <h3>Tobacco-Free</h3>
-              <p>Modern tobacco-free nicotine pouches and smoke-free alternatives for adult customers.</p>
-            </div>
-            <div class="v4-why-card">
-              <div class="v4-why-card__icon"><i class="fa-solid fa-id-card"></i></div>
-              <h3>Responsible Retail</h3>
-              <p>Checkout includes age verification, order confirmation and secure payment processing.</p>
-            </div>
+        </div>
+      </section>
+
+      <!-- TRUST -->
+      <section class="sv2-trust">
+        <div class="sv2-wrap">
+          <div class="sv2-trust-row">
+            <span class="sv2-trust-item"><i class="fa-solid fa-shield-halved"></i> 18+ Age Verified</span>
+            <span class="sv2-trust-item"><i class="fa-solid fa-certificate"></i> 100% Authentic</span>
+            <span class="sv2-trust-item"><i class="fa-solid fa-lock"></i> Secure Checkout</span>
+            <span class="sv2-trust-item"><i class="fa-solid fa-box-open"></i> 100+ Products In Stock</span>
           </div>
         </div>
       </section>
@@ -780,18 +495,6 @@
         if (isAgeVerified()) { hideAgeGate(); schedulePromoPopup(); } else { showAgeGate(); }
 
         if (enterBtn) enterBtn.addEventListener("click", function () {
-          var dob = (ageDob && ageDob.value) || "";
-          if (!hasValidDob(dob)) {
-            if (ageError) ageError.textContent = "Please enter a valid date of birth.";
-            if (ageDob) ageDob.focus();
-            return;
-          }
-          if (!isAdultFromDob(dob)) {
-            if (ageError) ageError.textContent = "You must be 18 or over. Redirecting…";
-            clearAgeVerified();
-            setTimeout(function() { window.location.href = "https://www.google.com"; }, 1800);
-            return;
-          }
           setAgeVerified();
           hideAgeGate();
           schedulePromoPopup();
@@ -870,74 +573,7 @@
       })();
     </script>
 
-    <script>
-      (function () {
-        var DURATION = 5000;
-        var slidesWrap = document.getElementById('heroCarousel');
-        if (!slidesWrap) return;
-        var slides = Array.from(slidesWrap.querySelectorAll('.v4-hero__slide'));
-        var thumbs = Array.from(document.querySelectorAll('.v4-hero__thumb'));
-        var numEl  = document.getElementById('heroCounterNum');
-        var prevBtn = document.getElementById('heroPrevBtn');
-        var nextBtn = document.getElementById('heroNextBtn');
-        var heroEl = document.querySelector('.v4-hero');
-        if (slides.length < 2) return;
 
-        var current = 0;
-        var timer = null;
-
-        function resetFill(thumb) {
-          var f = thumb.querySelector('.v4-hero__thumb-fill');
-          if (!f) return;
-          f.style.transition = 'none';
-          f.style.width = '0%';
-        }
-        function startFill(thumb) {
-          var f = thumb.querySelector('.v4-hero__thumb-fill');
-          if (!f) return;
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              f.style.transition = 'width ' + DURATION + 'ms linear';
-              f.style.width = '100%';
-            });
-          });
-        }
-
-        function goTo(index) {
-          slides[current].classList.remove('is-active');
-          if (thumbs[current]) {
-            thumbs[current].classList.remove('is-active');
-            resetFill(thumbs[current]);
-          }
-          current = ((index % slides.length) + slides.length) % slides.length;
-          slides[current].classList.add('is-active');
-          if (thumbs[current]) {
-            thumbs[current].classList.add('is-active');
-            startFill(thumbs[current]);
-          }
-          if (numEl) numEl.textContent = current + 1;
-        }
-
-        function startAuto() {
-          clearInterval(timer);
-          timer = setInterval(function () { goTo(current + 1); }, DURATION);
-        }
-
-        thumbs.forEach(function (thumb, i) {
-          thumb.addEventListener('click', function () { goTo(i); startAuto(); });
-        });
-        if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); startAuto(); });
-        if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); startAuto(); });
-
-        if (heroEl) {
-          heroEl.addEventListener('mouseenter', function () { clearInterval(timer); });
-          heroEl.addEventListener('mouseleave', startAuto);
-        }
-
-        if (thumbs[0]) startFill(thumbs[0]);
-        startAuto();
-      })();
-    </script>
 
   </body>
 </html>
