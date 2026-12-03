@@ -885,6 +885,34 @@ router.post("/remove-discount", (req, res) => {
   res.redirect("/checkout");
 });
 
+router.post("/apply-points", async (req, res, next) => {
+  try {
+    if (!getUserId(req)) {
+      req.flash("error", "Please log in to use your loyalty points.");
+      return res.redirect("/checkout");
+    }
+
+    const pounds = Math.max(0, Math.floor(Number(req.body.pointsPounds || 0)));
+
+    if (!pounds) {
+      req.flash("error", "Enter how many pounds of points to use (100 points = £1).");
+      return res.redirect("/checkout");
+    }
+
+    req.session.loyaltyPounds = pounds;
+    req.flash("success", "Loyalty points applied.");
+    res.redirect("/checkout");
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/remove-points", (req, res) => {
+  req.session.loyaltyPounds = 0;
+  req.flash("success", "Loyalty points removed.");
+  res.redirect("/checkout");
+});
+
 router.post("/express/quote", async (req, res) => {
   try {
     const countryCode = String(req.body.countryCode || "GB").toUpperCase();
@@ -1049,6 +1077,7 @@ router.post("/express/create-order", async (req, res) => {
         error: error.message,
       };
       await order.save();
+      await restorePointsForOrder(order);
     }
 
     console.log("Express order error:", error.message);
@@ -1107,6 +1136,7 @@ router.post("/place-order", async (req, res, next) => {
         fulfilmentFinalised: false,
       };
       await order.save();
+      await restorePointsForOrder(order);
     }
 
     console.log("SumUp checkout error:", error.message);
