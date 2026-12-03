@@ -110,6 +110,19 @@
       a.sv2-bundle{text-decoration:none;display:block;cursor:pointer;transition:transform .15s ease}
       a.sv2-bundle:hover{transform:translateY(-3px)}
     </style>
+      <style>
+      .sv36-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+      .sv36-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:118px;border-radius:18px;padding:18px 16px;text-decoration:none;overflow:hidden;box-shadow:0 8px 22px rgba(14,26,43,.16);transition:transform .18s ease,box-shadow .18s ease}
+      .sv36-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(14,26,43,.24)}
+      .sv36-card__txt{display:flex;flex-direction:column;gap:3px;position:relative;z-index:2;min-width:0}
+      .sv36-card__name{font-family:Montserrat,sans-serif;font-weight:900;font-size:1.12rem;letter-spacing:.02em;text-transform:uppercase;color:#fff;line-height:1.1}
+      .sv36-card__sub{font-size:.8rem;font-weight:600;color:rgba(255,255,255,.82)}
+      .sv36-card__cta{margin-top:7px;display:inline-flex;align-items:center;gap:5px;font-family:Montserrat,sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:999px;width:max-content}
+      .sv36-card__img{height:96px;width:auto;max-width:44%;object-fit:contain;transform:rotate(-7deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.4));transition:transform .25s ease;position:relative;z-index:1}
+      .sv36-card:hover .sv36-card__img{transform:rotate(-3deg) scale(1.07)}
+      @media (max-width:1020px){.sv36-grid{grid-template-columns:repeat(3,1fr)}}
+      @media (max-width:720px){.sv36-grid{grid-template-columns:repeat(2,1fr)}.sv36-card{min-height:104px;padding:14px 12px}.sv36-card__img{height:78px}.sv36-card__name{font-size:.98rem}}
+    </style>
   </head>
 
   <body class="age-modal-open">
@@ -499,18 +512,26 @@
         </div>
       </section>
 
-      <!-- ALL CATEGORIES — every brand, beautifully (v31) -->
+      <!-- ALL CATEGORIES — rich brand tiles: brand colours + a real can from the range (v36) -->
       <section class="sv31-cats">
         <div class="sv2-wrap">
           <div class="sv2-eyebrow">Shop by Category</div>
           <h2 class="sv2-h2">Every brand. Every can &pound;5.</h2>
           <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
-          <%
-            const SV31_COLORS = { 'CUBA': '#151310', 'NORDIC SPIRIT': '#31435c', 'ICEBERG': '#5aa7d6', 'GARANT': '#20504a', 'KILLA': '#d21f3c', '77': '#e8a812', 'WHITE FOX': '#2050a0', 'VELO': '#101418', 'RUSH': '#e8542f', 'SIBERIA': '#b41232', 'PABLO': '#c8102e', 'NIC NAC': '#2e7d4f' };
-          %>
-          <div class="sv31-cat-grid">
-            <% brandCategories.forEach((c) => { const col = SV31_COLORS[(c.name || '').toUpperCase()] || '#0e1a2b'; %>
-            <a class="sv31-cat" href="/shop?category=<%= encodeURIComponent(c.name) %>"><span class="sv31-cat__band" style="background:<%= col %>"></span><span class="sv31-cat__name"><%= c.name.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase()) %></span><span class="sv31-cat__sub"><%= c.count %> cans &middot; &pound;5 each &rarr;</span></a>
+          <div class="sv36-grid">
+            <% brandCategories.forEach((c) => {
+              const cu = String(c.name || '').toUpperCase();
+              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+              const bg = colours[cu] || '#31435c';
+            %>
+            <a class="sv36-card" style="background:<%= bg %>" href="/shop?category=<%= encodeURIComponent(c.name) %>">
+              <span class="sv36-card__txt">
+                <span class="sv36-card__name"><%= c.name %></span>
+                <span class="sv36-card__sub"><%= c.count %> cans &middot; &pound;5 each</span>
+                <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
+              </span>
+              <% if (c.img) { %><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /><% } %>
+            </a>
             <% }); %>
           </div>
           <% } %>
