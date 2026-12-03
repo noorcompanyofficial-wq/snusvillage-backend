@@ -48,6 +48,12 @@
   </head>
 
   <body>
+    <% if (typeof error !== "undefined" && error && error.length) { %>
+      <div style="max-width:880px;margin:16px auto 0;padding:14px 18px;background:#fdecec;border:1px solid #e5a3a3;border-radius:10px;color:#7a1f1f;font-weight:600;text-align:center;" role="alert"><%= error[0] %></div>
+    <% } %>
+    <% if (typeof success !== "undefined" && success && success.length) { %>
+      <div style="max-width:880px;margin:16px auto 0;padding:14px 18px;background:#e9f7ec;border:1px solid #a3d9ae;border-radius:10px;color:#1d5c2a;font-weight:600;text-align:center;" role="status"><%= success[0] %></div>
+    <% } %>
     <%- body %>
   </body>
 </html>
