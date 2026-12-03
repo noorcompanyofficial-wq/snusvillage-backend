@@ -157,6 +157,7 @@ const contactRouter = require("./routes/contact");
 const checkoutRoutes = require("./routes/checkout");
 
 const shopRoutes = require("./routes/shop");
+const bundleRoutes = require("./routes/bundle");
 const collectionsRoutes = require("./routes/collections");
 const productsRoutes = require("./routes/products");
 const authRoutes = require("./routes/auth");
@@ -504,6 +505,7 @@ app.use("/about", aboutRoutes);
 app.use("/contact", contactRouter);
 
 app.use("/shop", shopRoutes);
+app.use("/bundle", bundleRoutes);
 app.use("/collections", collectionsRoutes);
 app.use("/products", productsRoutes);
 app.use("/auth", authRoutes);
