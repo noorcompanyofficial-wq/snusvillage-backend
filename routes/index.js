@@ -37,7 +37,7 @@ router.get("/", async (req, res) => {
   res.render("index/index", {
     layout: false,
     title: "Snus Village | Premium Nicotine Pouches UK",
-    description: "Shop premium nicotine pouches in the UK from Snus Village London. Trusted brands, age-verified checkout and fast UK delivery.",
+    description: "Shop premium nicotine pouches from Snus Village London — every can £5, bundle prices up to 100 cans, hand delivery within 2 miles of Edgware Road and free Click & Collect.",
     canonical: "https://www.snusvillage.com",
     homepageContent,
     bestSellerProducts,
