@@ -790,7 +790,7 @@ router.get("/", async (req, res, next) => {
     }
 
     const settings = await getCheckoutStoreSettings();
-    const { subtotal, shipping, discountAmount, mixAndMatch, total, discountResult, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
+    const { subtotal, shipping, discountAmount, mixAndMatch, total, discountResult, loyalty, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
       await calculateCheckoutTotals(req, cart, "delivery");
 
     const savedAddresses = req.session?.user?._id
@@ -808,6 +808,7 @@ router.get("/", async (req, res, next) => {
       mixAndMatch,
       total,
       discountResult,
+      loyalty,
       appliedDiscountCode: req.session.checkoutDiscountCode || "",
       checkoutSettings: settings,
       freeShippingThreshold,
