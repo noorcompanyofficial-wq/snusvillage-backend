@@ -70,6 +70,32 @@
     />
     <noscript><link rel="stylesheet" href="/css/footer.css?v=footerlogo-20261203" /></noscript>
     <link rel="stylesheet" href="/css/browser-fixes.css?v=safari-20260611" />
+      <style>
+      .sv31-cats{padding:64px 0 8px}
+      .sv31-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+      .sv31-cat{display:block;background:#fff;border:1px solid #e8ecf4;border-radius:16px;padding:20px 18px 16px;text-decoration:none;box-shadow:0 6px 18px rgba(14,26,43,.05);transition:transform .18s ease,box-shadow .18s ease;position:relative;overflow:hidden}
+      .sv31-cat:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(14,26,43,.12)}
+      .sv31-cat__band{position:absolute;top:0;left:0;right:0;height:6px}
+      .sv31-cat__name{display:block;font-family:Montserrat,sans-serif;font-weight:900;font-size:1.06rem;color:#0e1a2b;letter-spacing:.01em}
+      .sv31-cat__sub{display:block;margin-top:5px;font-size:.83rem;color:#5a6a82;font-weight:600}
+      .sv31-mix{background:#fbf6e9}
+      @media (max-width:980px){.sv31-cat-grid{grid-template-columns:repeat(3,1fr)}}
+      @media (max-width:640px){.sv31-cat-grid{grid-template-columns:repeat(2,1fr)}.sv31-cats{padding:44px 0 4px}}
+    </style>
+      <style>
+      .sv33-pills{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+      .sv33-pill{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-size:.8rem;font-weight:800;text-decoration:none}
+      .sv33-pill:hover{background:#d4a017;color:#0e1a2b}
+      .sv33-row{margin-top:30px;scroll-margin-top:110px}
+      .sv33-row__head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+      .sv33-row__mg{font-family:Montserrat,sans-serif;font-weight:900;font-size:1.7rem;color:#0e1a2b;line-height:1}
+      .sv33-row__mg small{font-size:.95rem;color:#b8860b;margin-left:2px}
+      .sv33-row__sub{font-size:.85rem;color:#5a6a82;font-weight:600}
+      .sv33-row__all{margin-left:auto;font-family:Montserrat,sans-serif;font-size:.78rem;font-weight:800;color:#b8860b;text-decoration:none;white-space:nowrap}
+      .sv33-row__scroll{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+      .sv33-card{flex:0 0 218px;scroll-snap-align:start}
+      @media (max-width:640px){.sv33-card{flex-basis:168px}.sv33-row__mg{font-size:1.45rem}}
+    </style>
   </head>
 
   <body class="age-modal-open">
@@ -457,46 +483,25 @@
         </div>
       </section>
 
-      <!-- FEATURED FLAVOURS — big cards, VELO-style -->
-      <section class="sv2-featured">
+      <!-- ALL CATEGORIES — every brand, beautifully (v31) -->
+      <section class="sv31-cats">
         <div class="sv2-wrap">
-          <div class="sv2-eyebrow">Featured Flavours</div>
-          <h2 class="sv2-h2">Loved right now</h2>
-          <% const sv2Feat = ((bestSellerProducts && bestSellerProducts.length ? bestSellerProducts : (featuredProducts || [])).concat(featuredProducts || [])).filter((v, idx, arr) => arr.findIndex(x => String(x._id) === String(v._id)) === idx).slice(0, 3); %>
-          <% if (sv2Feat.length) { %>
-          <div class="sv2-feat-grid">
-            <% sv2Feat.forEach((p) => { const fImg = p.images && p.images.length ? p.images[0] : null; const fPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price; %>
-              <div class="sv2-feat-wrap"><a class="sv2-feat" href="/products/<%= p.slug || p._id %>">
-                <div class="sv2-feat__img"><% if (fImg) { %><img src="<%= optimiseImageUrl(fImg, { width: 600 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" /><% } %></div>
-                <div class="sv2-feat__body">
-                  <div class="sv2-feat__brand"><%= p.brand || 'Snus Village' %></div>
-                  <div class="sv2-feat__name"><%= p.flavour || p.name %></div>
-                  <div class="sv2-feat__meta"><% if (p.strength) { %><%= p.strength %><% } %><% if (p.nicotine) { %> &middot; <%= p.nicotine %>mg<% } %> &middot; <%= p.pouchesPerCan || 20 %> pouches</div>
-                  <div class="sv2-feat__foot"><span class="sv2-feat__price">&pound;<%= Number(fPrice || 0).toFixed(2) %></span><span class="sv2-feat__arrow">Shop Now &rarr;</span></div>
-                </div>
-              </a>
-              <button type="button" class="v4-add" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
-            </div>
-            <% }) %>
+          <div class="sv2-eyebrow">Shop by Category</div>
+          <h2 class="sv2-h2">Every brand. Every can &pound;5.</h2>
+          <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
+          <%
+            const SV31_COLORS = { 'CUBA': '#151310', 'NORDIC SPIRIT': '#31435c', 'ICEBERG': '#5aa7d6', 'GARANT': '#20504a', 'KILLA': '#d21f3c', '77': '#e8a812', 'WHITE FOX': '#2050a0', 'VELO': '#101418', 'RUSH': '#e8542f', 'SIBERIA': '#b41232', 'PABLO': '#c8102e', 'NIC NAC': '#2e7d4f' };
+          %>
+          <div class="sv31-cat-grid">
+            <% brandCategories.forEach((c) => { const col = SV31_COLORS[(c.name || '').toUpperCase()] || '#0e1a2b'; %>
+            <a class="sv31-cat" href="/shop?category=<%= encodeURIComponent(c.name) %>"><span class="sv31-cat__band" style="background:<%= col %>"></span><span class="sv31-cat__name"><%= c.name.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase()) %></span><span class="sv31-cat__sub"><%= c.count %> cans &middot; &pound;5 each &rarr;</span></a>
+            <% }); %>
           </div>
           <% } %>
         </div>
       </section>
 
-      <!-- NORDIC SPIRIT COLLECTION — styled on nordicspirit.co.uk -->
-      <% if (typeof nordicProducts !== 'undefined' && nordicProducts && nordicProducts.length) { %>
-      <%
-        const NS_TINT = [
-          [/raspberry/i, '#e75480'], [/frosty berry/i, '#4b3f8f'], [/forest berries/i, '#5b2a86'],
-          [/dark fizz/i, '#241f31'], [/blueberry/i, '#2f4b9f'], [/frosty mint/i, '#1f7a8c'],
-          [/mint/i, '#bcd9ea'], [/spearmint/i, '#a8d5ba'], [/watermelon/i, '#ef5d7a'],
-          [/sweet mint/i, '#7fc97f'], [/tropical/i, '#f39c3d'],
-        ];
-        const nsTint = (name) => { for (const [re, c] of NS_TINT) if (re.test(name || '')) return c; return '#31435c'; };
-        const nsDots = (name) => { const m = /(\d)\s*DOT/i.exec(name || ''); return m ? parseInt(m[1], 10) : 0; };
-        const nsFormula = (name) => { return (/mint/i.test(name || '') && !/frosty/i.test(name || '')) ? 'DRY' : 'MOIST'; };
-      %>
-                  <section class="sv-ig">
+      <section class="sv-ig">
         <div class="sv-ig__inner">
           <div class="sv-ig__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 3.25.15 4.73 1.68 4.88 4.88.06 1.27.07 1.65.07 4.85s0 3.6-.07 4.85c-.15 3.2-1.63 4.73-4.88 4.88-1.3.06-1.65.07-4.9.07s-3.6 0-4.85-.07c-3.26-.15-4.73-1.7-4.88-4.88C2.2 15.6 2.2 15.25 2.2 12s0-3.6.08-4.85C2.43 3.95 3.9 2.42 7.15 2.27 8.4 2.2 8.8 2.2 12 2.2zm0 3.7a6.1 6.1 0 1 0 0 12.2 6.1 6.1 0 0 0 0-12.2zm0 10.06a3.96 3.96 0 1 1 0-7.92 3.96 3.96 0 0 1 0 7.92zm6.35-11.73a1.43 1.43 0 1 0 0 2.86 1.43 1.43 0 0 0 0-2.86z"/></svg></div>
           <div>
@@ -518,6 +523,85 @@
         </div>
         <div class="sv-watch__more"><a href="https://youtube.com/@snusvillage" target="_blank" rel="noopener">More on YouTube</a></div>
       </section>
+
+      <!-- MIX & MATCH COLLECTION — organised by strength: every brand at the same mg sits together -->
+      <section class="v4-products sv31-mix" id="mixmatch">
+        <div class="v4-wrap">
+          <div class="v4-section-head">
+            <div>
+              <div class="v4-eyebrow">Mix &amp; Match Collection</div>
+              <h2>Mix by strength</h2>
+              <p style="margin:6px 0 0;color:#5a6a82;max-width:600px">Take 6mg? Every 6mg can from every brand sits together below — mix across brands and the bundle price still applies: 2 for &pound;9, 3 for &pound;12, 10 for &pound;38, 100 for &pound;350.</p>
+            </div>
+            <a href="/shop?mix=1" class="v4-section-link">Build your mix</a>
+          </div>
+          <%
+            const sv33Groups = {};
+            (typeof mixProducts !== 'undefined' ? mixProducts : []).forEach((p) => {
+              const mg = Number(p.nicotine);
+              if (!mg || mg <= 0) return;
+              const key = String(mg);
+              if (!sv33Groups[key]) sv33Groups[key] = [];
+              if (sv33Groups[key].length < 12) sv33Groups[key].push(p);
+            });
+            const sv33Keys = Object.keys(sv33Groups).sort((a, b) => Number(a) - Number(b));
+          %>
+          <% if (sv33Keys.length) { %>
+          <div class="sv33-pills">
+            <% sv33Keys.forEach((k) => { %><a class="sv33-pill" href="#mg-<%= k.replace('.', '-') %>"><%= k %> mg</a><% }); %>
+          </div>
+          <% sv33Keys.forEach((k) => { %>
+          <div class="sv33-row" id="mg-<%= k.replace('.', '-') %>">
+            <div class="sv33-row__head"><span class="sv33-row__mg"><%= k %><small>mg</small></span><span class="sv33-row__sub">per pouch &middot; all brands</span><a class="sv33-row__all" href="/shop?mix=1">Shop all &rarr;</a></div>
+            <div class="sv33-row__scroll">
+              <% sv33Groups[k].forEach((p) => { %>
+                <%
+                  const mxFinalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
+                  const mxSc = v4sc(p.strength);
+                %>
+                <div class="v4-card-wrap sv33-card"><a class="v4-product-card" href="/products/<%= p.slug || p._id %>">
+                  <div class="v4-product-card__img">
+                    <span class="v4-badge v4-badge--<%= mxSc %>"><%= p.strength || 'Medium' %></span>
+                    <% if (p.images && p.images.length) { %>
+                      <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
+                    <% } else { %>
+                      <span class="v4-product-card__img-none">No Image</span>
+                    <% } %>
+                    <div class="v4-sbar v4-sbar--<%= mxSc %>"></div>
+                  </div>
+                  <div class="v4-product-card__body">
+                    <div class="v4-product-card__brand"><%= p.brand || 'Snus Village' %></div>
+                    <div class="v4-product-card__name"><%= p.name %></div>
+                    <div class="v4-product-card__foot">
+                      <div class="v4-product-card__price">&pound;<%= Number(mxFinalPrice || 0).toFixed(2) %></div>
+                      <span class="v4-product-card__btn">View</span>
+                    </div>
+                  </div>
+                </a>
+                <button type="button" class="v4-add" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+          <% }); %>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- NORDIC SPIRIT COLLECTION — styled on nordicspirit.co.uk -->
+      <% if (typeof nordicProducts !== 'undefined' && nordicProducts && nordicProducts.length) { %>
+      <%
+        const NS_TINT = [
+          [/raspberry/i, '#e75480'], [/frosty berry/i, '#4b3f8f'], [/forest berries/i, '#5b2a86'],
+          [/dark fizz/i, '#241f31'], [/blueberry/i, '#2f4b9f'], [/frosty mint/i, '#1f7a8c'],
+          [/mint/i, '#bcd9ea'], [/spearmint/i, '#a8d5ba'], [/watermelon/i, '#ef5d7a'],
+          [/sweet mint/i, '#7fc97f'], [/tropical/i, '#f39c3d'],
+        ];
+        const nsTint = (name) => { for (const [re, c] of NS_TINT) if (re.test(name || '')) return c; return '#31435c'; };
+        const nsDots = (name) => { const m = /(\d)\s*DOT/i.exec(name || ''); return m ? parseInt(m[1], 10) : 0; };
+        const nsFormula = (name) => { return (/mint/i.test(name || '') && !/frosty/i.test(name || '')) ? 'DRY' : 'MOIST'; };
+      %>
+                  
 <section class="sv7-nordic" id="nordic-spirit">
         <div class="sv2-wrap">
           <div class="sv7-nordic__mark">NORDIC &#10022; SPIRIT</div>
@@ -545,82 +629,6 @@
         </div>
       </section>
       <% } %>
-
-      <!-- SHOP BY CATEGORY: one category per brand -->
-      <section class="sv2-brands">
-        <div class="sv2-wrap">
-          <div class="sv2-eyebrow">Shop by Category</div>
-          <h2 class="sv2-h2">Pick a brand. See everything.</h2>
-          <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
-          <div class="sv2-brand-grid">
-            <% brandCategories.forEach((c) => { %>
-            <a class="sv2-brand" href="/shop?category=<%= encodeURIComponent(c.name) %>"><div class="sv2-brand__name"><%= c.name.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase()) %></div><div class="sv2-brand__sub"><%= c.count %> products &rarr;</div></a>
-            <% }); %>
-          </div>
-          <% } %>
-        </div>
-      </section>
-
-      <!-- ========================
-           BEST SELLERS
-           ======================== -->
-      <section class="v4-products" id="bestsellers">
-        <div class="v4-wrap">
-          <div class="v4-section-head">
-            <div>
-              <div class="v4-eyebrow">Customer Favourites</div>
-              <h2>Best Sellers</h2>
-            </div>
-            <a href="/shop" class="v4-section-link">View all products</a>
-          </div>
-
-          <% if (bestSellerProducts && bestSellerProducts.length) { %>
-            <div class="v4-products-grid">
-              <% bestSellerProducts.forEach((p) => { %>
-                <%
-                  const bsFinalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-                  const bsSc = v4sc(p.strength);
-                %>
-                <div class="v4-card-wrap"><a class="v4-product-card" href="/products/<%= p.slug || p._id %>">
-                  <div class="v4-product-card__img">
-                    <span class="v4-badge v4-badge--<%= bsSc %>"><%= p.strength || 'Medium' %></span>
-                    <% if (p.discountPrice && p.discountPrice > 0) { %>
-                      <span class="v4-sale-badge">Sale</span>
-                    <% } %>
-                    <% if (p.images && p.images.length) { %>
-                      <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
-                    <% } else { %>
-                      <span class="v4-product-card__img-none">No Image</span>
-                    <% } %>
-                    <div class="v4-sbar v4-sbar--<%= bsSc %>"></div>
-                  </div>
-                  <div class="v4-product-card__body">
-                    <div class="v4-product-card__brand"><%= p.brand || 'Snus Village' %></div>
-                    <div class="v4-product-card__name"><%= p.name %></div>
-                    <div class="v4-product-card__foot">
-                      <div class="v4-product-card__price">
-                        <% if (p.discountPrice && p.discountPrice > 0) { %>
-                          <span class="v4-product-card__price-old">&pound;<%= Number(p.price || 0).toFixed(2) %></span>
-                        <% } %>
-                        &pound;<%= Number(bsFinalPrice || 0).toFixed(2) %>
-                      </div>
-                      <span class="v4-product-card__btn">View</span>
-                    </div>
-                  </div>
-                </a>
-                <button type="button" class="v4-add" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
-              </div>
-              <% }) %>
-            </div>
-          <% } else { %>
-            <div class="v4-products-grid">
-              <div class="v4-empty-products">
-                <p>Best sellers coming soon. <a href="/shop">Browse the full shop</a>.</p>
-              </div>
-            </div>
-          <% } %>
-        </div>
-      </section>
 
       <!-- REVIEWS -->
       <section class="sv2-reviews">
