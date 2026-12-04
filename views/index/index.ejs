@@ -116,10 +116,9 @@
       .sv31-mix .v4-product-card__foot{border-top-color:#e6eaf0}
       .sv31-mix .v4-badge{border-radius:999px}
       @media (max-width:640px){.sv33-pill{height:40px}.sv33-row__mg{font-size:1.45rem}}
-      .sv33-m{display:none}
+      .sv33-m{display:none !important}
       @media (max-width:768px){
-        .sv31-mix .sv33-hint,.sv31-mix .sv33-pills,.sv31-mix .sv33-pick,.sv31-mix .sv33-sample,.sv31-mix .sv33-row{display:none !important}
-        .sv33-m{display:block;margin-top:18px}
+        .sv33-m{display:none !important}
         .sv33-m__bar{display:flex;justify-content:flex-start}
         .sv33-m__btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:.82rem;letter-spacing:.04em;cursor:pointer}
         .sv33-m__badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#d4a017;color:#0e1a2b;font-size:11px;line-height:18px;text-align:center}
@@ -961,7 +960,8 @@
           <% if (sv33Keys.length) { %>
           <div data-svmg-root>
           <p class="sv33-hint">Select your preferred mg strengths</p>
-          <div class="sv33-pills" role="group" aria-label="Filter by strength">
+          <%- include("../partials/strength-picker") %>
+          <div class="svp-src" hidden>
             <% sv33Keys.forEach((k) => { %><button type="button" class="sv33-pill" data-svmg-chip aria-pressed="false" aria-controls="mg-<%= k.replace('.', '-') %>"><%= k %> mg</button><% }); %>
           </div>
           <p class="sv33-pick" data-svmg-empty hidden role="status">Pick a strength</p>
@@ -1006,6 +1006,7 @@
           </div>
           </div>
           <script src="/js/sv-strength-chips.js?v=20261204c"></script>
+          <script src="/js/sv-strength-picker.js?v=20261204"></script>
           <script src="/js/sv-mix-mobile.js?v=20261204e"></script>
           <% } %>
         </div>
