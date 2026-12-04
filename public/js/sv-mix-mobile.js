@@ -32,8 +32,8 @@
   var overlay = box.querySelector("[data-sv33m-overlay]");
   var panel = box.querySelector("[data-sv33m-panel]");
   var body = box.querySelector("[data-sv33m-body]");
-  var applied = [groups[0].mg];
-  var pending = applied.slice();
+  var applied = [];
+  var pending = [];
 
   bands.forEach(function (band) {
     var items = groups.filter(function (g) { return band.test(g.mg); });
@@ -66,7 +66,7 @@
 
   function paint() {
     if (!mq.matches) return;
-    var on = selectedSet();
+    var lists = applied.length ? groups.filter(function (g) { return selectedSet()[g.mg]; }) : groups;
     badge.hidden = applied.length === 0;
     badge.textContent = String(applied.length);
     chips.innerHTML = "";
@@ -77,13 +77,11 @@
       chip.textContent = mg + " mg \u00d7";
       chip.addEventListener("click", function () {
         applied = applied.filter(function (n) { return n !== mg; });
-        if (!applied.length) applied = [groups[0].mg];
         paint();
       });
       chips.appendChild(chip);
     });
     while (grid.firstChild) grid.removeChild(grid.firstChild);
-    var lists = groups.filter(function (g) { return on[g.mg]; });
     var picked = [];
     var i = 0;
     while (picked.length < CAP) {
@@ -146,7 +144,6 @@
   });
   box.querySelector("[data-sv33m-apply]").addEventListener("click", function () {
     applied = pending.slice();
-    if (!applied.length) applied = [groups[0].mg];
     setOpen(false);
     paint();
   });
