@@ -14,6 +14,7 @@ const DiscountCode = require("./models/DiscountCode");
 const pageViewTracker = require("./middleware/pageViewTracker");
 const { isSecureDeployment } = require("./utils/deployEnv");
 const { BRAND_ORDER, LOWER_STRENGTHS, STRONGER_STRENGTHS, normBrand, sortBrands } = require("./utils/brandOrder");
+const { tierOf, tierById, TIERS } = require("./utils/strength");
 
 require("dotenv").config();
 
@@ -446,6 +447,9 @@ app.use(async (req, res, next) => {
   res.locals.brandGroups = { lower: LOWER_STRENGTHS, stronger: STRONGER_STRENGTHS };
   res.locals.normBrand = normBrand;
   res.locals.sortBrands = sortBrands;
+  res.locals.tierOf = tierOf;
+  res.locals.tierById = tierById;
+  res.locals.strengthTiers = TIERS;
   next();
 });
 

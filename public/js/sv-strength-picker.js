@@ -55,7 +55,9 @@
       '<div class="svp__tags" data-svp-tags hidden></div>';
 
     var hint = root.querySelector(".sv33-hint, .svb-hint");
+    var src = root.querySelector(".svp-src");
     if (hint) hint.insertAdjacentElement("afterend", box);
+    else if (src) src.insertAdjacentElement("beforebegin", box);
     else root.insertBefore(box, root.firstChild);
 
     var levelsEl = box.querySelector(".svp__levels");

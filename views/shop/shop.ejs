@@ -1,13 +1,6 @@
 <%
-  const STRENGTH_META = {
-    "LOW": { key: "low", label: "Low", mg: "Under 6mg", bar: "sp-1", color: "#22c55e" },
-    "MEDIUM": { key: "medium", label: "Medium", mg: "6–12mg", bar: "sp-2", color: "#3b82f6" },
-    "STRONG": { key: "strong", label: "Strong", mg: "12–20mg", bar: "sp-3", color: "#f59e0b" },
-    "X-STRONG": { key: "x-strong", label: "X-Strong", mg: "20–30mg", bar: "sp-4", color: "#ef4444" },
-    "EXTREME": { key: "extreme", label: "Extreme", mg: "30mg+", bar: "sp-5", color: "#7f1d1d" },
-  };
-  const STRENGTH_PCT = { "low": 25, "medium": 45, "strong": 70, "x-strong": 88, "extreme": 100 };
-  const activeStrengthKey = query?.strength ? (STRENGTH_META[query.strength.toUpperCase()]?.key || "") : "";
+  const askedTier = (typeof tierById === "function") ? tierById(query && query.strength) : null;
+  const activeStrengthKey = askedTier ? askedTier.id : "";
   const activeBrandLower = (query?.brand || "").toLowerCase();
   const ART_TINT = [
     [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
@@ -94,10 +87,10 @@
       <div class="filt-group">
         <div class="filt-label">Strength</div>
         <div class="str-picker">
-          <% facets.strengths.forEach((s) => { const meta = STRENGTH_META[s.name]; %>
-            <div class="sp-item <%= activeStrengthKey === meta.key ? 'active' : '' %>" data-str="<%= meta.key %>">
-              <div class="sp-bar <%= meta.bar %>"></div>
-              <div class="sp-info"><div class="sp-name" style="color:<%= meta.color %>;"><%= meta.label %></div><div class="sp-mg"><%= meta.mg %></div></div>
+          <% facets.strengths.forEach((s) => { %>
+            <div class="sp-item <%= activeStrengthKey === s.id ? 'active' : '' %>" data-str="<%= s.id %>">
+              <div class="sp-bar <%= s.bar %>"></div>
+              <div class="sp-info"><div class="sp-name" style="color:<%= s.color %>;"><%= s.label %></div><div class="sp-mg"><%= s.range %></div></div>
               <span class="sp-count"><%= s.count %></span>
               <div class="sp-check"></div>
             </div>

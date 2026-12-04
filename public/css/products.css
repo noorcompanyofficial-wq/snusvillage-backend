@@ -259,10 +259,10 @@
 .pd2-sg-eyebrow::before { content: ''; width: 12px; height: 2px; background: var(--pd2-red); }
 .pd2-sg-head h2 { font-family: var(--pd2-fh); font-size: 20px; font-weight: 900; letter-spacing: -.02em; color: var(--pd2-navy); margin-bottom: 3px; }
 .pd2-sg-head p { font-size: 12px; color: var(--pd2-mu); }
-.pd2-sg-spectrum { height: 8px; border-radius: 999px; background: linear-gradient(90deg,#22c55e 0%,#3b82f6 25%,#f59e0b 50%,#ef4444 75%,#7f1d1d 100%); margin-bottom: 32px; position: relative; }
+.pd2-sg-spectrum { height: 8px; border-radius: 999px; background: linear-gradient(90deg,#22c55e 0%,#3b82f6 34%,#f59e0b 67%,#ef4444 100%); margin-bottom: 32px; position: relative; }
 .pd2-sg-marker { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 20px; height: 20px; border-radius: 50%; background: var(--pd2-card); border: 3px solid var(--pd2-amb); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
 .pd2-sg-marker-label { position: absolute; top: 14px; transform: translateX(-50%); font-size: 9px; font-weight: 800; color: var(--pd2-amb); white-space: nowrap; letter-spacing: .06em; text-transform: uppercase; }
-.pd2-sg-levels { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+.pd2-sg-levels { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
 .pd2-sg-lvl { border-radius: 9px; padding: 14px 10px; text-align: center; cursor: default; transition: transform .13s, box-shadow .13s; border: 1.5px solid transparent; }
 .pd2-sg-lvl:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(7,18,37,.08); }
 .pd2-sg-lvl.is-current { border-color: var(--pd2-amb); box-shadow: 0 0 0 3px rgba(217,119,6,.12); }
@@ -312,11 +312,10 @@
 .pd2-pc-nic { font-size: 10px; color: var(--pd2-mu); font-weight: 700; }
 
 /* ── Strength badges (gallery + related cards) ── */
-.pd2-str-low { background: linear-gradient(90deg,#22c55e,#16a34a); }
-.pd2-str-medium { background: linear-gradient(90deg,#3b82f6,#2563eb); }
+.pd2-str-low, .pd2-str-light { background: linear-gradient(90deg,#22c55e,#16a34a); }
+.pd2-str-medium, .pd2-str-normal { background: linear-gradient(90deg,#3b82f6,#2563eb); }
 .pd2-str-strong { background: linear-gradient(90deg,#f59e0b,#d97706); }
-.pd2-str-xstrong { background: linear-gradient(90deg,#ef4444,#dc2626); }
-.pd2-str-extreme { background: linear-gradient(90deg,#7f1d1d,#450a0a); }
+.pd2-str-xstrong, .pd2-str-extra, .pd2-str-extreme { background: linear-gradient(90deg,#ef4444,#dc2626); }
 
 /* ── Sticky bar (mobile) ── */
 .pd2-sticky-bar {

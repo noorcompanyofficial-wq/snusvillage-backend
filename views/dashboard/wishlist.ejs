@@ -29,7 +29,8 @@
       <% products.forEach(function(p) { %>
         <%
           const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-          const strip = STRENGTH_COLORS[p.strength] || STRENGTH_COLORS["MEDIUM"];
+          const wishTier = (typeof tierOf === "function") ? tierOf(p) : null;
+          const strip = wishTier ? wishTier.color : (STRENGTH_COLORS[p.strength] || STRENGTH_COLORS["MEDIUM"]);
         %>
         <div class="dsh-wish-card">
           <div class="dsh-wc-img">
@@ -49,7 +50,7 @@
               <% if (p.stock > 0) { %>
                 <button type="button" class="dsh-wc-add" data-wishlist-add="<%= p._id %>"><i class="fa-solid fa-plus"></i> Add</button>
               <% } else { %>
-                <button type="button" class="dsh-wc-add" disabled style="background:var(--dsh-mu);">Out of stock</button>
+                <button type="button" class="dsh-wc-add" disabled style="background:var(--dsh-mu);">Sold out</button>
               <% } %>
             </div>
           </div>

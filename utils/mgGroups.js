@@ -59,13 +59,7 @@ const NORDIC_PACKSHOT_SLUGS = [
 // 6mg Übbs Menthol art is a text graphic. Show a sibling can instead.
 const SIBLING_IMAGE_SLUGS = ["ubbs-menthol-6mg"];
 
-const BANDS = {
-  LOW: { key: "low", color: "#22c55e" },
-  MEDIUM: { key: "medium", color: "#3b82f6" },
-  STRONG: { key: "strong", color: "#f59e0b" },
-  "X-STRONG": { key: "x-strong", color: "#ef4444" },
-  EXTREME: { key: "extreme", color: "#7f1d1d" },
-};
+const { tierOf } = require("./strength");
 
 function normBrand(name) {
   return String(name || "")
@@ -118,15 +112,23 @@ function groupKey(product) {
   return [brand, flavour || flavourFromName(product), split].filter(Boolean).join("|");
 }
 
+function displayName(name, brand) {
+  const brandText = String(brand || "");
+  let text = String(name || "");
+  if (/\bgrant\b/i.test(text) || /\bgrant\b/i.test(brandText)) {
+    text = text.replace(/\bgrant\b/gi, "Garant");
+  }
+  return text;
+}
+
+function displayBrand(brand) {
+  const text = String(brand || "");
+  return /\bgrant\b/i.test(text) ? text.replace(/\bgrant\b/gi, "Garant") : text;
+}
+
 function bandOf(product) {
-  const named = BANDS[String((product && product.strength) || "").toUpperCase()];
-  if (named) return named;
-  const mg = mgNumber(product);
-  if (mg < 6) return BANDS.LOW;
-  if (mg < 12) return BANDS.MEDIUM;
-  if (mg < 20) return BANDS.STRONG;
-  if (mg < 30) return BANDS["X-STRONG"];
-  return BANDS.EXTREME;
+  const tier = tierOf(product);
+  return { key: tier.id, color: tier.color, label: tier.label, pct: tier.pct };
 }
 
 const CUBA_PACKSHOTS = Object.assign(
@@ -183,9 +185,11 @@ function variantPayload(variant, siblings) {
     strength: variant.strength || "",
     strengthKey: band.key,
     color: band.color,
+    label: band.label,
+    pct: band.pct,
     stock: Number(variant.stock || 0),
     image: displayImage(variant, siblings),
-    name: variant.name || "",
+    name: displayName(variant.name, variant.brand),
     price,
     listPrice: Number(variant.price || 0),
     nicotine: variant.nicotine || "",
@@ -195,6 +199,8 @@ function variantPayload(variant, siblings) {
 function prepareCards(products) {
   return groupProducts(products).map((group) => {
     const card = group.product;
+    card.name = displayName(card.name, card.brand);
+    card.brand = displayBrand(card.brand);
     card.mgVariants = group.variants.map((variant) => variantPayload(variant, group.variants));
     return card;
   });
@@ -232,6 +238,8 @@ module.exports = {
   groupKey,
   mgNumber,
   bandOf,
+  displayName,
+  displayBrand,
   displayImage,
   groupProducts,
   prepareCards,
