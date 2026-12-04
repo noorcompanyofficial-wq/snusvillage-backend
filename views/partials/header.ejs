@@ -17,20 +17,28 @@
               </div>
 
               <div class="nav-mega__grid nav-mega__grid--brands">
-                <a href="/shop?brand=CUBA">Cuba <small>56 cans</small></a>
-                <a href="/shop?brand=NORDIC%20SPIRIT">Nordic Spirit <small>38 cans</small></a>
-                <a href="/shop?brand=ICEBERG">Iceberg <small>27 cans</small></a>
-                <a href="/shop?brand=UBBS">Übbs <small>24 cans</small></a>
-                <a href="/shop?brand=GARANT">Garant <small>15 cans</small></a>
-                <a href="/shop?brand=KILLA">Killa <small>14 cans</small></a>
-                <a href="/shop?brand=77">77 <small>13 cans</small></a>
-                <a href="/shop?brand=WHITE%20FOX">White Fox <small>12 cans</small></a>
-                <a href="/shop?brand=VELO">Velo <small>11 cans</small></a>
-                <a href="/shop?brand=RUSH">Rush <small>9 cans</small></a>
-                <a href="/shop?brand=SIBERIA">Siberia <small>7 cans</small></a>
-                <a href="/shop?brand=PABLO">Pablo <small>6 cans</small></a>
-                <a href="/shop?brand=NIC%20NAC">Nic Nac <small>5 cans</small></a>
-                <a href="/shop?brand=HIT">Hit <small>5 cans</small></a>
+                <%
+                  const navBrandLinks = [
+                    { name: "WHITE FOX", label: "White Fox", count: 12 },
+                    { name: "NORDIC SPIRIT", label: "Nordic Spirit", count: 38 },
+                    { name: "UBBS", label: "Übbs", count: 24 },
+                    { name: "VELO", label: "Velo", count: 11 },
+                    { name: "77", label: "77", count: 13 },
+                    { name: "KILLA", label: "Killa", count: 14 },
+                    { name: "RUSH", label: "Rush", count: 9 },
+                    { name: "HIT", label: "Hit", count: 5 },
+                    { name: "NIC NAC", label: "Nic Nac", count: 5 },
+                    { name: "SIBERIA", label: "Siberia", count: 7 },
+                    { name: "PABLO", label: "Pablo", count: 6 },
+                    { name: "CUBA", label: "Cuba", count: 56 },
+                    { name: "ICEBERG", label: "Iceberg", count: 27 },
+                    { name: "GARANT", label: "Garant", count: 15 },
+                  ];
+                  const orderedNavBrands = (typeof sortBrands === "function") ? sortBrands(navBrandLinks, (b) => b.name) : navBrandLinks;
+                %>
+                <% orderedNavBrands.forEach((b) => { %>
+                  <a href="/shop?brand=<%= encodeURIComponent(b.name) %>"><%= b.label %> <small><%= b.count %> cans</small></a>
+                <% }) %>
               </div>
             </div>
           </div>

@@ -108,7 +108,8 @@
       <div class="filt-group">
         <div class="filt-label">Brand</div>
         <div class="brand-list">
-          <% facets.brands.forEach((b) => { %>
+          <% const orderedBrands = (typeof sortBrands === "function") ? sortBrands(facets.brands, (b) => b.name) : facets.brands; %>
+          <% orderedBrands.forEach((b) => { %>
             <div class="cb-item <%= activeBrandLower === b.name.toLowerCase() ? 'checked' : '' %>" data-brand="<%= b.name.toLowerCase() %>"><div class="cb-box"></div><%= b.name %><span class="cb-count"><%= b.count %></span></div>
           <% }) %>
         </div>
@@ -156,7 +157,8 @@
         </form>
 
         <select class="sort-sel" id="sortSelect">
-          <option value="popular">Newest First</option>
+          <option value="featured">Featured</option>
+          <option value="newest">Newest</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
           <option value="name">Name A-Z</option>
@@ -182,7 +184,7 @@
         </div>
       <% } else { %>
         <div class="prod-grid-v2" id="prodGrid">
-          <% products.forEach((p) => {
+          <% products.forEach((p, productIndex) => {
             const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
             const meta = STRENGTH_META[p.strength] || STRENGTH_META["MEDIUM"];
             const pct = STRENGTH_PCT[meta.key] || 50;
@@ -196,6 +198,8 @@
               data-format="<%= (p.format || '').toLowerCase() %>"
               data-price="<%= finalPrice %>"
               data-name="<%= (p.name || '').toLowerCase() %>"
+              data-seq="<%= productIndex %>"
+              data-created="<%= p.createdAt ? new Date(p.createdAt).getTime() : 0 %>"
             >
               <div class="pc-inner">
                 <div class="pc-img-wrap"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>

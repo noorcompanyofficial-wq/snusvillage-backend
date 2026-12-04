@@ -247,7 +247,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (v === "price-asc") return Number(a.dataset.price) - Number(b.dataset.price);
       if (v === "price-desc") return Number(b.dataset.price) - Number(a.dataset.price);
       if (v === "name") return a.dataset.name.localeCompare(b.dataset.name);
-      return 0; // "popular" = keep server (newest-first) order
+      if (v === "newest") return Number(b.dataset.created || 0) - Number(a.dataset.created || 0);
+      return Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0);
     });
 
     cards.forEach((c) => grid.appendChild(c));
