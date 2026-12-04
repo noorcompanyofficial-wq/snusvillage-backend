@@ -14,7 +14,7 @@
   .svb-pick{margin:26px auto 4px;max-width:640px;text-align:center;color:#5a6a82;font-weight:700;font-size:.95rem}
   .svb-sample{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
   .svb-sample .svb-card{flex:none;width:auto;min-width:0}
-  .svb-sample [hidden]{display:none !important}
+  .svb-sample[hidden],.svb-sample [hidden]{display:none !important}
   @media (max-width:1020px){.svb-sample{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:720px){.svb-sample{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .svb-row{margin-top:30px;scroll-margin-top:90px;opacity:0;transition:opacity .22s ease}
@@ -131,7 +131,7 @@
   </div>
   <% }); %>
   </div>
-  <script src="/js/sv-strength-chips.js?v=20261204b"></script>
+  <script src="/js/sv-strength-chips.js?v=20261204c"></script>
   <% } else { %>
   <p class="svb-note">The range is loading — please try the <a href="/shop?mix=1">Mix &amp; Match shop</a> instead.</p>
   <% } %>

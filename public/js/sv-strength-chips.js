@@ -96,18 +96,22 @@
       return false;
     }
 
-    function dismissSample() {
-      if (sample) sample.hidden = true;
+    function syncSample() {
+      var still = anyOn();
+      if (sample) {
+        sample.hidden = still;
+        if (!still) layoutSample(sample);
+      }
+      if (empty) empty.hidden = still || !!sample;
     }
 
     if (sample && !anyOn()) {
       layoutSample(sample);
       window.addEventListener("resize", function () {
-        if (!sample.hidden) layoutSample(sample);
+        if (sample && !sample.hidden) layoutSample(sample);
       });
-    } else {
-      dismissSample();
     }
+    syncSample();
 
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
@@ -115,9 +119,7 @@
         chip.setAttribute("aria-pressed", on ? "false" : "true");
         if (on) hide(rowFor(chip));
         else show(rowFor(chip));
-        var still = anyOn();
-        if (still) dismissSample();
-        if (empty) empty.hidden = still;
+        syncSample();
       });
     });
   });
