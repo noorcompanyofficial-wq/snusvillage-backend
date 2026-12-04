@@ -6,9 +6,14 @@
   .svb-hero p{margin:0;color:#c7d2e0;font-size:.95rem}
   .svb-note{margin:14px auto 0;max-width:640px;text-align:center;color:#5a6a82;font-size:.85rem}
   .svb-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 4px}
-  .svb-pill{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:#eef2f7;color:#0e1a2b;font-size:.78rem;font-weight:800;text-decoration:none}
-  .svb-pill:hover{background:#d4a017}
-  .svb-row{margin-top:30px;scroll-margin-top:90px}
+  .svb-pill{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:34px;padding:0 14px;border:0;border-radius:999px;background:#eef2f7;color:#0e1a2b;font-family:inherit;font-size:.78rem;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none}
+  .svb-pill:hover{background:#d4a017;color:#0e1a2b}
+  .svb-pill[aria-pressed="true"]{background:#d4a017;color:#0e1a2b;box-shadow:inset 0 0 0 2px #0e1a2b}
+  .svb-pill:focus-visible{outline:2px solid #0e1a2b;outline-offset:3px}
+  .svb-pick{margin:26px auto 4px;max-width:640px;text-align:center;color:#5a6a82;font-weight:700;font-size:.95rem}
+  .svb-row{margin-top:30px;scroll-margin-top:90px;opacity:0;transition:opacity .22s ease}
+  .svb-row.is-on{opacity:1}
+  @media (prefers-reduced-motion: reduce){.svb-row{transition:none}}
   .svb-row__head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
   .svb-row__mg{font-weight:900;font-size:1.55rem}
   .svb-row__mg small{font-size:.9rem;color:#b8860b;margin-left:2px}
@@ -34,7 +39,7 @@
   .svb-bar__fill{height:100%;background:#27965c;width:0%;transition:width .25s}
   .svb-bar__btn{border:none;background:#d4a017;color:#0e1a2b;font-weight:900;font-size:.95rem;padding:13px 20px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .svb-bar__btn:disabled{opacity:.45;cursor:default}
-  @media (max-width:640px){.svb-card{flex-basis:160px}.svb-bar__count{font-size:.85rem}.svb-bar__btn{padding:12px 14px;font-size:.88rem}}
+  @media (max-width:640px){.svb-pill{height:40px}.svb-card{flex-basis:160px}.svb-bar__count{font-size:.85rem}.svb-bar__btn{padding:12px 14px;font-size:.88rem}}
 </style>
 <%
   const ART_TINT = [
@@ -63,11 +68,14 @@
   <p class="svb-note">Every can here is &pound;5 and counts towards your bundle. SIBERIA Red (&pound;7.99) is not part of bundles. Rows are grouped by strength, so your usual mg is easy to find.</p>
 
   <% if (groups && groups.length) { %>
-  <div class="svb-pills">
-    <% groups.forEach((g) => { %><a class="svb-pill" href="#bmg-<%= groupSlug(g.numeric ? g.mg : g.key) %>"><%= g.numeric ? g.mg + ' mg' : g.mg %></a><% }); %>
+  <% const svmgFirst = Math.max(0, groups.findIndex((g) => g.numeric)); %>
+  <div data-svmg-root>
+  <div class="svb-pills" role="group" aria-label="Filter by strength">
+    <% groups.forEach((g, gi) => { const slug = groupSlug(g.numeric ? g.mg : g.key); %><button type="button" class="svb-pill" data-svmg-chip aria-pressed="<%= gi === svmgFirst ? 'true' : 'false' %>" aria-controls="bmg-<%= slug %>"><%= g.numeric ? g.mg + ' mg' : g.mg %></button><% }); %>
   </div>
-  <% groups.forEach((g) => { %>
-  <div class="svb-row" id="bmg-<%= groupSlug(g.numeric ? g.mg : g.key) %>">
+  <p class="svb-pick" data-svmg-empty hidden role="status">Pick a strength</p>
+  <% groups.forEach((g, gi) => { const slug = groupSlug(g.numeric ? g.mg : g.key); %>
+  <div class="svb-row<%= gi === svmgFirst ? ' is-on' : '' %>" id="bmg-<%= slug %>"<% if (gi !== svmgFirst) { %> hidden<% } %>>
     <div class="svb-row__head"><span class="svb-row__mg"><%= g.mg %><% if (g.numeric) { %><small>mg</small><% } %></span><span class="svb-row__sub"><%= g.numeric ? 'per pouch · all brands' : 'as listed on the product' %></span></div>
     <div class="svb-scroll">
       <% g.products.forEach((p) => { %>
@@ -92,6 +100,8 @@
     </div>
   </div>
   <% }); %>
+  </div>
+  <script src="/js/sv-strength-chips.js?v=20261204"></script>
   <% } else { %>
   <p class="svb-note">The range is loading — please try the <a href="/shop?mix=1">Mix &amp; Match shop</a> instead.</p>
   <% } %>

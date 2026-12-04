@@ -84,9 +84,14 @@
     </style>
       <style>
       .sv33-pills{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 4px;justify-content:center}
-      .sv33-pill{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-size:.8rem;font-weight:800;text-decoration:none}
+      .sv33-pill{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:36px;padding:0 16px;border:0;border-radius:999px;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-size:.8rem;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none}
       .sv33-pill:hover{background:#d4a017;color:#0e1a2b}
-      .sv33-row{margin-top:30px;scroll-margin-top:110px}
+      .sv33-pill[aria-pressed="true"]{background:#d4a017;color:#0e1a2b;box-shadow:inset 0 0 0 2px #0e1a2b}
+      .sv33-pill:focus-visible{outline:2px solid #0e1a2b;outline-offset:3px}
+      .sv33-pick{margin:22px auto 0;max-width:640px;text-align:center;color:#5a6a82;font-weight:700;font-size:.95rem}
+      .sv33-row{margin-top:30px;scroll-margin-top:110px;opacity:0;transition:opacity .22s ease}
+      .sv33-row.is-on{opacity:1}
+      @media (prefers-reduced-motion: reduce){.sv33-row{transition:none}}
       .sv33-row__head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
       .sv33-row__mg{font-family:Montserrat,sans-serif;font-weight:900;font-size:1.7rem;color:#0e1a2b;line-height:1}
       .sv33-row__mg small{font-size:.95rem;color:#b8860b;margin-left:2px}
@@ -103,7 +108,7 @@
       .sv31-mix .v4-product-card__name,.sv31-mix .v4-product-card__price{color:#0e1a2b;font-weight:900}
       .sv31-mix .v4-product-card__foot{border-top-color:#e6eaf0}
       .sv31-mix .v4-badge{border-radius:999px}
-      @media (max-width:640px){.sv33-row__mg{font-size:1.45rem}}
+      @media (max-width:640px){.sv33-pill{height:40px}.sv33-row__mg{font-size:1.45rem}}
     </style>
       <style>
       .sv2-bundle.sv35-b1{background:#a63d2f;border-color:#8c3226}
@@ -652,11 +657,13 @@
             const sv33Keys = Object.keys(sv33Groups).sort((a, b) => Number(a) - Number(b));
           %>
           <% if (sv33Keys.length) { %>
-          <div class="sv33-pills">
-            <% sv33Keys.forEach((k) => { %><a class="sv33-pill" href="#mg-<%= k.replace('.', '-') %>"><%= k %> mg</a><% }); %>
+          <div data-svmg-root>
+          <div class="sv33-pills" role="group" aria-label="Filter by strength">
+            <% sv33Keys.forEach((k, ki) => { %><button type="button" class="sv33-pill" data-svmg-chip aria-pressed="<%= ki === 0 ? 'true' : 'false' %>" aria-controls="mg-<%= k.replace('.', '-') %>"><%= k %> mg</button><% }); %>
           </div>
-          <% sv33Keys.forEach((k) => { %>
-          <div class="sv33-row" id="mg-<%= k.replace('.', '-') %>">
+          <p class="sv33-pick" data-svmg-empty hidden role="status">Pick a strength</p>
+          <% sv33Keys.forEach((k, ki) => { %>
+          <div class="sv33-row<%= ki === 0 ? ' is-on' : '' %>" id="mg-<%= k.replace('.', '-') %>"<% if (ki !== 0) { %> hidden<% } %>>
             <div class="sv33-row__head"><span class="sv33-row__mg"><%= k %><small>mg</small></span><span class="sv33-row__sub">per pouch &middot; all brands</span><a class="sv33-row__all" href="/shop?mix=1">Shop all &rarr;</a></div>
             <div class="sv36-grid">
               <% sv33Groups[k].forEach((p) => { %>
@@ -689,6 +696,8 @@
             </div>
           </div>
           <% }); %>
+          </div>
+          <script src="/js/sv-strength-chips.js?v=20261204"></script>
           <% } %>
         </div>
       </section>
