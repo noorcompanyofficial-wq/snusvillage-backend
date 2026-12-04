@@ -4,7 +4,6 @@ const bcrypt = require("bcryptjs");
 const router = express.Router();
 const Trader = require("../models/Trader");
 const WholesaleApplication = require("../models/WholesaleApplication");
-const wholesaleApplicationStore = require("../utils/wholesaleApplicationStore");
 
 router.get("/", async (req, res) => {
   let trader = req.session.trader || null;
@@ -177,15 +176,16 @@ router.post("/apply", async (req, res) => {
       status: "pending",
     };
 
-    if (mongoose.connection.readyState === 1) {
-      await WholesaleApplication.findOneAndUpdate(
-        { email: normalizedEmail, status: "pending" },
-        applicationData,
-        { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
-      );
-    } else {
-      await wholesaleApplicationStore.upsertPending(applicationData);
+    if (mongoose.connection.readyState !== 1) {
+      req.flash("error", "Wholesale enquiries cannot be saved right now. Please try again later.");
+      return res.redirect("/wholesale");
     }
+
+    await WholesaleApplication.findOneAndUpdate(
+      { email: normalizedEmail, status: "pending" },
+      applicationData,
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
+    );
 
     req.flash(
       "success",

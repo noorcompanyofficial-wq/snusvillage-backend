@@ -12,6 +12,7 @@ const fs = require("fs");
 const StoreSettings = require("./models/StoreSettings");
 const DiscountCode = require("./models/DiscountCode");
 const pageViewTracker = require("./middleware/pageViewTracker");
+const { isSecureDeployment } = require("./utils/deployEnv");
 
 require("dotenv").config();
 
@@ -169,11 +170,14 @@ const newsletterRoutes = require("./routes/newsletter");
 
 const wholesaleRoutes = require("./routes/wholesale");
 const wishlistRoutes = require("./routes/wishlist");
+const strengthGuideRoutes = require("./routes/strength-guide");
 
 // ====== Database connection ======
 
-// ====== Trust Proxy (for real IP) ======
-if (process.env.NODE_ENV === "production") {
+// ====== Trust Proxy (for real IP behind Render / Cloudflare) ======
+// Live does not set NODE_ENV=production. isSecureDeployment treats Render
+// (RENDER=true) and an https public URL as secure, and stays off for local http.
+if (isSecureDeployment()) {
   app.set("trust proxy", 1);
 }
 
@@ -183,6 +187,10 @@ app.use(compression());
 // ====== Basic Middleware ======
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+const faviconFile = path.join(__dirname, "public", "images", "logo", "snus-village-logo.webp");
+// Stable across requests. This file's mtime changes on deploy, not on each sitemap fetch.
+const SITEMAP_STATIC_LASTMOD = fs.statSync(__filename).mtime.toISOString();
 
 function escapeXml(value) {
   return String(value || "")
@@ -203,27 +211,31 @@ app.get("/sitemap.xml", async (req, res) => {
       { loc: "/about", priority: "0.6" },
       { loc: "/contact", priority: "0.6" },
       { loc: "/wholesale", priority: "0.7" },
+      { loc: "/strength-guide", priority: "0.5" },
       { loc: "/terms-and-conditions", priority: "0.4" },
       { loc: "/privacy-policy", priority: "0.4" },
       { loc: "/shipping-policy", priority: "0.4" },
       { loc: "/cookies-policy", priority: "0.4" },
     ];
 
-    const products = await Product.find({ isActive: true })
-      .select("_id slug updatedAt createdAt")
-      .sort({ updatedAt: -1 })
-      .lean();
+    let products = [];
+    if (mongoose.connection.readyState === 1) {
+      products = await Product.find({ isActive: true })
+        .select("_id slug updatedAt createdAt")
+        .sort({ updatedAt: -1 })
+        .lean();
+    }
 
     const urls = [
       ...staticUrls.map((page) => ({
         loc: `${baseUrl}${page.loc}`,
-        lastmod: new Date().toISOString(),
+        lastmod: SITEMAP_STATIC_LASTMOD,
         changefreq: page.loc === "/" || page.loc === "/shop" ? "daily" : "monthly",
         priority: page.priority,
       })),
       ...products.map((product) => ({
         loc: `${baseUrl}/products/${product.slug || product._id}`,
-        lastmod: new Date(product.updatedAt || product.createdAt || Date.now()).toISOString(),
+        lastmod: new Date(product.updatedAt || product.createdAt || SITEMAP_STATIC_LASTMOD).toISOString(),
         changefreq: "weekly",
         priority: "0.8",
       })),
@@ -267,6 +279,13 @@ app.get(
   }
 );
 
+app.get("/favicon.ico", (req, res, next) => {
+  if (!fs.existsSync(faviconFile)) return next();
+  res.setHeader("Cache-Control", "public, max-age=604800");
+  res.type("image/webp");
+  res.sendFile(faviconFile);
+});
+
 app.use(
   express.static(path.join(__dirname, "public"), {
     maxAge: "30d",
@@ -292,15 +311,29 @@ const sessionStore = process.env.MONGO_URI
     })
   : undefined;
 
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  const message =
+    "SESSION_SECRET is not set. Using the built-in fallback secret. Set a long random SESSION_SECRET on Render before relying on live sessions.";
+  if (isSecureDeployment()) {
+    console.error("============================================================");
+    console.error("CONFIG ERROR: " + message);
+    console.error("The process will keep running so this deploy does not take the site offline.");
+    console.error("============================================================");
+  } else {
+    console.warn(message);
+  }
+}
+
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || "dev_fallback_secret_change_later",
+    secret: sessionSecret || "dev_fallback_secret_change_later",
     resave: false,
     saveUninitialized: false,
     store: sessionStore,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isSecureDeployment(),
       sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24,
     },
@@ -518,10 +551,12 @@ app.use("/cart", cartRoutes);
 
 app.use("/wholesale", wholesaleRoutes);
 app.use("/wishlist", wishlistRoutes);
+app.use("/strength-guide", strengthGuideRoutes);
 
 app.use((req, res) => {
   res.status(404).render("404", {
     title: "Page Not Found",
+    robots: "noindex, nofollow",
   });
 });
 

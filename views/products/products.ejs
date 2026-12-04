@@ -36,6 +36,7 @@
   const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
   const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
   const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+  const descriptionHasNicotineWarning = /this product contains nicotine,?\s*which is addictive/i.test(String(product.description || ""));
 %>
 
 <% if (typeof schema !== "undefined" && schema) { %>
@@ -167,6 +168,10 @@
           <% if (hasSalePrice) { %><span class="pd2-price-old">&pound;<%= originalPrice.toFixed(2) %></span><% } %>
           <span class="pd2-price-per">per can</span>
         </div>
+
+        <% if (!descriptionHasNicotineWarning) { %>
+          <p class="pd2-nicotine-warning">This product contains nicotine, which is addictive.</p>
+        <% } %>
 
         <% if (Number(activePrice) === 5) { %>
         <div class="pd2-mixmatch" style="margin:10px 0;padding:10px 12px;border:1px solid #d4af37;border-radius:10px;background:#fffbe6;">
@@ -760,6 +765,7 @@
 .sv-art--lg .sv-art__fl{font-size:26px}
 .sv-art--lg .sv-art__mg{font-size:13px}
 .sv-art--sm .sv-art__fl{font-size:24px}
+.pd2-nicotine-warning{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff6e8;border:1px solid #f0d7a2;color:#6b4a12;font-weight:700;font-size:13px;line-height:1.45}
 
   @media (max-width: 900px) {
     .sv-buybar { display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; background: #0e1a2b; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(0,0,0,.25); }
