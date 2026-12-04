@@ -178,6 +178,12 @@
         .sv36-side__play svg{width:22px;height:22px;margin-left:3px;display:block}
         .sv36-side__cap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:28px 10px 12px;text-align:center;font-family:Montserrat,sans-serif;font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d4a017;background:linear-gradient(transparent,rgba(11,21,36,.92))}
       }
+      .sv36-wide{display:none;position:relative;margin:18px auto 2px;background:#0e1a2b;border:1px solid #0e1a2b;border-radius:16px;overflow:hidden}
+      .sv36-wide video{display:block;width:100%;height:100%;object-fit:contain;background:#0e1a2b}
+      .sv36-wide__cap{position:absolute;left:12px;bottom:8px;z-index:1;font-family:Montserrat,sans-serif;font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d4a017}
+      @media (max-width:1499px){.sv36-wide{display:block}}
+      @media (min-width:769px) and (max-width:1499px){.sv36-wide{width:calc(220px * 16 / 9);height:220px;max-width:100%}}
+      @media (max-width:768px){.sv36-wide{width:100%;height:auto;aspect-ratio:16/9}}
       .sv36-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:118px;border-radius:18px;padding:18px 16px;text-decoration:none;overflow:hidden;box-shadow:0 8px 22px rgba(14,26,43,.16);transition:transform .18s ease,box-shadow .18s ease}
       .sv36-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(14,26,43,.24)}
       .sv36-card__txt{display:flex;flex-direction:column;gap:3px;position:relative;z-index:2;min-width:0}
@@ -681,12 +687,56 @@
           <div class="sv36-stage">
           <% sideBanners.forEach((b) => { %>
           <div class="sv36-side sv36-side--<%= b.side %>" aria-hidden="true">
-            <% if (b.ready) { %><video src="<%= b.src %>" poster="<%= b.poster %>" autoplay muted loop playsinline preload="metadata"></video><% } else { %>
+            <% if (b.ready) { %><video data-src="<%= b.src %>" data-poster="<%= b.poster %>" autoplay muted loop playsinline preload="none"></video><% } else { %>
             <span class="sv36-side__poster"><span class="sv36-side__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4a017" d="M9 7.2v9.6l8.2-4.8L9 7.2z"/></svg></span></span>
             <% } %>
             <span class="sv36-side__cap"><%= b.caption %></span>
           </div>
           <% }); %>
+          <div class="sv36-wide">
+            <video autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="/videos/side-wide-poster.jpg">
+              <source data-src="/videos/side-wide.mp4" type="video/mp4">
+            </video>
+            <span class="sv36-wide__cap">Watch</span>
+          </div>
+          <script>
+            (function () {
+              var mq = window.matchMedia("(min-width:1500px)");
+              function setVideo(video, on) {
+                if (!video) return;
+                var source = video.querySelector("source");
+                var node = source || video;
+                var url = node.getAttribute("data-src");
+                var poster = video.getAttribute("data-poster");
+                if (!url) return;
+                if (on) {
+                  if (poster) video.setAttribute("poster", poster);
+                  if (node.getAttribute("src") !== url) {
+                    node.setAttribute("src", url);
+                    video.load();
+                  }
+                  var play = video.play();
+                  if (play && play.catch) play.catch(function () {});
+                } else {
+                  video.pause();
+                  video.removeAttribute("poster");
+                  if (node.getAttribute("src")) {
+                    node.removeAttribute("src");
+                    video.removeAttribute("src");
+                    video.load();
+                  }
+                }
+              }
+              function sync() {
+                var desktop = mq.matches;
+                document.querySelectorAll(".sv36-side video").forEach(function (video) { setVideo(video, desktop); });
+                setVideo(document.querySelector(".sv36-wide video"), !desktop);
+              }
+              if (mq.addEventListener) mq.addEventListener("change", sync);
+              else if (mq.addListener) mq.addListener(sync);
+              sync();
+            })();
+          </script>
           <% brandGroups.forEach((group, gi) => { if (!group.list.length) return; %>
           <% if (gi) { %><div class="sv36-group__gap" aria-hidden="true"></div><% } %>
           <p class="sv36-group__eye"><%= group.eye %></p>
