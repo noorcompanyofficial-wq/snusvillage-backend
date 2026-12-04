@@ -1,53 +1,47 @@
-<link rel="stylesheet" href="/css/auth.css" />
-<!-- reset password verify page -->
-
 <div id="flash-container">
-
   <% if (error && error.length > 0) { %>
     <div class="flash flash-error">
       <span><%= error %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
 
   <% if (success && success.length > 0) { %>
     <div class="flash flash-success">
       <span><%= success %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
-
 </div>
-
 
 <section class="auth-container">
   <div class="auth-box">
-    <h2>Enter Reset Code</h2>
-   <h1>Verify Reset Code</h1>
-<form method="POST" action="/auth/reset-verify">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div class="otp-container">
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-  </div>
+    <span class="auth-pill">Reset code</span>
+    <h2>Enter your reset code.</h2>
+    <p class="auth-sub">Type the 6-digit code from your reset email.</p>
 
-  <input type="hidden" name="code" id="code" />
-  <button class="auth-btn" type="submit">Verify Code</button>
-</form>
-
-<form method="POST" action="/auth/resend-reset" id="resendForm">
+    <form class="auth-form" method="POST" action="/auth/reset-verify">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <button type="submit" id="resendBtn" class="resend-link">
-    Resend Code
-  </button>
-  <span id="timer"></span>
-</form>
+      <div class="otp-container">
+        <input maxlength="1" class="otp" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 2" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 3" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 4" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 5" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 6" />
+      </div>
+      <input type="hidden" name="code" id="code" />
+      <button class="auth-btn" type="submit">Verify code</button>
+    </form>
+
+    <form method="POST" action="/auth/resend-reset" id="resendForm">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" id="resendBtn" class="resend-link">Resend code</button>
+      <span id="timer"></span>
+    </form>
   </div>
 </section>
+
 <script>
 const inputs = document.querySelectorAll(".otp");
 const hidden = document.getElementById("code");
@@ -61,7 +55,6 @@ inputs.forEach((input, i) => {
   });
 });
 </script>
-
 
 <script>
 const resendBtn = document.getElementById("resendBtn");

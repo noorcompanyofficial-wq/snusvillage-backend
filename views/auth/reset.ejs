@@ -1,36 +1,31 @@
-<link rel="stylesheet" href="/css/auth.css" />
 <div id="flash-container">
-
   <% if (error && error.length > 0) { %>
     <div class="flash flash-error">
       <span><%= error %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
 
   <% if (success && success.length > 0) { %>
     <div class="flash flash-success">
       <span><%= success %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
-
 </div>
+
 <section class="auth-container">
   <div class="auth-box">
-    <h2>RESET PASSWORD</h2>
-    <h1>Reset Password</h1>
-<form method="POST" action="/auth/reset-password">
+    <span class="auth-pill">New password</span>
+    <h2>Choose a new password.</h2>
+    <p class="auth-sub">Enter and confirm your new password.</p>
+
+    <form class="auth-form" method="POST" action="/auth/reset-password">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <div class="input-group">
-        <input type="password" name="password" autocomplete="off" placeholder="New Password" required />
-      </div>
-
-      <div class="input-group">
-        <input type="password" name="confirm" autocomplete="off" placeholder="Confirm Password" required />
-      </div>
-
-      <button class="auth-btn">SAVE PASSWORD</button>
+      <%- include('../partials/password-field', { id: 'reset-password', label: 'New password', name: 'password', autocomplete: 'new-password', placeholder: 'New password' }) %>
+      <%- include('../partials/password-field', { id: 'reset-confirm', label: 'Confirm password', name: 'confirm', autocomplete: 'new-password', placeholder: 'Confirm password' }) %>
+      <p class="auth-note">Password must include uppercase, lowercase, a number, and a symbol.</p>
+      <button class="auth-btn" type="submit">Save password</button>
     </form>
   </div>
 </section>
