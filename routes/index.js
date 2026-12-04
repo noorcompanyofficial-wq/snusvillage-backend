@@ -2,21 +2,7 @@ const express = require("express");
 const router = express.Router();
 const HomepageContent = require("../models/HomepageContent");
 const Product = require("../models/Products");
-const { groupProducts, EXCLUDE_SLUGS, bandOf, mgNumber } = require("../utils/mgGroups");
-
-function withMgVariants(groups) {
-  return groups.map((group) => {
-    const product = group.product;
-    product.mgVariants = group.variants.map((variant) => ({
-      slug: variant.slug,
-      mg: mgNumber(variant),
-      color: bandOf(variant).color,
-      stock: Number(variant.stock || 0),
-      current: String(variant._id) === String(product._id),
-    }));
-    return product;
-  });
-}
+const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 
 router.get("/", async (req, res) => {
   let homepageContent = null;
@@ -60,19 +46,20 @@ router.get("/", async (req, res) => {
         Product.find(cubaFilter).sort({ nicotine: 1, name: 1 }).select(cardFields).lean(),
         Product.countDocuments(cubaFilter),
       ]);
-      nordicProducts = withMgVariants(groupProducts(nordicAll)).slice(0, 8);
-      cubaProducts = withMgVariants(groupProducts(cubaAll)).slice(0, 8);
+      nordicProducts = prepareCards(nordicAll).slice(0, 8);
+      cubaProducts = prepareCards(cubaAll).slice(0, 8);
       nordicTotal = nordicSkuCount;
       cubaTotal = cubaSkuCount;
 
-      mixProducts = await Product.find({
+      mixProducts = prepareCards(await Product.find({
         isActive: { $ne: false },
         brand: { $not: /^nordic/i },
         nicotine: { $gt: 0 },
+        slug: { $nin: EXCLUDE_SLUGS },
       })
         .sort({ nicotine: 1, brand: 1, name: 1 })
         .limit(220)
-        .lean();
+        .lean());
 
       const brandAgg = await Product.aggregate([
         { $match: { isActive: { $ne: false }, brand: { $nin: [null, ""] } } },

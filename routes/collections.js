@@ -1,6 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/Products");
+const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 
 const router = express.Router();
 
@@ -107,12 +108,13 @@ router.get("/vapes", async (req, res) => {
           ])
         : [[], [], []];
 
+    const cards = prepareCards(products);
     res.render("collections/vapes", {
-      products,
+      products: cards,
       brands: brands.filter(Boolean).sort(),
       flavours: flavours.filter(Boolean).sort(),
       query: req.query,
-      totalProducts: products.length,
+      totalProducts: cards.length,
     });
   } catch (err) {
     console.log("Vapes collection error:", err.message);
@@ -157,9 +159,9 @@ router.get("/", async (req, res) => {
           { $sort: { count: -1, _id: 1 } },
           { $limit: 6 },
         ]),
-        Product.find({ isActive: { $ne: false } })
+        Product.find({ isActive: { $ne: false }, slug: { $nin: EXCLUDE_SLUGS } })
           .sort({ createdAt: -1 })
-          .limit(6)
+          .limit(40)
           .lean(),
         Product.countDocuments({ isActive: { $ne: false } }),
       ]);
@@ -189,10 +191,7 @@ router.get("/", async (req, res) => {
           ? [...brandCards, ...flavourCards].slice(0, 9)
           : fallbackCollections;
 
-      featuredProducts = products.map((product) => ({
-        ...product,
-        image: productImage(product),
-      }));
+      featuredProducts = prepareCards(products).slice(0, 6);
 
       stats = {
         totalProducts,

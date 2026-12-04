@@ -382,28 +382,9 @@
         </div>
         <div class="pd2-related-shell">
           <button class="pd2-related-nav pd2-related-nav--prev" type="button" aria-label="Scroll previous"><i class="fa-solid fa-chevron-left"></i></button>
-          <div class="pd2-related-track" id="pdRelatedTrack">
-            <% related.forEach((item) => {
-              const relatedImage = item.images && item.images.length ? item.images[0] : "";
-              const relatedPrice = Number(item.discountPrice && item.discountPrice > 0 ? item.discountPrice : item.price || 0);
-              const relatedStrengthClass = STRENGTH_CLASS[item.strength] || "medium";
-            %>
-              <a class="pd2-pc" href="/products/<%= item.slug || item._id %>">
-                <div class="pd2-pc-img"<% if (!relatedImage) { %> style="background:<%= artTint(item) %>"<% } %>>
-                  <% if (relatedImage) { %>
-                    <img src="<%= optimiseImageUrl(relatedImage, { width: 420, quality: 'auto:good' }) %>" alt="<%= item.name %>" loading="lazy" decoding="async">
-                  <% } else { %><span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(item) %></span><% if (item.nicotine) { %><span class="sv-art__mg"><%= item.nicotine %> mg</span><% } %></span><% } %>
-                  <div class="pd2-pc-strip pd2-str-<%= relatedStrengthClass %>"></div>
-                </div>
-                <div class="pd2-pc-body">
-                  <div class="pd2-pc-brand"><%= item.brand || "Snus Village" %></div>
-                  <div class="pd2-pc-name"><%= item.name %></div>
-                  <div class="pd2-pc-foot">
-                    <span class="pd2-pc-price">&pound;<%= relatedPrice.toFixed(2) %></span>
-                    <span class="pd2-pc-nic"><%= item.nicotine ? item.nicotine + "mg" : "" %></span>
-                  </div>
-                </div>
-              </a>
+          <div class="pd2-related-track shop-v2 shop-hybrid" id="pdRelatedTrack">
+            <% related.forEach((item, productIndex) => { %>
+              <%- include("../partials/shop-card", { p: item, productIndex, isWishlisted: false }) %>
             <% }) %>
           </div>
           <button class="pd2-related-nav pd2-related-nav--next" type="button" aria-label="Scroll next"><i class="fa-solid fa-chevron-right"></i></button>

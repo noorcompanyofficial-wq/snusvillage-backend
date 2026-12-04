@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function scrollCarousel(direction) {
-      const firstCard = carousel.querySelector(".shop-product-card");
+      const firstCard = carousel.querySelector(".shop-product-card, .pc");
       const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 230;
       const gap = 18;
       const amount = (cardWidth + gap) * 2;
@@ -126,6 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function shouldUseRows() {
+    if (!document.getElementById("sidebarFilters")) return false;
     const sort = sortSelect ? sortSelect.value : "featured";
     const brands = document.querySelectorAll("#sidebarFilters .cb-item.checked[data-brand]");
     return sort === "featured" && brands.length === 0;

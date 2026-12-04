@@ -139,72 +139,9 @@
           <div class="shop-brand-carousel-wrap">
             <button type="button" class="shop-brand-arrow shop-brand-arrow--prev" aria-label="Scroll <%= section.brand %> Left">‹</button>
 
-            <div class="shop-brand-products" data-brand-carousel>
-              <% section.products.forEach(p => { %>
-                <% const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price; %>
-
-                <article class="shop-product-card">
-                  <div class="shop-product-badges">
-                    <% if (p.showSaleBadge && p.discountPrice && p.discountPrice > 0) { %>
-                      <span class="shop-product-badge sale">Sale</span>
-                    <% } %>
-                    <% if (p.isBestSeller) { %>
-                      <span class="shop-product-badge best">Best Seller</span>
-                    <% } %>
-                    <% if (p.isFeatured) { %>
-                      <span class="shop-product-badge featured">Featured</span>
-                    <% } %>
-                  </div>
-
-                  <a href="/products/<%= p.slug || p._id %>" class="shop-product-image">
-                    <% if (p.images && p.images.length > 0) { %>
-                      <img src="<%= optimiseImageUrl(p.images[0], { width: 420 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async">
-                    <% } else { %>
-                      <span>No Image</span>
-                    <% } %>
-                  </a>
-
-                  <div class="shop-product-body">
-                    <div class="shop-product-top">
-                      <span class="strength-badge"><%= p.flavour || "Vape" %></span>
-                      <span class="<%= p.stock > 0 ? 'shop-stock in' : 'shop-stock out' %>">
-                        <%= p.stock > 0 ? "In Stock" : "Out Of Stock" %>
-                      </span>
-                    </div>
-
-                    <h2>
-                      <a href="/products/<%= p.slug || p._id %>"><%= p.name %></a>
-                    </h2>
-
-                    <p>
-                      <%= p.description ? p.description.substring(0, 96) : "Adult-only vape product from Snus Village." %><%= p.description && p.description.length > 96 ? "..." : "" %>
-                    </p>
-
-                    <div class="shop-product-meta">
-                      <span><%= p.brand || "Brand N/A" %></span>
-                      <span><%= p.nicotine ? p.nicotine + "mg" : "Nicotine N/A" %></span>
-                    </div>
-
-                    <div class="shop-product-bottom">
-                      <div class="shop-price-wrap">
-                        <% if (p.discountPrice && p.discountPrice > 0) { %>
-                          <small>£<%= Number(p.price || 0).toFixed(2) %></small>
-                        <% } %>
-                        <strong>£<%= Number(finalPrice || 0).toFixed(2) %></strong>
-                      </div>
-
-                      <% if (p.stock > 0) { %>
-                        <form action="/cart/add/<%= p._id %>" method="POST">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                          <input type="hidden" name="quantity" value="1">
-                          <button type="submit">Add To Cart</button>
-                        </form>
-                      <% } else { %>
-                        <a class="shop-view-btn" href="/products/<%= p.slug || p._id %>">View Product</a>
-                      <% } %>
-                    </div>
-                  </div>
-                </article>
+            <div class="shop-brand-products shop-v2 shop-hybrid" data-brand-carousel>
+              <% section.products.forEach((p, productIndex) => { %>
+                <%- include("../partials/shop-card", { p, productIndex, isWishlisted: false }) %>
               <% }) %>
             </div>
 
