@@ -12,15 +12,48 @@ const NEVER_GROUP_SLUGS = [
   "siberia-black-slim",
   "siberia-brown-tight",
   "siberia-red-tight",
+  "siberia-mini-portion",
   "grant-pineapple-extreme",
 ];
 
 // Extra tokens that must keep otherwise similar cans apart.
+// Longer Siberia phrases come before the bare "slim" word so Super Slim,
+// Ultra Slim and Slim Portion do not share one card.
 const SPLIT_RULES = [
   { brand: "CUBA", tokens: ["ninja", "black", "white"] },
   { brand: "KILLA", tokens: ["cry", "dry"] },
   { brand: "NORDIC SPIRIT", tokens: ["mini"] },
-  { brand: "SIBERIA", tokens: ["black", "brown", "red", "slim", "tight"] },
+  { brand: "SIBERIA", tokens: ["black", "brown", "red", "tight", "mini", "super slim", "ultra slim", "slim portion", "slim"] },
+];
+
+const NORDIC_PACKSHOT_SLUGS = [
+  "nordic-spirit-chilli-melon-3-dot",
+  "nordic-spirit-frosty-berry-3-dot",
+  "nordic-spirit-frosty-berry-6-dot",
+  "nordic-spirit-frosty-mint-4-dot",
+  "nordic-spirit-frosty-mint-6-dot",
+  "nordic-spirit-icy-peppermint-4-dot",
+  "nordic-spirit-icy-peppermint-6-dot",
+  "nordic-spirit-icy-strawberry-2-dot",
+  "nordic-spirit-icy-strawberry-3-dot",
+  "nordic-spirit-icy-watermelon-2-dot",
+  "nordic-spirit-icy-watermelon-3-dot",
+  "nordic-spirit-jalapeno-lime-3-dot",
+  "nordic-spirit-mint-4-dot",
+  "nordic-spirit-raspberry-3-dot",
+  "nordic-spirit-raspberry-mini-1-dot",
+  "nordic-spirit-spearmint-2-dot",
+  "nordic-spirit-spearmint-3-dot",
+  "nordic-spirit-spearmint-4-dot",
+  "nordic-spirit-spearmint-mini-2-dot",
+  "nordic-spirit-sweet-mint-2-dot",
+  "nordic-spirit-sweet-mint-3-dot",
+  "nordic-spirit-sweet-mint-4-dot",
+  "nordic-spirit-sweet-mint-mini-1-dot",
+  "nordic-spirit-tropical-mix-2-dot",
+  "nordic-spirit-tropical-mix-3-dot",
+  "nordic-spirit-watermelon-2-dot",
+  "nordic-spirit-watermelon-3-dot",
 ];
 
 // 6mg Übbs Menthol art is a text graphic. Show a sibling can instead.
@@ -96,16 +129,26 @@ function bandOf(product) {
   return BANDS.EXTREME;
 }
 
+function officialPackshot(product) {
+  const slug = String((product && product.slug) || "").toLowerCase();
+  if (!NORDIC_PACKSHOT_SLUGS.includes(slug)) return "";
+  return `/images/nordic/${slug}.png`;
+}
+
+function applyOfficialImage(product) {
+  const packshot = officialPackshot(product);
+  if (packshot && product) product.images = [packshot];
+  return product;
+}
+
 function displayImage(product, siblings) {
-  const own = product && product.images && product.images[0];
+  applyOfficialImage(product);
   const slug = String((product && product.slug) || "").toLowerCase();
   if (SIBLING_IMAGE_SLUGS.includes(slug)) {
     const sibling = (siblings || []).find((item) => item !== product && item.images && item.images[0] && !SIBLING_IMAGE_SLUGS.includes(String(item.slug || "").toLowerCase()));
     if (sibling) return sibling.images[0];
   }
-  if (own) return own;
-  const fallback = (siblings || []).find((item) => item.images && item.images[0]);
-  return (fallback && fallback.images[0]) || "";
+  return (product && product.images && product.images[0]) || "";
 }
 
 function groupProducts(products) {
@@ -114,6 +157,7 @@ function groupProducts(products) {
   const order = [];
   (products || []).forEach((product) => {
     if (!product || hidden.has(String(product.slug || "").toLowerCase())) return;
+    applyOfficialImage(product);
     const key = groupKey(product);
     if (!buckets.has(key)) {
       buckets.set(key, []);
@@ -133,7 +177,9 @@ module.exports = {
   NEVER_GROUP_SLUGS,
   SPLIT_RULES,
   SIBLING_IMAGE_SLUGS,
+  NORDIC_PACKSHOT_SLUGS,
   normBrand,
+  applyOfficialImage,
   groupKey,
   mgNumber,
   bandOf,
