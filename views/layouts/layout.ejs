@@ -76,6 +76,7 @@
     <link rel="stylesheet" href="/css/footer.css?v=iconcentre-20261203" />
     <link rel="stylesheet" href="/css/site-theme.css?v=navygold-20261203" />
     <link rel="stylesheet" href="/css/mobile-audit.css?v=brand-menu-20261204" />
+    <link rel="stylesheet" href="/css/mg-pills.css?v=20261204" />
 
     <% 
       const pathNow = typeof currentPath !== "undefined" ? currentPath : "";
@@ -235,6 +236,9 @@
 
     <% if (isShopPage || isCollectionPage || isWishlistPage) { %>
       <script src="/js/shop.js?v=brand-rows-20261204" defer></script>
+    <% } %>
+    <% if (isShopPage || isProductPage || isWishlistPage) { %>
+      <script src="/js/mg-picker.js?v=20261204" defer></script>
     <% } %>
 
     <% if (!isCartPage) { %>

@@ -90,7 +90,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let visible = 0;
 
     cards.forEach((card) => {
-      const strOk = state.strengths.length === 0 || state.strengths.includes(card.dataset.str);
+      const strengths = (card.dataset.strs || card.dataset.str || "").split(" ").filter(Boolean);
+      const strOk = state.strengths.length === 0 || state.strengths.some((value) => strengths.includes(value));
       const brandOk = state.brands.length === 0 || state.brands.includes(card.dataset.brand);
       const flavourTags = (card.dataset.flavour || "").split(" ").filter(Boolean);
       const flavourOk = state.flavours.length === 0 || state.flavours.some((f) => flavourTags.includes(f));
@@ -108,6 +109,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (emptyState) emptyState.classList.toggle("visible", visible === 0);
 
     updateChips();
+    document.querySelectorAll("[data-mg-card]").forEach((card) => {
+      card.dispatchEvent(new CustomEvent("sv-mg-sync"));
+    });
   }
 
   const BRAND_RANK = [

@@ -146,7 +146,7 @@
           </div>
 
           <div>
-            <h3><%= item.product.name %></h3>
+            <h3><%= item.product.name %><% const lineMg = String(item.product.nicotine || "").replace(/mg/ig, "").trim(); if (lineMg && !new RegExp(lineMg + "\\s*mg", "i").test(item.product.name || "")) { %> · <%= lineMg %>mg<% } %></h3>
             <p><%= item.product.description || item.product.brand || "Snus Village product" %></p>
             <span>Qty: <%= item.quantity %></span>
           </div>

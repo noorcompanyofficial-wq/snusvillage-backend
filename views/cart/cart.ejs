@@ -75,7 +75,7 @@
 
                 <div class="cv4-item__info">
                   <div class="cv4-item__brand"><%= item.product.brand || "Snus Village" %></div>
-                  <h2 class="cv4-item__name"><%= item.product.name %></h2>
+                  <h2 class="cv4-item__name"><%= item.product.name %><% const lineMg = String(item.product.nicotine || "").replace(/mg/ig, "").trim(); if (lineMg && !new RegExp(lineMg + "\\s*mg", "i").test(item.product.name || "")) { %> · <%= lineMg %>mg<% } %></h2>
                   <div class="cv4-item__price">£<%= item.priceAtTime.toFixed(2) %> each</div>
                 </div>
 

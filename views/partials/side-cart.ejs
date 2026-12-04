@@ -67,6 +67,8 @@
           total += unit * qty;
           count += qty;
           var name = (it.product && it.product.name) || "Can";
+          var mg = String((it.product && it.product.nicotine) || "").replace(/mg/ig, "").trim();
+          if (mg && !new RegExp(mg + "\\s*mg", "i").test(name)) name += " · " + mg + "mg";
           return '<div class="sv-drawer__row"><div><div class="sv-drawer__name">' + name.replace(/[&<>]/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]; }) + '</div><div class="sv-drawer__meta">Qty ' + qty + '</div></div><div class="sv-drawer__meta">' + money(unit * qty) + '</div></div>';
         }).join("");
       }

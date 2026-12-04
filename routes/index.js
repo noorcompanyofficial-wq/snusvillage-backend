@@ -2,6 +2,21 @@ const express = require("express");
 const router = express.Router();
 const HomepageContent = require("../models/HomepageContent");
 const Product = require("../models/Products");
+const { groupProducts, EXCLUDE_SLUGS, bandOf, mgNumber } = require("../utils/mgGroups");
+
+function withMgVariants(groups) {
+  return groups.map((group) => {
+    const product = group.product;
+    product.mgVariants = group.variants.map((variant) => ({
+      slug: variant.slug,
+      mg: mgNumber(variant),
+      color: bandOf(variant).color,
+      stock: Number(variant.stock || 0),
+      current: String(variant._id) === String(product._id),
+    }));
+    return product;
+  });
+}
 
 router.get("/", async (req, res) => {
   let homepageContent = null;
@@ -36,15 +51,19 @@ router.get("/", async (req, res) => {
         .limit(4)
         .lean();
 
-      const nordicFilter = { isActive: { $ne: false }, brand: { $regex: "^nordic", $options: "i" } };
-      const cubaFilter = { isActive: { $ne: false }, brand: { $regex: "^cuba", $options: "i" } };
-      const cardFields = "name slug images nicotine brand flavour";
-      [nordicProducts, nordicTotal, cubaProducts, cubaTotal] = await Promise.all([
-        Product.find(nordicFilter).sort({ name: 1 }).limit(8).select(cardFields).lean(),
+      const nordicFilter = { isActive: { $ne: false }, brand: { $regex: "^nordic", $options: "i" }, slug: { $nin: EXCLUDE_SLUGS } };
+      const cubaFilter = { isActive: { $ne: false }, brand: { $regex: "^cuba", $options: "i" }, slug: { $nin: EXCLUDE_SLUGS } };
+      const cardFields = "name slug images nicotine brand flavour strength stock";
+      const [nordicAll, nordicSkuCount, cubaAll, cubaSkuCount] = await Promise.all([
+        Product.find(nordicFilter).sort({ name: 1 }).select(cardFields).lean(),
         Product.countDocuments(nordicFilter),
-        Product.find(cubaFilter).sort({ nicotine: 1, name: 1 }).limit(8).select(cardFields).lean(),
+        Product.find(cubaFilter).sort({ nicotine: 1, name: 1 }).select(cardFields).lean(),
         Product.countDocuments(cubaFilter),
       ]);
+      nordicProducts = withMgVariants(groupProducts(nordicAll)).slice(0, 8);
+      cubaProducts = withMgVariants(groupProducts(cubaAll)).slice(0, 8);
+      nordicTotal = nordicSkuCount;
+      cubaTotal = cubaSkuCount;
 
       mixProducts = await Product.find({
         isActive: { $ne: false },
