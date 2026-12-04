@@ -83,7 +83,8 @@
       @media (max-width:640px){.sv31-cat-grid{grid-template-columns:repeat(2,1fr)}.sv31-cats{padding:44px 0 4px}}
     </style>
       <style>
-      .sv33-pills{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 4px;justify-content:center}
+      .sv33-hint{margin:22px 0 0;text-align:center;color:#5a6a82;font-size:.8rem;font-weight:600}
+      .sv33-pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;justify-content:center}
       .sv33-pill{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:36px;padding:0 16px;border:0;border-radius:999px;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-size:.8rem;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none}
       .sv33-pill:hover{background:#d4a017;color:#0e1a2b}
       .sv33-pill[aria-pressed="true"]{background:#d4a017;color:#0e1a2b;box-shadow:inset 0 0 0 2px #0e1a2b}
@@ -655,15 +656,24 @@
               if (sv33Groups[key].length < 12) sv33Groups[key].push(p);
             });
             const sv33Keys = Object.keys(sv33Groups).sort((a, b) => Number(a) - Number(b));
+            const sv33On = new Set();
+            if (sv33Keys.length < 3) {
+              sv33Keys.forEach((_, i) => sv33On.add(i));
+            } else {
+              sv33On.add(0);
+              sv33On.add(Math.floor((sv33Keys.length - 1) / 2));
+              sv33On.add(sv33Keys.length - 1);
+            }
           %>
           <% if (sv33Keys.length) { %>
           <div data-svmg-root>
+          <p class="sv33-hint">Select your preferred mg strengths</p>
           <div class="sv33-pills" role="group" aria-label="Filter by strength">
-            <% sv33Keys.forEach((k, ki) => { %><button type="button" class="sv33-pill" data-svmg-chip aria-pressed="<%= ki === 0 ? 'true' : 'false' %>" aria-controls="mg-<%= k.replace('.', '-') %>"><%= k %> mg</button><% }); %>
+            <% sv33Keys.forEach((k, ki) => { %><button type="button" class="sv33-pill" data-svmg-chip aria-pressed="<%= sv33On.has(ki) ? 'true' : 'false' %>" aria-controls="mg-<%= k.replace('.', '-') %>"><%= k %> mg</button><% }); %>
           </div>
           <p class="sv33-pick" data-svmg-empty hidden role="status">Pick a strength</p>
           <% sv33Keys.forEach((k, ki) => { %>
-          <div class="sv33-row<%= ki === 0 ? ' is-on' : '' %>" id="mg-<%= k.replace('.', '-') %>"<% if (ki !== 0) { %> hidden<% } %>>
+          <div class="sv33-row<%= sv33On.has(ki) ? ' is-on' : '' %>" id="mg-<%= k.replace('.', '-') %>"<% if (!sv33On.has(ki)) { %> hidden<% } %>>
             <div class="sv33-row__head"><span class="sv33-row__mg"><%= k %><small>mg</small></span><span class="sv33-row__sub">per pouch &middot; all brands</span><a class="sv33-row__all" href="/shop?mix=1">Shop all &rarr;</a></div>
             <div class="sv36-grid">
               <% sv33Groups[k].forEach((p) => { %>
