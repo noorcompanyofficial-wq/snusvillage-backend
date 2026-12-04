@@ -180,10 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".sp-item.active, .cb-item.checked, .fp.active").forEach((el) => {
       el.classList.remove("active", "checked");
     });
-    if (priceSlider) {
-      priceSlider.value = priceSlider.max;
-      if (priceVal) priceVal.textContent = "£" + priceSlider.max;
-    }
+    if (priceSlider) syncPrice(priceSlider.max);
     visibleCount = PAGE_SIZE;
     applyFilters();
   }
@@ -224,8 +221,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  priceSlider?.addEventListener("input", () => {
-    if (priceVal) priceVal.textContent = "£" + priceSlider.value;
+  function syncPrice(value) {
+    document.querySelectorAll(".shop-v2 input[type='range']").forEach((el) => {
+      el.value = value;
+    });
+    document.querySelectorAll(".price-val").forEach((el) => {
+      el.textContent = "£" + value;
+    });
+  }
+
+  document.addEventListener("input", (event) => {
+    const slider = event.target;
+    if (!(slider instanceof HTMLInputElement) || slider.type !== "range" || !slider.closest(".filters, #priceSlider")) return;
+    syncPrice(slider.value);
     visibleCount = PAGE_SIZE;
     applyFilters();
   });
