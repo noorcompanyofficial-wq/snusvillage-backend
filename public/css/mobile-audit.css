@@ -145,10 +145,27 @@
     box-sizing: border-box;
   }
   body:has(.sv2-mobilebar) {
-    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  body.sv-bar-off:has(.sv2-mobilebar) { padding-bottom: env(safe-area-inset-bottom); }
+  .shop-v2 .shop-wrap-v2, .shop-hybrid .shop-wrap-v2, .ch-inner, .breadcrumb-inner {
+    max-width: 100%;
   }
   body { padding-right: 0; }
   main, .cart, .cv4 { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 600px) {
+  .svf__col a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    margin-bottom: 0;
+  }
+  .auth-card button, .auth-form button, form button[type="submit"] {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 380px) {
