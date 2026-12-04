@@ -180,9 +180,9 @@
       .sv36-side video::-webkit-media-controls-overlay-play-button,.sv36-wide video::-webkit-media-controls-overlay-play-button{display:none !important;-webkit-appearance:none}
       .sv36-wide{display:none;position:relative;margin:18px auto 2px;background:#0e1a2b;border:1px solid #0e1a2b;border-radius:16px;overflow:hidden}
       .sv36-wide video{display:block;width:100%;height:100%;object-fit:contain;background:#0e1a2b}
-      @media (max-width:1499px){.sv36-wide{display:block}}
-      @media (min-width:769px) and (max-width:1499px){.sv36-wide{width:calc(220px * 16 / 9);height:220px;max-width:100%}}
-      @media (max-width:768px){.sv36-wide{width:100%;height:auto;aspect-ratio:16/9}}
+      @media (max-width:1499px){.sv36-wide{display:block;width:100%}}
+      @media (min-width:769px) and (max-width:1499px){.sv36-wide{height:auto;aspect-ratio:2280/480}.sv36-wide video{object-fit:cover}}
+      @media (max-width:768px){.sv36-wide{height:auto;aspect-ratio:16/9}.sv36-wide video{object-fit:contain}}
       .sv36-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:118px;border-radius:18px;padding:18px 16px;text-decoration:none;overflow:hidden;box-shadow:0 8px 22px rgba(14,26,43,.16);transition:transform .18s ease,box-shadow .18s ease}
       .sv36-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(14,26,43,.24)}
       .sv36-card__txt{display:flex;flex-direction:column;gap:3px;position:relative;z-index:2;min-width:0}
@@ -696,7 +696,8 @@
           </div>
           <script>
             (function () {
-              var mq = window.matchMedia("(min-width:1500px)");
+              var desktopMq = window.matchMedia("(min-width:1500px)");
+              var phoneMq = window.matchMedia("(max-width:768px)");
               var nudged = false;
               function videos() { return document.querySelectorAll(".sv36-side video, .sv36-wide video"); }
               function shown(video) { return !!(video && video.offsetParent); }
@@ -738,9 +739,16 @@
                 }
               }
               function sync() {
-                var desktop = mq.matches;
+                var desktop = desktopMq.matches;
+                var phone = !desktop && phoneMq.matches;
                 document.querySelectorAll(".sv36-side video").forEach(function (video) { setVideo(video, desktop); });
-                setVideo(document.querySelector(".sv36-wide video"), !desktop);
+                var wide = document.querySelector(".sv36-wide video");
+                if (wide) {
+                  var source = wide.querySelector("source") || wide;
+                  source.setAttribute("data-src", phone ? "/videos/side-wide.mp4" : "/videos/side-ultrawide.mp4");
+                  wide.setAttribute("data-poster", phone ? "/videos/side-wide-poster.jpg" : "/videos/side-ultrawide-poster.jpg");
+                }
+                setVideo(wide, !desktop);
               }
               videos().forEach(function (video) {
                 video.addEventListener("loadeddata", function () { kick(video); });
@@ -756,8 +764,10 @@
                 if (document.hidden) return;
                 videos().forEach(kick);
               });
-              if (mq.addEventListener) mq.addEventListener("change", sync);
-              else if (mq.addListener) mq.addListener(sync);
+              [desktopMq, phoneMq].forEach(function (mq) {
+                if (mq.addEventListener) mq.addEventListener("change", sync);
+                else if (mq.addListener) mq.addListener(sync);
+              });
               function onceNudge() {
                 if (nudged) return;
                 nudged = true;
