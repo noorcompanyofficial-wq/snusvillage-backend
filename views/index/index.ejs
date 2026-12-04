@@ -131,6 +131,19 @@
       .sv36-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
       .sv36-group__eye{margin:22px 0 0;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:#b8860b}
       .sv36-group__gap{height:1px;margin:28px 0 2px;background:rgba(184,134,11,.45)}
+      .sv36-stage{position:relative;display:flow-root}
+      .sv36-side{display:none}
+      @media (min-width:1500px){
+        .sv31-cats{overflow-x:clip}
+        .sv36-side{display:block;position:absolute;top:22px;bottom:0;width:calc(50vw - 594px);box-sizing:border-box;background:#0e1a2b;border:1px solid #d4a017;border-radius:16px;overflow:hidden;pointer-events:none}
+        .sv36-side--left{right:calc(100% + 24px)}
+        .sv36-side--right{left:calc(100% + 24px)}
+        .sv36-side video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .sv36-side__poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1c314c 0%,#0e1a2b 48%,#0b1524 100%)}
+        .sv36-side__play{width:52px;height:52px;border-radius:50%;border:1.5px solid #d4a017;display:flex;align-items:center;justify-content:center}
+        .sv36-side__play svg{width:22px;height:22px;margin-left:3px;display:block}
+        .sv36-side__cap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:28px 10px 12px;text-align:center;font-family:Montserrat,sans-serif;font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d4a017;background:linear-gradient(transparent,rgba(11,21,36,.92))}
+      }
       .sv36-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:118px;border-radius:18px;padding:18px 16px;text-decoration:none;overflow:hidden;box-shadow:0 8px 22px rgba(14,26,43,.16);transition:transform .18s ease,box-shadow .18s ease}
       .sv36-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(14,26,43,.24)}
       .sv36-card__txt{display:flex;flex-direction:column;gap:3px;position:relative;z-index:2;min-width:0}
@@ -626,7 +639,21 @@
               { eye: 'Lower strengths', list: pickBrands(lowerOrder) },
               { eye: 'Stronger strengths', list: pickBrands(strongOrder).concat(brandCategories.filter((c) => !groupedNames.has(normBrand(c.name)))) },
             ];
+            // Drop files in public/videos/, then set ready: true. Until then the frames stay posters and request nothing.
+            const sideBanners = [
+              { src: "/videos/side-left.mp4", caption: "Product video", side: "left", ready: false },
+              { src: "/videos/side-right.mp4", caption: "How to use", side: "right", ready: false },
+            ];
           %>
+          <div class="sv36-stage">
+          <% sideBanners.forEach((b) => { %>
+          <div class="sv36-side sv36-side--<%= b.side %>" aria-hidden="true">
+            <% if (b.ready) { %><video src="<%= b.src %>" autoplay muted loop playsinline></video><% } else { %>
+            <span class="sv36-side__poster"><span class="sv36-side__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4a017" d="M9 7.2v9.6l8.2-4.8L9 7.2z"/></svg></span></span>
+            <% } %>
+            <span class="sv36-side__cap"><%= b.caption %></span>
+          </div>
+          <% }); %>
           <% brandGroups.forEach((group, gi) => { if (!group.list.length) return; %>
           <% if (gi) { %><div class="sv36-group__gap" aria-hidden="true"></div><% } %>
           <p class="sv36-group__eye"><%= group.eye %></p>
@@ -652,6 +679,7 @@
             <% }); %>
           </div>
           <% }); %>
+          </div>
           <% } %>
         </div>
       </section>
