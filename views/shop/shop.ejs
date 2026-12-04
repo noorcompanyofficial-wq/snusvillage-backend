@@ -38,233 +38,119 @@
 .sv-art--sm .sv-art__fl{font-size:24px}
 .shop-nicotine-warning{max-width:1200px;margin:0 auto;padding:12px 20px 0;color:#6b4a12;font-weight:700;font-size:.9rem}
 </style>
-<div class="shop-v2">
-
-  <div class="coll-hero">
-    <div class="ch-inner">
-      <div class="ch-text">
-        <div class="ch-eye">Collection</div>
-        <h1 class="ch-title"><%= query?.mix ? "Mix & Match — All Pouches" : (query?.brand || query?.category || "All Nicotine Pouches") %></h1>
-        <p class="ch-sub">The UK&rsquo;s best selection of nicotine pouches in every strength. Tobacco-free, smoke-free &mdash; hand-delivered in London or collect in-store.</p>
-        <div class="ch-stats">
-          <div class="ch-stat"><strong><%= catalogueTotals.products %></strong><span>Products</span></div>
-          <div class="ch-stat"><strong><%= catalogueTotals.brands %></strong><span>Brands</span></div>
-          <div class="ch-stat"><strong><%= catalogueTotals.strengths %></strong><span>Strengths</span></div>
-          <div class="ch-stat"><strong>5</strong><span>London Stores</span></div>
-        </div>
-      </div>
+<div class="sv-dark">
+  <div class="sv-dark__wrap">
+    <%
+      const BAND_ORDER = ["LOW", "MEDIUM", "STRONG", "X-STRONG", "EXTREME"];
+      const bands = {};
+      (products || []).forEach((p) => {
+        const key = STRENGTH_META[p.strength] ? p.strength : "MEDIUM";
+        if (!bands[key]) bands[key] = [];
+        bands[key].push(p);
+      });
+      const collName = query?.mix ? "Mix & Match" : (query?.brand || query?.flavour || query?.strength || query?.category || "All nicotine pouches");
+      const collEye = query?.brand ? (query.brand + " collection") : query?.flavour ? "Flavour" : query?.strength ? "Strength" : query?.category ? "Category" : "Collection";
+    %>
+    <div class="sv-dark__crumb">
+      <a href="/">Home</a> /
+      <a href="/shop">Shop</a> /
+      <strong><%= collName %></strong>
     </div>
-  </div>
-
-  <p class="shop-nicotine-warning">This product contains nicotine, which is addictive.</p>
-
-  <div class="breadcrumb">
-    <div class="breadcrumb-inner">
-      <a href="/">Home</a>
-      <i class="fa-solid fa-chevron-right"></i>
-      <span>Shop All</span>
+    <div class="sv-dark__intro">
+      <span class="sv-dark__eye"><%= collEye %></span>
+      <h1><%= collName %></h1>
+      <p><%= totalProducts %> can<%= totalProducts === 1 ? "" : "s" %>. Lined up by strength. Scroll a row to see the rest of that band.</p>
     </div>
-  </div>
-
-  <% if (query?.brand || query?.category || query?.mix) { %>
-  <style>
-    .mm-banner{background:#0e1a2b;padding:16px 20px}
-    .mm-banner__inner{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between}
-    .mm-banner__text{color:#dbe4f0;font-size:.95rem}
-    .mm-banner__text strong{color:#fff}
-    .mm-banner__prices{color:#d4a017;font-weight:800;letter-spacing:.02em;font-size:.95rem}
-    @media (max-width:820px){.mm-banner__inner{justify-content:center;text-align:center}}
-  </style>
-  <div class="mm-banner">
-    <div class="mm-banner__inner">
-      <div class="mm-banner__text"><strong>Mix &amp; Match</strong> — mix this brand with any others. Bundle prices apply across everything.</div>
-      <div class="mm-banner__prices">1 for &pound;5 &middot; 2 for &pound;9 &middot; 3 for &pound;12 &middot; 10 for &pound;38 &middot; 100 for &pound;350</div>
-    </div>
-  </div>
-  <% } %>
-
-  <div class="shop-wrap-v2">
-
-    <aside class="filters" id="sidebarFilters">
-      <div class="filters-header">
-        <div class="filters-title">Filters</div>
-        <button type="button" class="filters-clear" id="clearAll">Clear all</button>
-      </div>
-
-      <div class="filt-group">
-        <div class="filt-label">Strength</div>
-        <div class="str-picker">
-          <% facets.strengths.forEach((s) => { const meta = STRENGTH_META[s.name]; %>
-            <div class="sp-item <%= activeStrengthKey === meta.key ? 'active' : '' %>" data-str="<%= meta.key %>">
-              <div class="sp-bar <%= meta.bar %>"></div>
-              <div class="sp-info"><div class="sp-name" style="color:<%= meta.color %>;"><%= meta.label %></div><div class="sp-mg"><%= meta.mg %></div></div>
-              <span class="sp-count"><%= s.count %></span>
-              <div class="sp-check"></div>
-            </div>
-          <% }) %>
-        </div>
-      </div>
-
-      <div class="filt-group">
-        <div class="filt-label">Brand</div>
-        <div class="brand-list">
-          <% facets.brands.forEach((b) => { %>
-            <div class="cb-item <%= activeBrandLower === b.name.toLowerCase() ? 'checked' : '' %>" data-brand="<%= b.name.toLowerCase() %>"><div class="cb-box"></div><%= b.name %><span class="cb-count"><%= b.count %></span></div>
-          <% }) %>
-        </div>
-      </div>
-
-      <% if (facets.flavours.length) { %>
-        <div class="filt-group">
-          <div class="filt-label">Flavour</div>
-          <div class="flavour-pills">
-            <% facets.flavours.forEach((f) => { %>
-              <div class="fp" data-flavour="<%= f.key %>"><%= f.label %></div>
-            <% }) %>
-          </div>
-        </div>
-      <% } %>
-
-      <% if (facets.formats.length) { %>
-        <div class="filt-group">
-          <div class="filt-label">Format</div>
-          <div class="brand-list">
-            <% facets.formats.forEach((f) => { %>
-              <div class="cb-item" data-format="<%= f.name.toLowerCase() %>"><div class="cb-box"></div><%= f.name %><span class="cb-count"><%= f.count %></span></div>
-            <% }) %>
-          </div>
-        </div>
-      <% } %>
-
-      <div class="filt-group">
-        <div class="filt-label">Max Price <span id="priceVal">&pound;<%= priceRange.max %></span></div>
-        <div class="price-range">
-          <input type="range" id="priceSlider" min="<%= priceRange.min %>" max="<%= priceRange.max %>" value="<%= priceRange.max %>">
-        </div>
-        <div class="pr-labels"><span>&pound;<%= priceRange.min %></span><span>&pound;<%= priceRange.max %></span></div>
-      </div>
-    </aside>
-
-    <div class="main-content">
-
-      <div class="toolbar">
-        <div class="tool-count"><strong id="prodCount"><%= totalProducts %></strong> <span>product<%= totalProducts === 1 ? "" : "s" %></span></div>
-
-        <form class="tool-search" action="/shop" method="GET">
-          <i class="fa-solid fa-magnifying-glass" style="color:var(--shop-mu);font-size:12px;flex-shrink:0;"></i>
-          <input type="search" name="search" value="<%= query?.search || '' %>" placeholder="Search products...">
-        </form>
-
-        <select class="sort-sel" id="sortSelect">
-          <option value="popular">Newest First</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="name">Name A-Z</option>
+    <% if (products && products.length) { %>
+    <div class="sv-dark__bar">
+      <label>
+        <span class="sv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Sort</span>
+        <select class="sv-dark__sort" id="svCollSort">
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A–Z</option>
         </select>
+      </label>
+    </div>
+    <% } %>
+    <p class="sv-dark__note">This product contains nicotine, which is addictive.</p>
+    <% if (query?.brand || query?.category || query?.mix) { %>
+      <p class="sv-dark__note">Mix &amp; Match still applies: 2 for &pound;9, 3 for &pound;12, 5 for &pound;20, 10 for &pound;38, 50 for &pound;180, 100 for &pound;350.</p>
+    <% } %>
 
-        <div class="view-btns">
-          <div class="vb active" id="vbGrid"><i class="fa-solid fa-grip"></i></div>
-          <div class="vb" id="vbList"><i class="fa-solid fa-list"></i></div>
+    <% if (!products || !products.length) { %>
+      <p class="sv-dark__empty">No products in this collection.</p>
+    <% } else { %>
+      <% BAND_ORDER.forEach((key) => { const list = bands[key]; if (!list || !list.length) return; const meta = STRENGTH_META[key]; %>
+      <section class="sv-band">
+        <div class="sv-band__head">
+          <div>
+            <span class="sv-band__eye"><%= meta.mg %></span>
+            <h2><%= meta.label %> <em>&middot; <%= list.length %> can<%= list.length === 1 ? "" : "s" %></em></h2>
+          </div>
+          <div class="sv-band__nav">
+            <button type="button" data-sv-prev aria-label="Previous in <%= meta.label %>">&lsaquo;</button>
+            <button type="button" data-sv-next aria-label="Next in <%= meta.label %>">&rsaquo;</button>
+          </div>
         </div>
-
-        <button type="button" class="mobile-filter-btn" id="openFiltersBtn">
-          <i class="fa-solid fa-sliders"></i> Filters
-        </button>
-      </div>
-
-      <div class="active-filters" id="activeFilters"></div>
-
-      <% if (!products || products.length === 0) { %>
-        <div class="empty visible">
-          <i class="fa-solid fa-face-frown-open"></i>
-          <h3>No products found</h3>
-          <p>Try adjusting your filters or search term.</p>
-        </div>
-      <% } else { %>
-        <div class="prod-grid-v2" id="prodGrid">
-          <% products.forEach((p) => {
+        <div class="sv-band__track">
+          <% list.forEach((p) => {
             const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-            const meta = STRENGTH_META[p.strength] || STRENGTH_META["MEDIUM"];
-            const pct = STRENGTH_PCT[meta.key] || 50;
-            const isWishlisted = wishlistIds.includes(String(p._id));
           %>
-            <div class="pc"
-              data-id="<%= p._id %>"
-              data-brand="<%= (p.brand || '').toLowerCase() %>"
-              data-str="<%= meta.key %>"
-              data-flavour="<%= (p.flavourTags || []).join(' ') %>"
-              data-format="<%= (p.format || '').toLowerCase() %>"
-              data-price="<%= finalPrice %>"
-              data-name="<%= (p.name || '').toLowerCase() %>"
-            >
-              <div class="pc-inner">
-                <div class="pc-img-wrap"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>
-                  <div class="pc-badges">
-                    <% if (p.showSaleBadge && p.discountPrice > 0) { %><span class="pc-badge pb-sale">Sale</span><% } %>
-                    <% if (p.isBestSeller) { %><span class="pc-badge pb-best">Best Seller</span><% } %>
-                    <% if (p.isFeatured) { %><span class="pc-badge pb-featured">Featured</span><% } %>
-                  </div>
-                  <div class="pc-wish <%= isWishlisted ? 'on' : '' %>" data-wish-toggle data-product-id="<%= p._id %>">
-                    <i class="<%= isWishlisted ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
-                  </div>
-                  <a href="/products/<%= p.slug || p._id %>">
-                    <% if (p.images && p.images.length) { %>
-                      <img src="<%= optimiseImageUrl(p.images[0], { width: 320 }) %>" alt="<%= p.name %>" loading="lazy">
-                    <% } else { %>
-                      <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
-                    <% } %>
-                  </a>
-                  <div class="pc-str-strip" style="background:<%= meta.color %>;"></div>
-                  <% if (p.stock <= 0) { %><div class="pc-out"><span>Out Of Stock</span></div><% } %>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-brand"><%= p.brand || "" %></div>
-                  <h2 class="pc-name"><a href="/products/<%= p.slug || p._id %>"><%= p.name %></a></h2>
-                  <div class="pc-str-row">
-                    <div class="pc-str-track"><div class="pc-str-fill" style="width:<%= pct %>%;background:<%= meta.color %>;"></div></div>
-                    <span class="pc-str-label" style="color:<%= meta.color %>;"><%= meta.label %></span>
-                  </div>
-                  <div class="pc-foot">
-                    <span class="pc-price">
-                      <% if (p.discountPrice && p.discountPrice > 0) { %><small>&pound;<%= Number(p.price).toFixed(2) %></small><% } %>
-                      &pound;<%= Number(finalPrice).toFixed(2) %>
-                    </span>
-                    <div class="pc-meta"><strong><%= p.nicotine ? p.nicotine + "mg" : "" %></strong>per pouch</div>
-                  </div>
-                </div>
-                <div class="pc-quick">
-                  <button type="button" data-quick-add data-product-id="<%= p._id %>" data-product-name="<%= p.name %>" <%= p.stock <= 0 ? "disabled" : "" %>>
-                    <i class="fa-solid fa-bag-shopping"></i> <%= p.stock <= 0 ? "Out Of Stock" : "Quick Add" %>
-                  </button>
-                </div>
+          <article class="sv-dcard" data-price="<%= finalPrice %>" data-name="<%= (p.name || '').toLowerCase() %>">
+            <a href="/products/<%= p.slug || p._id %>">
+              <div class="sv-dcard__thumb"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>
+                <% if (p.images && p.images.length) { %>
+                  <img src="<%= optimiseImageUrl(p.images[0], { width: 320 }) %>" alt="<%= p.name %>" loading="lazy" />
+                <% } else { %>
+                  <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
+                <% } %>
               </div>
+              <h3><%= artFlavour(p) %></h3>
+              <div class="sv-dcard__meta"><%= p.brand || "Snus Village" %><% if (p.nicotine) { %> &middot; <%= p.nicotine %>mg<% } %></div>
+            </a>
+            <div class="sv-dcard__row">
+              <span class="sv-dcard__price"><% if (p.discountPrice && p.discountPrice > 0) { %><small>&pound;<%= Number(p.price).toFixed(2) %></small><% } %>&pound;<%= Number(finalPrice).toFixed(2) %></span>
+              <button type="button" class="sv-dcard__add" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>" <%= p.stock <= 0 ? "disabled" : "" %>><%= p.stock <= 0 ? "Sold out" : "Add" %></button>
             </div>
+          </article>
           <% }) %>
         </div>
-
-        <div class="empty" id="emptyState">
-          <i class="fa-solid fa-face-frown-open"></i>
-          <h3>No products found</h3>
-          <p>Try adjusting your filters or search term.</p>
-        </div>
-
-        <div class="shop-load-more" id="loadMoreWrap">
-          <button type="button" id="loadMoreBtn"><i class="fa-solid fa-arrow-down"></i> Load more products</button>
-          <div class="load-more-info" id="loadMoreInfo"></div>
-        </div>
-      <% } %>
-    </div>
+      </section>
+      <% }) %>
+    <% } %>
   </div>
-
-  <div class="filter-overlay" id="filterOverlay"></div>
-  <div class="filter-panel" id="filterPanel">
-    <div class="fp-head">
-      <h2>Filters</h2>
-      <button type="button" class="fp-close" id="closeFiltersBtn"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="filterPanelBody"></div>
-    <button type="button" class="fp-apply" id="applyFiltersBtn">Apply Filters</button>
-  </div>
-
-  <div class="shop-v2-toast" id="shopToast"><i class="fa-solid fa-circle-check"></i><span id="shopToastMsg">Added to cart!</span></div>
 </div>
+<%- include("../partials/side-cart") %>
+<script>
+  (function () {
+    document.querySelectorAll(".sv-band").forEach(function (band) {
+      var track = band.querySelector(".sv-band__track");
+      function step(dir) {
+        var card = track.querySelector(".sv-dcard");
+        var amount = (card ? card.getBoundingClientRect().width : 200) + 14;
+        track.scrollBy({ left: dir * amount * 2, behavior: "smooth" });
+      }
+      var prev = band.querySelector("[data-sv-prev]");
+      var next = band.querySelector("[data-sv-next]");
+      if (prev) prev.addEventListener("click", function () { step(-1); });
+      if (next) next.addEventListener("click", function () { step(1); });
+    });
+    var sort = document.getElementById("svCollSort");
+    if (!sort) return;
+    sort.addEventListener("change", function () {
+      var v = sort.value;
+      document.querySelectorAll(".sv-band__track").forEach(function (track) {
+        var cards = Array.prototype.slice.call(track.querySelectorAll(".sv-dcard"));
+        cards.sort(function (a, b) {
+          if (v === "price-asc") return Number(a.getAttribute("data-price")) - Number(b.getAttribute("data-price"));
+          if (v === "price-desc") return Number(b.getAttribute("data-price")) - Number(a.getAttribute("data-price"));
+          if (v === "name") return (a.getAttribute("data-name") || "").localeCompare(b.getAttribute("data-name") || "");
+          return 0;
+        });
+        cards.forEach(function (card) { track.appendChild(card); });
+      });
+    });
+  })();
+</script>

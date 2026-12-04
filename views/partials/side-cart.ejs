@@ -1,0 +1,114 @@
+<style>
+.sv-drawer{position:fixed;top:0;right:0;bottom:0;z-index:4000;width:min(400px,92vw);background:#0e1a2b;color:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s ease;box-shadow:-16px 0 40px rgba(0,0,0,.35);font-family:Montserrat,sans-serif}
+.sv-drawer.is-open{transform:translateX(0)}
+.sv-drawer__head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sv-drawer__head h2{margin:0;font-size:1.15rem;font-weight:900}
+.sv-drawer__x{border:0;background:transparent;color:#d4a017;font-size:1.6rem;line-height:1;cursor:pointer;padding:4px 8px}
+.sv-drawer__items{flex:1;overflow:auto;padding:8px 18px}
+.sv-drawer__row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.sv-drawer__name{font-weight:800;font-size:.92rem;line-height:1.3}
+.sv-drawer__meta{color:#d4a017;font-weight:700;font-size:.82rem;margin-top:4px}
+.sv-drawer__empty{color:#c7d2e0;padding:28px 0;text-align:center}
+.sv-drawer__foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12)}
+.sv-drawer__sub{display:flex;justify-content:space-between;font-weight:900;margin-bottom:12px}
+.sv-drawer__btn{display:block;width:100%;text-align:center;border-radius:999px;padding:12px 16px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit;font-size:.95rem;box-sizing:border-box}
+.sv-drawer__btn--gold{background:#d4a017;color:#0e1a2b;border:0;margin-bottom:8px}
+.sv-drawer__btn--ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+@media (prefers-reduced-motion:reduce){.sv-drawer{transition:none}}
+</style>
+<div class="sv-drawer" id="svDrawer" aria-hidden="true" role="dialog" aria-labelledby="svDrawerTitle">
+  <div class="sv-drawer__head">
+    <h2 id="svDrawerTitle">Your cart</h2>
+    <button type="button" class="sv-drawer__x" id="svDrawerClose" aria-label="Close cart">&times;</button>
+  </div>
+  <div class="sv-drawer__items" id="svDrawerItems"></div>
+  <div class="sv-drawer__foot">
+    <div class="sv-drawer__sub"><span>Subtotal</span><span id="svDrawerSub">&pound;0.00</span></div>
+    <button type="button" class="sv-drawer__btn sv-drawer__btn--ghost" id="svDrawerShop">Continue shopping</button>
+    <a class="sv-drawer__btn sv-drawer__btn--gold" href="/cart">View cart / Checkout</a>
+  </div>
+</div>
+<script>
+  (function () {
+    if (window.__svDrawer) return;
+    window.__svDrawer = true;
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var csrf = meta ? meta.getAttribute("content") : "";
+    var drawer = document.getElementById("svDrawer");
+    var itemsEl = document.getElementById("svDrawerItems");
+    var subEl = document.getElementById("svDrawerSub");
+    function money(n) { return "\u00a3" + Number(n || 0).toFixed(2); }
+    function setCount(n) {
+      var hb = document.getElementById("svCartCount");
+      if (!hb) return;
+      hb.textContent = n;
+      hb.hidden = n <= 0;
+    }
+    function openDrawer() {
+      if (!drawer) return;
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+    function closeDrawer() {
+      if (!drawer) return;
+      drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+    function paint(items) {
+      var list = items || [];
+      var total = 0;
+      var count = 0;
+      if (!list.length) {
+        itemsEl.innerHTML = '<p class="sv-drawer__empty">Your cart is empty.</p>';
+      } else {
+        itemsEl.innerHTML = list.map(function (it) {
+          var qty = it.quantity || 0;
+          var unit = Number(it.priceAtTime != null ? it.priceAtTime : 0);
+          total += unit * qty;
+          count += qty;
+          var name = (it.product && it.product.name) || "Can";
+          return '<div class="sv-drawer__row"><div><div class="sv-drawer__name">' + name.replace(/[&<>]/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]; }) + '</div><div class="sv-drawer__meta">Qty ' + qty + '</div></div><div class="sv-drawer__meta">' + money(unit * qty) + '</div></div>';
+        }).join("");
+      }
+      subEl.textContent = money(total);
+      setCount(count);
+    }
+    function loadDrawer() {
+      return fetch("/cart/items", { headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("cart"); return r.json(); })
+        .then(function (d) { paint((d && d.items) || []); });
+    }
+    if (drawer) {
+      document.getElementById("svDrawerClose").addEventListener("click", closeDrawer);
+      document.getElementById("svDrawerShop").addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+    }
+    loadDrawer().catch(function () {});
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sv-add]");
+      if (!b || b.hasAttribute("data-sv-choose")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (b.disabled) return;
+      b.disabled = true;
+      var old = b.innerHTML;
+      b.innerHTML = "Adding\u2026";
+      fetch("/cart/add/" + b.getAttribute("data-sv-add"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", "x-csrf-token": csrf },
+        body: JSON.stringify({ quantity: 1 })
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, body: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.body && res.body.ok) {
+            b.innerHTML = "Added \u2713";
+            if (typeof window.loadCart === "function") window.loadCart();
+            return loadDrawer().then(openDrawer);
+          }
+          b.innerHTML = old;
+          window.alert((res.body && res.body.message) || "Could not add to cart");
+        })
+        .catch(function () { b.innerHTML = old; window.alert("Could not add to cart"); })
+        .finally(function () { setTimeout(function () { b.disabled = false; b.innerHTML = old; }, 1200); });
+    });
+  })();
+</script>
