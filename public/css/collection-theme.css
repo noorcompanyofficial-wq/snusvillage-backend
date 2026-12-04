@@ -35,8 +35,9 @@ body:has(.collections-page) main { background: #0b1524; }
   grid-template-columns: 260px minmax(0, 1fr);
   gap: 22px;
   margin: 0 auto;
-  padding: 22px 0 64px;
+  padding: 16px 0 40px;
 }
+.shop-hybrid .filt-group { margin-bottom: 14px; padding-bottom: 14px; }
 .shop-hybrid .main-content { padding: 0; min-width: 0; }
 
 .shop-hybrid .filters {
@@ -77,18 +78,90 @@ body:has(.collections-page) main { background: #0b1524; }
 .shop-hybrid .af-chip { background: #d4a017; color: #0e1a2b; }
 .shop-hybrid .af-chip-clear { background: transparent; color: #6b7280; border-color: #d7dee8; }
 
+.shop-v2.shop-hybrid .pc,
 .shop-hybrid .pc {
   background: #0e1a2b;
   color: #fff;
-  border: 1px solid transparent;
+  border: 1px solid rgba(212, 160, 23, .35);
   border-radius: 16px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: none;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
-.shop-hybrid .pc:hover {
-  border-color: #d4a017;
-  box-shadow: 0 0 0 1px rgba(212, 160, 23, .35), 0 10px 28px rgba(212, 160, 23, .28);
-  transform: translateY(-4px);
+.shop-hybrid .pc-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  background: transparent;
 }
-.shop-hybrid .pc-img-wrap { background: #f4f6f8; }
+.shop-hybrid .pc-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 12px 14px 8px;
+}
+.shop-hybrid .pc-name {
+  min-height: 2.5em;
+  margin-bottom: 8px;
+}
+.shop-hybrid .pc-pills {
+  min-height: 34px;
+  margin-bottom: 8px;
+}
+.shop-hybrid .pc .mg-pills {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  min-height: 26px;
+  align-items: center;
+}
+.shop-v2.shop-hybrid .pc-img-wrap,
+.shop-hybrid .pc-img-wrap {
+  height: 168px;
+  aspect-ratio: auto;
+  flex: none;
+  background: #f4f6f8;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.shop-hybrid .pc-img-wrap .pc-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.shop-v2.shop-hybrid .pc-img-wrap img,
+.shop-hybrid .pc-img-wrap img {
+  width: auto;
+  height: 132px;
+  max-width: 86%;
+  max-height: 132px;
+  object-fit: contain;
+  transition: transform .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shop-v2.shop-hybrid .pc:hover,
+  .shop-hybrid .pc:hover {
+    transform: translateY(-4px);
+    border-color: #d4a017;
+    box-shadow: 0 14px 32px rgba(14, 26, 43, .28);
+  }
+  .shop-v2.shop-hybrid .pc:hover .pc-img-wrap img,
+  .shop-hybrid .pc:hover .pc-img-wrap img {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-hybrid .pc,
+  .shop-hybrid .pc-img-wrap img { transition: none; }
+  .shop-hybrid .pc:hover,
+  .shop-hybrid .pc:hover .pc-img-wrap img { transform: none; }
+}
 .shop-hybrid .pc-brand { color: #d4a017; }
 .shop-hybrid .pc-name,
 .shop-hybrid .pc-name a { color: #fff; }
@@ -101,6 +174,7 @@ body:has(.collections-page) main { background: #0b1524; }
   position: static;
   opacity: 1;
   transform: none;
+  margin-top: auto;
   padding: 0 14px 14px;
 }
 .shop-hybrid .pc:hover .pc-quick { transform: none; }
@@ -158,6 +232,35 @@ body:has(.collections-page) main { background: #0b1524; }
   width: 240px;
   max-width: 240px;
 }
+.sv7-card-wrap.shop-hybrid,
+.v4-card-wrap.shop-hybrid,
+.pd2-related-track.shop-hybrid,
+.collections-product-row.shop-hybrid,
+.shop-brand-products.shop-hybrid {
+  background: transparent;
+  color: inherit;
+}
+.sv7-grid,
+.shop-v2 .prod-grid-v2,
+.shop-v2 .sv-brand-sec__grid,
+.pd2-related-track,
+.collections-product-row.shop-hybrid,
+.sv36-grid {
+  align-items: stretch;
+}
+.sv7-grid > .sv7-card-wrap,
+.sv36-grid > .v4-card-wrap,
+.pd2-related-track > .pc,
+.collections-product-row.shop-hybrid > .pc,
+.shop-brand-products.shop-hybrid > .pc,
+.shop-v2 .prod-grid-v2 > .pc,
+.shop-v2 .sv-brand-sec__grid > .pc {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  height: auto;
+}
 .sv7-card-wrap > .pc,
-.v4-card-wrap > .pc { width: 100%; }
-.collections-product-row.shop-hybrid { align-items: start; }
+.v4-card-wrap > .pc { width: 100%; flex: 1 1 auto; }
+.sv7-grid { padding: 10px 2px 18px; }
+.collections-product-row.shop-hybrid { align-items: stretch; }

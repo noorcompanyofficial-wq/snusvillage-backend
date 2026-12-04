@@ -129,15 +129,37 @@ function bandOf(product) {
   return BANDS.EXTREME;
 }
 
+const CUBA_PACKSHOTS = Object.assign(
+  {},
+  require("../cuba-images-map.json"),
+  require("../cuba-images-missing-map.json")
+);
+
+function positivePrice(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+
+function variantPrice(variant) {
+  return positivePrice(variant && variant.discountPrice) || positivePrice(variant && variant.price);
+}
+
 function officialPackshot(product) {
   const slug = String((product && product.slug) || "").toLowerCase();
-  if (!NORDIC_PACKSHOT_SLUGS.includes(slug)) return "";
-  return `/images/nordic/${slug}.png`;
+  if (NORDIC_PACKSHOT_SLUGS.includes(slug)) return `/images/nordic/${slug}.png`;
+  return "";
 }
 
 function applyOfficialImage(product) {
+  if (!product) return product;
   const packshot = officialPackshot(product);
-  if (packshot && product) product.images = [packshot];
+  if (packshot) {
+    product.images = [packshot];
+    return product;
+  }
+  const slug = String(product.slug || "").toLowerCase();
+  const cuba = CUBA_PACKSHOTS[slug];
+  if (cuba && !(product.images && product.images[0])) product.images = [cuba];
   return product;
 }
 
@@ -153,7 +175,7 @@ function displayImage(product, siblings) {
 
 function variantPayload(variant, siblings) {
   const band = bandOf(variant);
-  const price = variant.discountPrice && variant.discountPrice > 0 ? variant.discountPrice : variant.price;
+  const price = variantPrice(variant);
   return {
     id: String(variant._id),
     slug: variant.slug || "",

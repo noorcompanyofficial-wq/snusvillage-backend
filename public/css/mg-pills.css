@@ -35,6 +35,6 @@
   cursor: not-allowed;
 }
 .pd2-buybox .mg-pills { margin: 8px 0 14px; }
-.sv7-card-wrap .mg-pills { padding: 0 10px 8px; background: #0e1a2b; }
+.sv7-card-wrap .mg-pills { padding: 0; background: transparent; }
 .sv7-card-wrap .mg-pill { color: var(--mg, #d4a017); }
 .sv7-card-wrap .mg-pill.is-on { color: #fff; }
