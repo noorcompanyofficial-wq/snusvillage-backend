@@ -39,7 +39,7 @@ router.get("/", async (req, res) => {
 
       const nordicFilter = { isActive: { $ne: false }, brand: { $regex: "^nordic", $options: "i" }, slug: { $nin: EXCLUDE_SLUGS } };
       const cubaFilter = { isActive: { $ne: false }, brand: { $regex: "^cuba", $options: "i" }, slug: { $nin: EXCLUDE_SLUGS } };
-      const cardFields = "name slug images nicotine brand flavour strength stock";
+      const cardFields = "name slug images nicotine brand flavour strength stock price discountPrice showSaleBadge isBestSeller isFeatured format flavourTags createdAt";
       const [nordicAll, nordicSkuCount, cubaAll, cubaSkuCount] = await Promise.all([
         Product.find(nordicFilter).sort({ name: 1 }).select(cardFields).lean(),
         Product.countDocuments(nordicFilter),

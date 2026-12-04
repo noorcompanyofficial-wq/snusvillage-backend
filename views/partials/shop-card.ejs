@@ -6,7 +6,11 @@
     "X-STRONG": { key: "x-strong", label: "X-Strong", color: "#ef4444", pct: 88 },
     EXTREME: { key: "extreme", label: "Extreme", color: "#7f1d1d", pct: 100 },
   };
-  const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
+  const positive = (value) => {
+    const amount = Number(value);
+    return Number.isFinite(amount) && amount > 0 ? amount : 0;
+  };
+  const finalPrice = positive(p.discountPrice) || positive(p.price);
   const meta = STRENGTH_META[p.strength] || STRENGTH_META.MEDIUM;
   const mgVariants = (p.mgVariants && p.mgVariants.length)
     ? p.mgVariants
@@ -66,9 +70,10 @@
       <div class="pc-str-strip" style="background:<%= selectedMeta.color %>;"></div>
       <% if (Number(mgSelected.stock) <= 0) { %><div class="pc-out"><span>Out Of Stock</span></div><% } %>
     </div>
-    <div class="pc-body">
+      <div class="pc-body">
       <div class="pc-brand"><%= p.brand || "" %></div>
       <h2 class="pc-name"><a class="pc-link" href="/products/<%= mgSelected.slug || p.slug || p._id %>"><%= mgSelected.name || p.name %></a></h2>
+      <div class="pc-pills">
       <% if (mgVariants.length > 1) { %>
         <div class="mg-pills<%= mgVariants.length >= 5 ? ' is-scroll' : '' %>" role="group" aria-label="Strength">
           <% mgVariants.forEach((v) => { const on = String(v.id) === String(mgSelected.id); const out = Number(v.stock) <= 0; %>
@@ -77,13 +82,14 @@
         </div>
         <script type="application/json" class="mg-data"><%- JSON.stringify(mgVariants) %></script>
       <% } %>
+      </div>
       <div class="pc-str-row">
         <div class="pc-str-track"><div class="pc-str-fill" style="width:<%= selectedMeta.pct %>%;background:<%= selectedMeta.color %>;"></div></div>
         <span class="pc-str-label" style="color:<%= selectedMeta.color %>;"><%= selectedMeta.label %></span>
       </div>
       <div class="pc-foot">
         <span class="pc-price">
-          <% const shown = Number(mgSelected.price != null ? mgSelected.price : finalPrice || 0); const list = Number(mgSelected.listPrice != null ? mgSelected.listPrice : p.price || 0); %>
+          <% const shown = positive(mgSelected.price) || positive(mgSelected.listPrice) || finalPrice; const list = positive(mgSelected.listPrice) || positive(p.price); %>
           <% if (list > shown) { %><small>&pound;<%= list.toFixed(2) %></small><% } %>
           &pound;<%= shown.toFixed(2) %>
         </span>
