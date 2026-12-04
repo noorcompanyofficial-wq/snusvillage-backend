@@ -110,8 +110,112 @@ document.addEventListener("DOMContentLoaded", () => {
     updateChips();
   }
 
+  const BRAND_RANK = [
+    "WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC",
+    "SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT",
+  ];
+
+  function brandRank(name) {
+    const key = String(name || "").toUpperCase().replace(/Ü/g, "U").replace(/\s+/g, " ").trim();
+    const index = BRAND_RANK.indexOf(key);
+    return index === -1 ? BRAND_RANK.length : index;
+  }
+
+  function shouldUseColumns() {
+    const sort = sortSelect ? sortSelect.value : "featured";
+    const brands = document.querySelectorAll("#sidebarFilters .cb-item.checked[data-brand]");
+    return sort === "featured" && brands.length === 0;
+  }
+
+  function flattenColumns() {
+    grid.querySelectorAll(".sv-col .pc").forEach((card) => grid.appendChild(card));
+    grid.querySelectorAll(".sv-col").forEach((col) => col.remove());
+    grid.classList.remove("sv-cols");
+    grid.parentElement?.classList.remove("is-cols");
+  }
+
+  function ensureColumnChrome() {
+    if (grid.parentElement?.classList.contains("sv-cols-wrap")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "sv-cols-wrap";
+    grid.parentNode.insertBefore(wrap, grid);
+    wrap.appendChild(grid);
+    ["prev", "next"].forEach((dir) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `sv-cols-arrow sv-cols-arrow--${dir}`;
+      btn.setAttribute("aria-label", dir === "prev" ? "Previous brands" : "Next brands");
+      btn.innerHTML = `<i class="fa-solid fa-chevron-${dir === "prev" ? "left" : "right"}"></i>`;
+      btn.addEventListener("click", () => {
+        const col = grid.querySelector(".sv-col");
+        const amount = col ? col.getBoundingClientRect().width + 14 : 260;
+        grid.scrollBy({ left: dir === "prev" ? -amount : amount, behavior: "smooth" });
+      });
+      wrap.appendChild(btn);
+    });
+    const sync = () => {
+      const max = grid.scrollWidth - grid.clientWidth - 4;
+      const prev = wrap.querySelector(".sv-cols-arrow--prev");
+      const next = wrap.querySelector(".sv-cols-arrow--next");
+      if (prev) prev.disabled = grid.scrollLeft <= 4;
+      if (next) next.disabled = grid.scrollLeft >= max;
+    };
+    grid.addEventListener("scroll", sync);
+    window.addEventListener("resize", sync);
+    wrap._syncCols = sync;
+  }
+
+  function paintColumns(matching) {
+    flattenColumns();
+    ensureColumnChrome();
+    const groups = new Map();
+    matching.forEach((card) => {
+      const key = String(card.dataset.brand || "").toUpperCase().replace(/Ü/g, "U").replace(/\s+/g, " ").trim();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(card);
+    });
+    const keys = Array.from(groups.keys()).sort((a, b) => {
+      const rank = brandRank(a) - brandRank(b);
+      return rank !== 0 ? rank : a.localeCompare(b);
+    });
+    grid.querySelectorAll('.pc[data-matches="0"]').forEach((card) => {
+      card.style.display = "none";
+    });
+    keys.forEach((key) => {
+      const cards = groups.get(key).sort((a, b) => Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0));
+      const section = document.createElement("section");
+      section.className = "sv-col";
+      const head = document.createElement("header");
+      head.className = "sv-col__head";
+      const title = document.createElement("strong");
+      title.textContent = cards[0].querySelector(".pc-brand")?.textContent.trim() || key;
+      const count = document.createElement("span");
+      count.textContent = String(cards.length);
+      head.append(title, count);
+      const list = document.createElement("div");
+      list.className = "sv-col__list";
+      cards.forEach((card) => {
+        card.style.display = "";
+        list.appendChild(card);
+      });
+      section.append(head, list);
+      grid.appendChild(section);
+    });
+    grid.classList.add("sv-cols");
+    grid.parentElement?.classList.add("is-cols");
+    grid.scrollLeft = 0;
+    if (grid.parentElement?._syncCols) grid.parentElement._syncCols();
+  }
+
   function revealVisible() {
     const matching = Array.from(grid.querySelectorAll('.pc[data-matches="1"]'));
+    if (shouldUseColumns()) {
+      paintColumns(matching);
+      if (loadMoreWrap) loadMoreWrap.style.display = "none";
+      return;
+    }
+
+    flattenColumns();
     matching.forEach((card, i) => {
       card.style.display = i < visibleCount ? "" : "none";
     });
@@ -240,6 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- Sort ----
   sortSelect?.addEventListener("change", () => {
+    flattenColumns();
     const cards = Array.from(grid.querySelectorAll(".pc"));
     const v = sortSelect.value;
 
@@ -468,14 +573,6 @@ document.addEventListener("DOMContentLoaded", () => {
     headingEl.textContent = label || headingEl.dataset.svBase;
   }
 
-  function pinMenu() {
-    const item = document.querySelector(".nav-mega__grid--brands")?.closest(".nav-mega-item");
-    if (!item) return;
-    item.classList.add("is-open", "is-pinned");
-    const parentLink = item.querySelector(":scope > a");
-    if (parentLink) parentLink.setAttribute("aria-expanded", "true");
-  }
-
   function writeBrandUrl(brandValue) {
     const url = new URL(location.href);
     if (brandValue) url.searchParams.set("brand", brandValue);
@@ -577,9 +674,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const run = () => {
       applyBrandSelection(brandValue);
-      if (opts && opts.pin && key) pinMenu();
       if (!opts || opts.push !== false) writeBrandUrl(brandValue || "");
-      if (opts && opts.pin && key) nudgeGrid();
+      if (!opts || opts.nudge !== false) nudgeGrid();
       finish();
     };
     if (!key) {
@@ -610,19 +706,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!brandValue) return;
         event.preventDefault();
         event.stopPropagation();
-        selectBrand(brandValue, { push: true, pin: true, href: link.href });
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        selectBrand(brandValue, { push: true, href: link.href });
       },
       true
     );
 
-    document.addEventListener("click", (event) => {
-      if (event.target.closest(".nav-mega-item")) return;
-      document.querySelectorAll(".nav-mega-item.is-pinned").forEach((el) => el.classList.remove("is-pinned"));
-    });
-
     window.addEventListener("popstate", () => {
       if (!onShopPage()) return;
-      selectBrand(new URL(location.href).searchParams.get("brand") || "", { push: false, pin: false });
+      selectBrand(new URL(location.href).searchParams.get("brand") || "", { push: false, nudge: false });
     });
   }
 
