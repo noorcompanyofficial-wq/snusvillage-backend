@@ -1,0 +1,40 @@
+.mg-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mg-pills::-webkit-scrollbar { display: none; }
+.mg-pill {
+  flex: 0 0 auto;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--mg, #d4a017);
+  background: transparent;
+  color: var(--mg, #d4a017);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+}
+.mg-pill.is-on {
+  background: var(--mg, #d4a017);
+  color: #fff;
+}
+.mg-pill.is-out {
+  color: #8b93a7;
+  border-color: #8b93a7;
+  background: transparent;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.pd2-buybox .mg-pills { margin: 8px 0 14px; }
+.sv7-card-wrap .mg-pills { padding: 0 10px 8px; background: #0e1a2b; }
+.sv7-card-wrap .mg-pill { color: var(--mg, #d4a017); }
+.sv7-card-wrap .mg-pill.is-on { color: #fff; }

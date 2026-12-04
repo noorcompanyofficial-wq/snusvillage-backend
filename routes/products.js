@@ -5,6 +5,7 @@ const Review = require("../models/Review");
 const Order = require("../models/order");
 const mongoose = require("mongoose");
 const { isAuth } = require("../middleware/authMiddleware");
+const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 
 const STRENGTH_ORDER = ["LOW", "MEDIUM", "STRONG", "X-STRONG", "EXTREME"];
 
@@ -86,6 +87,24 @@ router.get("/:id", async (req, res) => {
       return res.redirect(301, productUrl(product));
     }
 
+    const sameBrand = await Product.find({
+      brand: product.brand,
+      isActive: { $ne: false },
+      slug: { $nin: EXCLUDE_SLUGS },
+    }).select("name slug nicotine strength stock images brand flavour").lean();
+    const mgVariants = groupProducts(sameBrand)
+      .filter((group) => group.key === groupKey(product))
+      .flatMap((group) => group.variants)
+      .sort((a, b) => mgNumber(a) - mgNumber(b))
+      .map((variant) => ({
+        id: String(variant._id),
+        slug: variant.slug,
+        mg: mgNumber(variant),
+        color: bandOf(variant).color,
+        stock: Number(variant.stock || 0),
+        current: String(variant._id) === String(product._id),
+      }));
+
     const related = await Product.find({
       brand: product.brand,
       _id: { $ne: product._id },
@@ -162,6 +181,7 @@ router.get("/:id", async (req, res) => {
       canonical: seo.canonical,
       schema,
       product,
+      mgVariants,
       related,
       reviews,
       reviewStats,

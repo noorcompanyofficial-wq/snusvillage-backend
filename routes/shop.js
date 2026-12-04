@@ -3,6 +3,7 @@ const router = express.Router();
 const Product = require("../models/Products");
 const SearchAnalytics = require("../models/SearchAnalytics");
 const { sortBrands, mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
+const { groupProducts, EXCLUDE_SLUGS, bandOf, displayImage, mgNumber } = require("../utils/mgGroups");
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -88,12 +89,13 @@ router.get("/", async (req, res) => {
     const filter = {
       isActive: { $ne: false },
       category: { $not: /^vapes?$/i },
+      slug: { $nin: EXCLUDE_SLUGS },
     };
 
     const advancedFilters = [];
 
     if (brand) filter.brand = { $regex: `^${escapeRegex(brand)}$`, $options: "i" };
-    if (strength) filter.strength = { $regex: `^${escapeRegex(strength)}$`, $options: "i" };
+    // Strength stays a client filter so a grouped card can still offer every mg.
     if (category) filter.category = { $regex: escapeRegex(category), $options: "i" };
     if (flavour) advancedFilters.push(buildFlavourFilter(flavour));
 
@@ -149,9 +151,42 @@ router.get("/", async (req, res) => {
       }
     });
 
+    const groups = groupProducts(products);
+    const cardBrandCounts = new Map();
+    const cardStrengthCounts = new Map();
+    groups.forEach((group) => {
+      const brandName = String(group.product.brand || "").trim();
+      if (brandName) cardBrandCounts.set(brandName, (cardBrandCounts.get(brandName) || 0) + 1);
+      const seen = new Set();
+      group.variants.forEach((variant) => {
+        if (variant.strength && !seen.has(variant.strength)) {
+          seen.add(variant.strength);
+          cardStrengthCounts.set(variant.strength, (cardStrengthCounts.get(variant.strength) || 0) + 1);
+        }
+      });
+      group.product.mgVariants = group.variants.map((variant) => {
+        const band = bandOf(variant);
+        const price = variant.discountPrice && variant.discountPrice > 0 ? variant.discountPrice : variant.price;
+        return {
+          id: String(variant._id),
+          slug: variant.slug || "",
+          mg: mgNumber(variant),
+          strength: variant.strength || "",
+          strengthKey: band.key,
+          color: band.color,
+          stock: Number(variant.stock || 0),
+          image: displayImage(variant, group.variants),
+          name: variant.name || "",
+          price,
+          nicotine: variant.nicotine || "",
+        };
+      });
+    });
+    const viewProducts = groups.map((group) => group.product);
+
     const facets = {
-      brands: sortBrands(Array.from(brandCounts.entries()).map(([name, count]) => ({ name, count })), (b) => b.name),
-      strengths: STRENGTHS.filter((s) => strengthCounts.has(s)).map((name) => ({ name, count: strengthCounts.get(name) })),
+      brands: sortBrands(Array.from(cardBrandCounts.entries()).map(([name, count]) => ({ name, count })), (b) => b.name),
+      strengths: STRENGTHS.filter((s) => cardStrengthCounts.has(s)).map((name) => ({ name, count: cardStrengthCounts.get(name) })),
       flavours: FLAVOUR_PILLS.filter((pill) => flavourCounts.has(pill.key)).map((pill) => ({ ...pill, count: flavourCounts.get(pill.key) })),
       formats: FORMATS.filter((f) => formatCounts.has(f)).map((name) => ({ name, count: formatCounts.get(name) })),
     };
@@ -167,8 +202,8 @@ router.get("/", async (req, res) => {
       SearchAnalytics.create({
         term: String(search).trim().toLowerCase(),
         originalTerm: String(search).trim(),
-        resultCount: products.length,
-        hadResults: products.length > 0,
+        resultCount: viewProducts.length,
+        hadResults: viewProducts.length > 0,
         filters: { brand: brand || "", strength: strength || "", flavour: flavour || "" },
         sessionId: req.sessionID || "",
         user: req.session?.user?._id || null,
@@ -179,7 +214,7 @@ router.get("/", async (req, res) => {
     }
 
     if (req.headers.accept && req.headers.accept.includes("application/json")) {
-      return res.json({ products, totalProducts: products.length, facets });
+      return res.json({ products: viewProducts, totalProducts: viewProducts.length, facets });
     }
 
     let metaTitle = "Shop Nicotine Pouches UK | Snus Village";
@@ -204,8 +239,8 @@ router.get("/", async (req, res) => {
       title: metaTitle,
       description: metaDesc,
       canonical: metaCanonical,
-      products,
-      totalProducts: products.length,
+      products: viewProducts,
+      totalProducts: viewProducts.length,
       catalogueTotals: {
         products: catalogueProductCount,
         brands: catalogueBrands.filter(Boolean).length,

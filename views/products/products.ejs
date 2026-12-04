@@ -125,6 +125,17 @@
           <% } %>
         </div>
 
+        <% if (typeof mgVariants !== "undefined" && mgVariants && mgVariants.length > 1) { %>
+          <div class="mg-pills<%= mgVariants.length >= 5 ? " is-scroll" : "" %>" role="group" aria-label="Strength">
+            <% mgVariants.forEach((v) => { %>
+              <% if (Number(v.stock) <= 0) { %>
+                <span class="mg-pill is-out" style="--mg:<%= v.color %>"><%= v.mg %></span>
+              <% } else { %>
+                <a class="mg-pill<%= v.current ? " is-on" : "" %>" href="/products/<%= v.slug %>" style="--mg:<%= v.color %>"><%= v.mg %></a>
+              <% } %>
+            <% }) %>
+          </div>
+        <% } %>
         <div class="pd2-str-block">
           <div class="pd2-str-head">
             <span class="pd2-str-label">Strength</span>

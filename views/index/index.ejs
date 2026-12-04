@@ -71,6 +71,7 @@
 <noscript><link rel="stylesheet" href="/css/footer.css?v=iconcentre-20261203" /></noscript>
     <link rel="stylesheet" href="/css/browser-fixes.css?v=safari-20260611" />
     <link rel="stylesheet" href="/css/mobile-audit.css?v=20261204" />
+    <link rel="stylesheet" href="/css/mg-pills.css?v=20261204" />
       <style>
       .sv31-cats{padding:64px 0 8px}
       .sv31-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
@@ -996,6 +997,14 @@
                   <span class="sv7-card__btn">Shop Now</span>
                 </div>
               </a>
+              <% if (p.mgVariants && p.mgVariants.length > 1) { %>
+                <div class="mg-pills<%= p.mgVariants.length >= 5 ? " is-scroll" : "" %>">
+                  <% p.mgVariants.forEach((v) => { %>
+                    <% if (Number(v.stock) <= 0) { %><span class="mg-pill is-out" style="--mg:<%= v.color %>"><%= v.mg %></span>
+                    <% } else { %><a class="mg-pill<%= v.current ? " is-on" : "" %>" href="/products/<%= v.slug %>" style="--mg:<%= v.color %>"><%= v.mg %></a><% } %>
+                  <% }) %>
+                </div>
+              <% } %>
               <button type="button" class="v4-add v4-add--nordic" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
             </div>
             <% }) %>
@@ -1031,6 +1040,14 @@
                   <span class="sv8-card__btn">Shop Now</span>
                 </div>
               </a>
+              <% if (p.mgVariants && p.mgVariants.length > 1) { %>
+                <div class="mg-pills<%= p.mgVariants.length >= 5 ? " is-scroll" : "" %>">
+                  <% p.mgVariants.forEach((v) => { %>
+                    <% if (Number(v.stock) <= 0) { %><span class="mg-pill is-out" style="--mg:<%= v.color %>"><%= v.mg %></span>
+                    <% } else { %><a class="mg-pill<%= v.current ? " is-on" : "" %>" href="/products/<%= v.slug %>" style="--mg:<%= v.color %>"><%= v.mg %></a><% } %>
+                  <% }) %>
+                </div>
+              <% } %>
               <button type="button" class="v4-add v4-add--nordic" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
             </div>
             <% }) %>

@@ -190,10 +190,14 @@
             const pct = STRENGTH_PCT[meta.key] || 50;
             const isWishlisted = wishlistIds.includes(String(p._id));
           %>
+            <% const mgVariants = (p.mgVariants && p.mgVariants.length ? p.mgVariants : [{ id: String(p._id), slug: p.slug || "", mg: Number(String(p.nicotine || "").replace(/[^\d.]/g, "")) || 0, strength: p.strength || "", strengthKey: meta.key, color: meta.color, stock: Number(p.stock || 0), image: (p.images && p.images[0]) || "", name: p.name || "", price: finalPrice, nicotine: p.nicotine || "" }]); %>
+            <% const mgSelected = mgVariants.find((v) => Number(v.stock) > 0) || mgVariants[0]; %>
             <div class="pc"
-              data-id="<%= p._id %>"
+              data-id="<%= mgSelected.id %>"
+              data-mg-card
               data-brand="<%= (p.brand || '').toLowerCase() %>"
-              data-str="<%= meta.key %>"
+              data-str="<%= mgSelected.strengthKey || meta.key %>"
+              data-strs="<%= mgVariants.map((v) => v.strengthKey).filter(Boolean).join(' ') %>"
               data-flavour="<%= (p.flavourTags || []).join(' ') %>"
               data-format="<%= (p.format || '').toLowerCase() %>"
               data-price="<%= finalPrice %>"
@@ -211,9 +215,9 @@
                   <div class="pc-wish <%= isWishlisted ? 'on' : '' %>" data-wish-toggle data-product-id="<%= p._id %>">
                     <i class="<%= isWishlisted ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
                   </div>
-                  <a href="/products/<%= p.slug || p._id %>">
-                    <% if (p.images && p.images.length) { %>
-                      <img src="<%= optimiseImageUrl(p.images[0], { width: 320 }) %>" alt="<%= p.name %>" loading="lazy">
+                  <a class="pc-link" href="/products/<%= mgSelected.slug || p.slug || p._id %>">
+                    <% if (mgSelected.image || (p.images && p.images.length)) { %>
+                      <img src="<%= optimiseImageUrl(mgSelected.image || p.images[0], { width: 320 }) %>" alt="<%= mgSelected.name || p.name %>" loading="lazy">
                     <% } else { %>
                       <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
                     <% } %>
@@ -223,7 +227,15 @@
                 </div>
                 <div class="pc-body">
                   <div class="pc-brand"><%= p.brand || "" %></div>
-                  <h2 class="pc-name"><a href="/products/<%= p.slug || p._id %>"><%= p.name %></a></h2>
+                  <h2 class="pc-name"><a class="pc-link" href="/products/<%= mgSelected.slug || p.slug || p._id %>"><%= p.name %></a></h2>
+                  <% if (mgVariants.length > 1) { %>
+                    <div class="mg-pills<%= mgVariants.length >= 5 ? ' is-scroll' : '' %>" role="group" aria-label="Strength">
+                      <% mgVariants.forEach((v) => { const on = String(v.id) === String(mgSelected.id); const out = Number(v.stock) <= 0; %>
+                        <button type="button" class="mg-pill<%= on ? ' is-on' : '' %><%= out ? ' is-out' : '' %>" style="--mg:<%= v.color %>" data-mg="<%= v.mg %>" <%= out ? "disabled" : "" %>><%= v.mg %></button>
+                      <% }) %>
+                    </div>
+                    <script type="application/json" class="mg-data"><%- JSON.stringify(mgVariants) %></script>
+                  <% } %>
                   <div class="pc-str-row">
                     <div class="pc-str-track"><div class="pc-str-fill" style="width:<%= pct %>%;background:<%= meta.color %>;"></div></div>
                     <span class="pc-str-label" style="color:<%= meta.color %>;"><%= meta.label %></span>
@@ -237,8 +249,8 @@
                   </div>
                 </div>
                 <div class="pc-quick">
-                  <button type="button" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>" <%= p.stock <= 0 ? "disabled" : "" %>>
-                    <%= p.stock <= 0 ? "Sold out" : "Add" %>
+                  <button type="button" data-sv-add="<%= mgSelected.id %>" data-sv-name="<%= mgSelected.name || p.name %>" <%= Number(mgSelected.stock) <= 0 ? "disabled" : "" %>>
+                    <%= Number(mgSelected.stock) <= 0 ? "Sold out" : "Add" %>
                   </button>
                 </div>
               </div>

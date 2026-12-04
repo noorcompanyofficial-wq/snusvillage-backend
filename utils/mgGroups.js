@@ -1,0 +1,142 @@
+// Products that share a brand and flavour, and differ only by strength,
+// collapse into one card. Exceptions and hidden duplicates live here.
+
+const EXCLUDE_SLUGS = [
+  // Second 20mg Iceberg Watermelon Mint Gum listing. The plain slug keeps
+  // the can photo; this one stays in the database but is left off the shop.
+  "iceberg-watermelon-mint-gum-medium",
+];
+
+const NEVER_GROUP_SLUGS = [
+  "siberia",
+  "siberia-black-slim",
+  "siberia-brown-tight",
+  "siberia-red-tight",
+  "grant-pineapple-extreme",
+];
+
+// Extra tokens that must keep otherwise similar cans apart.
+const SPLIT_RULES = [
+  { brand: "CUBA", tokens: ["ninja", "black", "white"] },
+  { brand: "KILLA", tokens: ["cry", "dry"] },
+  { brand: "NORDIC SPIRIT", tokens: ["mini"] },
+  { brand: "SIBERIA", tokens: ["black", "brown", "red", "slim", "tight"] },
+];
+
+// 6mg Übbs Menthol art is a text graphic. Show a sibling can instead.
+const SIBLING_IMAGE_SLUGS = ["ubbs-menthol-6mg"];
+
+const BANDS = {
+  LOW: { key: "low", color: "#22c55e" },
+  MEDIUM: { key: "medium", color: "#3b82f6" },
+  STRONG: { key: "strong", color: "#f59e0b" },
+  "X-STRONG": { key: "x-strong", color: "#ef4444" },
+  EXTREME: { key: "extreme", color: "#7f1d1d" },
+};
+
+function normBrand(name) {
+  return String(name || "")
+    .toUpperCase()
+    .replace(/Ü/g, "U")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/ü/g, "u")
+    .replace(/\d+(?:\.\d+)?\s*mg\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function mgNumber(product) {
+  const match = String((product && (product.nicotine || product.name)) || "").match(/(\d+(?:\.\d+)?)/);
+  return match ? parseFloat(match[1]) : 999;
+}
+
+function flavourFromName(product) {
+  let name = String((product && product.name) || "");
+  const brand = String((product && product.brand) || "");
+  if (brand && name.toLowerCase().startsWith(brand.toLowerCase())) {
+    name = name.slice(brand.length);
+  }
+  return normText(name.replace(/^[\s\-–—:]+/, ""));
+}
+
+function splitToken(product) {
+  const brand = normBrand(product && product.brand);
+  const rule = SPLIT_RULES.find((item) => item.brand === brand);
+  if (!rule) return "";
+  const hay = normText(`${product.name || ""} ${product.slug || ""}`);
+  const found = rule.tokens.filter((token) => new RegExp(`(?:^| )${token}(?: |$)`).test(hay));
+  return found.join(" ");
+}
+
+function groupKey(product) {
+  const slug = String((product && product.slug) || "").toLowerCase();
+  if (NEVER_GROUP_SLUGS.includes(slug)) return `solo:${slug}`;
+  const brand = normBrand(product && product.brand);
+  const field = normText(product && product.flavour);
+  const flavour = !field || field === "tobacco" ? flavourFromName(product) : field;
+  const split = splitToken(product);
+  return [brand, flavour || flavourFromName(product), split].filter(Boolean).join("|");
+}
+
+function bandOf(product) {
+  const named = BANDS[String((product && product.strength) || "").toUpperCase()];
+  if (named) return named;
+  const mg = mgNumber(product);
+  if (mg < 6) return BANDS.LOW;
+  if (mg < 12) return BANDS.MEDIUM;
+  if (mg < 20) return BANDS.STRONG;
+  if (mg < 30) return BANDS["X-STRONG"];
+  return BANDS.EXTREME;
+}
+
+function displayImage(product, siblings) {
+  const own = product && product.images && product.images[0];
+  const slug = String((product && product.slug) || "").toLowerCase();
+  if (SIBLING_IMAGE_SLUGS.includes(slug)) {
+    const sibling = (siblings || []).find((item) => item !== product && item.images && item.images[0] && !SIBLING_IMAGE_SLUGS.includes(String(item.slug || "").toLowerCase()));
+    if (sibling) return sibling.images[0];
+  }
+  if (own) return own;
+  const fallback = (siblings || []).find((item) => item.images && item.images[0]);
+  return (fallback && fallback.images[0]) || "";
+}
+
+function groupProducts(products) {
+  const hidden = new Set(EXCLUDE_SLUGS);
+  const buckets = new Map();
+  const order = [];
+  (products || []).forEach((product) => {
+    if (!product || hidden.has(String(product.slug || "").toLowerCase())) return;
+    const key = groupKey(product);
+    if (!buckets.has(key)) {
+      buckets.set(key, []);
+      order.push(key);
+    }
+    buckets.get(key).push(product);
+  });
+  return order.map((key) => {
+    const variants = buckets.get(key).slice().sort((a, b) => mgNumber(a) - mgNumber(b) || String(a.name).localeCompare(String(b.name)));
+    const product = variants.find((item) => Number(item.stock) > 0) || variants[0];
+    return { key, product, variants };
+  });
+}
+
+module.exports = {
+  EXCLUDE_SLUGS,
+  NEVER_GROUP_SLUGS,
+  SPLIT_RULES,
+  SIBLING_IMAGE_SLUGS,
+  normBrand,
+  groupKey,
+  mgNumber,
+  bandOf,
+  displayImage,
+  groupProducts,
+};
