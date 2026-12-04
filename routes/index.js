@@ -9,6 +9,8 @@ router.get("/", async (req, res) => {
   let featuredProducts = [];
   let nordicProducts = [];
   let cubaProducts = [];
+  let nordicTotal = 0;
+  let cubaTotal = 0;
   let brandCategories = [];
   let mixProducts = [];
 
@@ -34,21 +36,15 @@ router.get("/", async (req, res) => {
         .limit(4)
         .lean();
 
-      nordicProducts = await Product.find({
-        isActive: { $ne: false },
-        brand: { $regex: "^nordic", $options: "i" },
-      })
-        .sort({ name: 1 })
-        .limit(40)
-        .lean();
-
-      cubaProducts = await Product.find({
-        isActive: { $ne: false },
-        brand: { $regex: "^cuba", $options: "i" },
-      })
-        .sort({ nicotine: 1, name: 1 })
-        .limit(60)
-        .lean();
+      const nordicFilter = { isActive: { $ne: false }, brand: { $regex: "^nordic", $options: "i" } };
+      const cubaFilter = { isActive: { $ne: false }, brand: { $regex: "^cuba", $options: "i" } };
+      const cardFields = "name slug images nicotine brand flavour";
+      [nordicProducts, nordicTotal, cubaProducts, cubaTotal] = await Promise.all([
+        Product.find(nordicFilter).sort({ name: 1 }).limit(8).select(cardFields).lean(),
+        Product.countDocuments(nordicFilter),
+        Product.find(cubaFilter).sort({ nicotine: 1, name: 1 }).limit(8).select(cardFields).lean(),
+        Product.countDocuments(cubaFilter),
+      ]);
 
       mixProducts = await Product.find({
         isActive: { $ne: false },
@@ -104,7 +100,9 @@ router.get("/", async (req, res) => {
     bestSellerProducts,
     featuredProducts,
     nordicProducts,
+    nordicTotal,
     cubaProducts,
+    cubaTotal,
     brandCategories,
     mixProducts,
   });
