@@ -16,3 +16,6 @@ views/**/*.backup-*
 public/css/*.backup-*
 public/js/*.backup-*
 scripts/fix-product-data.js
+
+# Applicant contact details must not be committed. MongoDB is the store.
+data/wholesale-applications.json

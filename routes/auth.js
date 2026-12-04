@@ -16,7 +16,7 @@ const { isGuest, isAuth } = require("../middleware/authMiddleware");
 const { authLimiter } = require("../middleware/rateLimit");
 const { generateRefreshToken } = require("../utils/jwt");
 const UAParser = require("ua-parser-js");
-const wholesaleApplicationStore = require("../utils/wholesaleApplicationStore");
+const { isSecureDeployment } = require("../utils/deployEnv");
 
 function dashboardLayout(req) {
   return req.get("X-Dashboard-Spa") === "1" ? false : "layouts/dashboard-layout";
@@ -265,7 +265,7 @@ router.post("/register", authLimiter, async (req, res, next) => {
             email: normalizedEmail,
             status: "approved",
           })
-        : await wholesaleApplicationStore.findApprovedByEmail(normalizedEmail);
+        : null;
 
     await User.create({
       firstName: firstName.trim(),
@@ -501,7 +501,7 @@ router.post("/login", authLimiter, async (req, res, next) => {
 
     res.cookie("jwt", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isSecureDeployment(),
       sameSite: "lax",
       maxAge: remember ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
     });
@@ -1069,7 +1069,7 @@ router.get("/logout", async (req, res) => {
   req.session.destroy(() => {
     res.clearCookie("jwt", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isSecureDeployment(),
       sameSite: "lax",
     });
     res.redirect("/auth/login");

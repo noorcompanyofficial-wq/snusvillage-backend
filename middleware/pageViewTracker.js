@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { isSecureDeployment } = require("../utils/deployEnv");
 const mongoose = require("mongoose");
 const PageView = require("../models/PageView");
 
@@ -41,7 +42,7 @@ function pageViewTracker(req, res, next) {
     visitorId = crypto.randomUUID();
     res.cookie("sv_visitor_id", visitorId, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isSecureDeployment(),
       sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24 * 365,
     });

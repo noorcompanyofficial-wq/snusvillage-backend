@@ -1,0 +1,45 @@
+<style>
+  .sg{max-width:920px;margin:0 auto;padding:28px 16px 72px;color:#0e1a2b;font-family:'Optimistic AI VF',system-ui,sans-serif}
+  .sg-crumb{font-size:.82rem;color:#5a6a82;margin-bottom:18px}
+  .sg-crumb a{color:#0e1a2b;font-weight:700;text-decoration:none}
+  .sg h1{margin:0 0 8px;font-size:clamp(1.8rem,4vw,2.5rem);font-weight:900;letter-spacing:-.03em}
+  .sg-lead{margin:0 0 14px;color:#33415c;font-size:1.02rem;line-height:1.6;max-width:640px}
+  .sg-warn{margin:0 0 22px;padding:12px 14px;border-radius:12px;background:#fff6e8;border:1px solid #f0d7a2;color:#6b4a12;font-weight:700;font-size:.92rem}
+  .sg-list{display:flex;flex-direction:column;gap:12px}
+  .sg-card{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid #e3e9f0;border-radius:16px;padding:16px 18px;text-decoration:none;color:inherit}
+  .sg-card:hover{border-color:#d4a017}
+  .sg-num{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.4rem}
+  .sg-1{background:#22c55e}.sg-2{background:#3b82f6}.sg-3{background:#f59e0b}.sg-4{background:#ef4444}.sg-5{background:#7f1d1d}
+  .sg-name{font-weight:900;font-size:1.15rem}
+  .sg-alias{font-weight:700;color:#5a6a82;font-size:.85rem}
+  .sg-note{margin-top:3px;color:#5a6a82;font-size:.9rem}
+  .sg-range{font-weight:900;color:#b8860b;white-space:nowrap}
+  .sg-foot{margin-top:18px;color:#5a6a82;font-size:.9rem;line-height:1.5}
+  .sg-foot a{color:#0e1a2b;font-weight:800}
+  @media (max-width:640px){
+    .sg-card{grid-template-columns:52px 1fr;grid-template-rows:auto auto}
+    .sg-range{grid-column:2}
+  }
+</style>
+
+<div class="sg">
+  <div class="sg-crumb"><a href="/">Home</a> / Nicotine strength guide</div>
+  <h1>Nicotine strength guide</h1>
+  <p class="sg-lead">Snus Village groups nicotine pouches into five strength levels. The milligram ranges are the same ones shown on each product page. Nicotine is listed per pouch.</p>
+  <p class="sg-warn">This product contains nicotine, which is addictive. 18+ only.</p>
+
+  <div class="sg-list">
+    <% levels.forEach((level, index) => { %>
+      <a class="sg-card" href="<%= level.shop %>">
+        <div class="sg-num sg-<%= index + 1 %>"><%= index + 1 %></div>
+        <div>
+          <div class="sg-name"><%= level.name %><% if (level.productLabel !== level.name) { %> <span class="sg-alias">· labelled <%= level.productLabel %> on product pages</span><% } %></div>
+          <div class="sg-note"><%= level.note %></div>
+        </div>
+        <div class="sg-range"><%= level.range %></div>
+      </a>
+    <% }) %>
+  </div>
+
+  <p class="sg-foot">Check the can if a product lists its strength as text rather than a number. <a href="/shop">Shop all pouches</a>.</p>
+</div>

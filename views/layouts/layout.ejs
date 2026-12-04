@@ -46,6 +46,7 @@
     <meta name="robots" content="<%= robotsContent %>">
     <link rel="canonical" href="<%= pageUrl %>">
 
+    <meta property="og:site_name" content="Snus Village">
     <meta property="og:title" content="<%= pageTitle %>">
     <meta property="og:description" content="<%= pageDescription %>">
     <meta property="og:type" content="website">
@@ -55,6 +56,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<%= pageTitle %>">
     <meta name="twitter:description" content="<%= pageDescription %>">
+    <meta name="twitter:image" content="https://www.snusvillage.com/images/logo/snusvillage-logo.png">
 
     <!-- Fontawesome cdn link -->
     <link
@@ -131,18 +133,6 @@
 
     <!-- Web Icon -->
     <link rel="icon" href="/images/logo/snus-village-logo.webp" />
-
-    <!-- Web title -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Snus Village" />
-    <meta property="og:title" content="Snus Village — UK No.1 Nicotine Store" />
-    <meta property="og:description" content="Every can £5. Forward this page to 5 friends on WhatsApp and get a free can in store. Five London shops." />
-    <meta property="og:url" content="https://www.snusvillage.com/" />
-    <meta property="og:image" content="https://www.snusvillage.com/images/logo/snus-village-logo.webp" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Snus Village — UK No.1 Nicotine Store" />
-    <meta name="twitter:description" content="Every can £5. Forward this page to 5 friends on WhatsApp and get a free can in store." />
-    <meta name="twitter:image" content="https://www.snusvillage.com/images/logo/snus-village-logo.webp" />
   </head>
   <body>
     <div class="age-gate" id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageModalTitle" aria-hidden="true">
@@ -162,7 +152,7 @@
       <!-- Form panel -->
       <div class="age-gate__form">
         <div class="age-gate__badge">18+ Only</div>
-        <h1 class="age-gate__heading" id="ageModalTitle">Confirm<br>your <em>age.</em></h1>
+        <p class="age-gate__heading" id="ageModalTitle">Confirm<br>your <em>age.</em></p>
         <p class="age-gate__desc">Snus Village sells age-restricted nicotine products. You must be 18 or over to browse and purchase. Formal age verification is required at checkout.</p>
         <p class="age-gate__error" id="ageError" aria-live="polite"></p>
         <div class="age-gate__actions">

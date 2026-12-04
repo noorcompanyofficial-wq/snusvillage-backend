@@ -16,7 +16,10 @@
   .svb-scroll{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
   .svb-card{flex:0 0 200px;scroll-snap-align:start;background:#fff;border:1px solid #e3e9f0;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
   .svb-card img{width:100%;height:130px;object-fit:contain}
-  .svb-card__noimg{height:130px;display:flex;align-items:center;justify-content:center;color:#8fa1b5;font-size:.8rem;font-weight:700}
+  .svb-card__art{height:130px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sv-art__txt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:10px}
+  .sv-art__fl{color:#fff;font-weight:900;font-size:15px;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .sv-art__mg{color:rgba(255,255,255,.88);font-weight:800;font-size:11px;letter-spacing:.14em}
   .svb-card__brand{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#b8860b}
   .svb-card__name{font-size:.86rem;font-weight:700;line-height:1.3;min-height:2.2em}
   .svb-card__price{font-size:.82rem;color:#5a6a82;font-weight:600}
@@ -33,6 +36,23 @@
   .svb-bar__btn:disabled{opacity:.45;cursor:default}
   @media (max-width:640px){.svb-card{flex-basis:160px}.svb-bar__count{font-size:.85rem}.svb-bar__btn{padding:12px 14px;font-size:.88rem}}
 </style>
+<%
+  const ART_TINT = [
+    [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
+    [/strawberry|raspberry|cherry|berry|berries|bubblegum/i, '#c2274b'],
+    [/watermelon/i, '#ef5d7a'],
+    [/tropical|mango|pineapple|peach|passion/i, '#e8833a'],
+    [/cola|coffee|caramel/i, '#5b3a29'],
+    [/apple/i, '#3d9950'],
+    [/energy/i, '#2563eb'],
+    [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
+  ];
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+  const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+  const artMg = (pp) => { const raw = String((pp && pp.nicotine) || '').trim(); return /^\d+(?:\.\d+)?(?:\s*mg(?:\/pouch)?)?$/i.test(raw) ? raw.replace(/\s*mg(?:\/pouch)?$/i, '') : ''; };
+  const groupSlug = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'other';
+%>
 
 <div class="svb" data-size="<%= size %>" data-price="<%= price %>">
   <div class="svb-hero">
@@ -44,18 +64,20 @@
 
   <% if (groups && groups.length) { %>
   <div class="svb-pills">
-    <% groups.forEach((g) => { %><a class="svb-pill" href="#bmg-<%= String(g.mg).replace('.', '-') %>"><%= g.mg %> mg</a><% }); %>
+    <% groups.forEach((g) => { %><a class="svb-pill" href="#bmg-<%= groupSlug(g.numeric ? g.mg : g.key) %>"><%= g.numeric ? g.mg + ' mg' : g.mg %></a><% }); %>
   </div>
   <% groups.forEach((g) => { %>
-  <div class="svb-row" id="bmg-<%= String(g.mg).replace('.', '-') %>">
-    <div class="svb-row__head"><span class="svb-row__mg"><%= g.mg %><small>mg</small></span><span class="svb-row__sub">per pouch &middot; all brands</span></div>
+  <div class="svb-row" id="bmg-<%= groupSlug(g.numeric ? g.mg : g.key) %>">
+    <div class="svb-row__head"><span class="svb-row__mg"><%= g.mg %><% if (g.numeric) { %><small>mg</small><% } %></span><span class="svb-row__sub"><%= g.numeric ? 'per pouch · all brands' : 'as listed on the product' %></span></div>
     <div class="svb-scroll">
       <% g.products.forEach((p) => { %>
       <div class="svb-card">
         <% if (p.images && p.images.length) { %>
           <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
         <% } else { %>
-          <div class="svb-card__noimg">No Image</div>
+          <div class="svb-card__art" style="background:<%= artTint(p) %>">
+            <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (artMg(p)) { %><span class="sv-art__mg"><%= artMg(p) %> mg</span><% } %></span>
+          </div>
         <% } %>
         <div class="svb-card__brand"><%= p.brand || 'Snus Village' %></div>
         <div class="svb-card__name"><%= p.name %></div>

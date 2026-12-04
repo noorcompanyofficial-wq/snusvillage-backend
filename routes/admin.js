@@ -23,7 +23,6 @@ const videoUpload = require("../middleware/videoUpload");
 const csvUpload = require("../middleware/csvUpload");
 const { parse: parseCsv } = require("csv-parse/sync");
 const { verifyCsrfToken } = require("../middleware/csrf");
-const wholesaleApplicationStore = require("../utils/wholesaleApplicationStore");
 const transporter = require("../config/mailer");
 const { sendOrderEmails, sendCustomerShippingEmail } = require("../utils/orderEmails");
 const { refundCheckout } = require("../utils/sumup");
@@ -236,14 +235,13 @@ function orderItemsText(order) {
 
 async function getAdminStats() {
   if (mongoose.connection.readyState !== 1) {
-    const applications = await wholesaleApplicationStore.findAll();
     return {
       totalProducts: 0,
       inStock: 0,
       lowStock: 0,
       totalUsers: 0,
       approvedTraders: 0,
-      pendingWholesale: applications.filter((app) => app.status === "pending").length,
+      pendingWholesale: 0,
       unreadMessages: 0,
       todayOrders: 0,
       todayRevenue: 0,
@@ -2481,10 +2479,12 @@ router.post("/email-test", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), as
 
 router.get("/wholesale", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), async (req, res) => {
   try {
-    const applications =
-      mongoose.connection.readyState === 1
-        ? await WholesaleApplication.find().sort({ createdAt: -1 }).lean()
-        : await wholesaleApplicationStore.findAll();
+    if (mongoose.connection.readyState !== 1) {
+      req.flash("error", "Wholesale applications are stored in MongoDB, which is not connected.");
+      return res.redirect("/admin/dashboard");
+    }
+
+    const applications = await WholesaleApplication.find().sort({ createdAt: -1 }).lean();
 
     res.render("admin/wholesale-applications", {
       layout: adminLayout(req),
@@ -2499,38 +2499,34 @@ router.get("/wholesale", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), asyn
 
 router.post("/wholesale/:id/approve", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), async (req, res) => {
   try {
-    const application =
-      mongoose.connection.readyState === 1
-        ? await WholesaleApplication.findById(req.params.id)
-        : await wholesaleApplicationStore.updateStatus(
-            req.params.id,
-            "approved",
-            req.session.user._id
-          );
+    if (mongoose.connection.readyState !== 1) {
+      req.flash("error", "Wholesale applications are stored in MongoDB, which is not connected.");
+      return res.redirect("/admin/wholesale");
+    }
+
+    const application = await WholesaleApplication.findById(req.params.id);
 
     if (!application) {
       req.flash("error", "Wholesale application not found");
       return res.redirect("/admin/wholesale");
     }
 
-    if (mongoose.connection.readyState === 1) {
-      application.status = "approved";
-      application.reviewedAt = new Date();
-      application.reviewedBy = req.session.user._id;
-      await application.save();
+    application.status = "approved";
+    application.reviewedAt = new Date();
+    application.reviewedBy = req.session.user._id;
+    await application.save();
 
-      await Trader.findOneAndUpdate(
-        { email: application.email },
-        {
-          businessName: application.businessName,
-          contactName: application.contactName,
-          email: application.email,
-          phone: application.phone,
-          status: "approved",
-        },
-        { upsert: true, setDefaultsOnInsert: true }
-      );
-    }
+    await Trader.findOneAndUpdate(
+      { email: application.email },
+      {
+        businessName: application.businessName,
+        contactName: application.contactName,
+        email: application.email,
+        phone: application.phone,
+        status: "approved",
+      },
+      { upsert: true, setDefaultsOnInsert: true }
+    );
 
     req.flash("success", "Trader approved. They can now create their wholesale login.");
     res.redirect("/admin/wholesale");
@@ -2543,30 +2539,26 @@ router.post("/wholesale/:id/approve", isAdmin, requireAdminRole(PERMISSIONS.owne
 
 router.post("/wholesale/:id/reject", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), async (req, res) => {
   try {
-    const application =
-      mongoose.connection.readyState === 1
-        ? await WholesaleApplication.findById(req.params.id)
-        : await wholesaleApplicationStore.updateStatus(
-            req.params.id,
-            "rejected",
-            req.session.user._id
-          );
+    if (mongoose.connection.readyState !== 1) {
+      req.flash("error", "Wholesale applications are stored in MongoDB, which is not connected.");
+      return res.redirect("/admin/wholesale");
+    }
+
+    const application = await WholesaleApplication.findById(req.params.id);
 
     if (!application) {
       req.flash("error", "Wholesale application not found");
       return res.redirect("/admin/wholesale");
     }
 
-    if (mongoose.connection.readyState === 1) {
-      application.status = "rejected";
-      application.reviewedAt = new Date();
-      application.reviewedBy = req.session.user._id;
-      await application.save();
+    application.status = "rejected";
+    application.reviewedAt = new Date();
+    application.reviewedBy = req.session.user._id;
+    await application.save();
 
-      await User.findOneAndUpdate({ email: application.email }, { traderStatus: "rejected" });
+    await User.findOneAndUpdate({ email: application.email }, { traderStatus: "rejected" });
 
-      await Trader.findOneAndUpdate({ email: application.email }, { status: "suspended" });
-    }
+    await Trader.findOneAndUpdate({ email: application.email }, { status: "suspended" });
 
     req.flash("success", "Trader application rejected");
     res.redirect("/admin/wholesale");
