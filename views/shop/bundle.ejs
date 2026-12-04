@@ -12,6 +12,11 @@
   .svb-pill[aria-pressed="true"]{background:#d4a017;color:#0e1a2b;box-shadow:inset 0 0 0 2px #0e1a2b}
   .svb-pill:focus-visible{outline:2px solid #0e1a2b;outline-offset:3px}
   .svb-pick{margin:26px auto 4px;max-width:640px;text-align:center;color:#5a6a82;font-weight:700;font-size:.95rem}
+  .svb-sample{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+  .svb-sample .svb-card{flex:none;width:auto;min-width:0}
+  .svb-sample [hidden]{display:none !important}
+  @media (max-width:1020px){.svb-sample{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:720px){.svb-sample{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .svb-row{margin-top:30px;scroll-margin-top:90px;opacity:0;transition:opacity .22s ease}
   .svb-row.is-on{opacity:1}
   @media (prefers-reduced-motion: reduce){.svb-row{transition:none}}
@@ -69,30 +74,38 @@
   <p class="svb-note">Every can here is &pound;5 and counts towards your bundle. SIBERIA Red (&pound;7.99) is not part of bundles. Rows are grouped by strength, so your usual mg is easy to find.</p>
 
   <% if (groups && groups.length) { %>
-  <%
-    const svmgNumeric = [];
-    groups.forEach((g, i) => { if (g.numeric) svmgNumeric.push(i); });
-    const svmgOn = new Set();
-    if (groups.length < 3) {
-      groups.forEach((_, i) => svmgOn.add(i));
-    } else if (svmgNumeric.length >= 3) {
-      svmgOn.add(svmgNumeric[0]);
-      svmgOn.add(svmgNumeric[Math.floor((svmgNumeric.length - 1) / 2)]);
-      svmgOn.add(svmgNumeric[svmgNumeric.length - 1]);
-    } else if (svmgNumeric.length) {
-      svmgNumeric.forEach((i) => svmgOn.add(i));
-    } else {
-      groups.forEach((_, i) => svmgOn.add(i));
-    }
-  %>
+  <% const svmgHasNumeric = groups.some((g) => g.numeric); %>
   <div data-svmg-root>
   <p class="svb-hint">Select your preferred mg strengths</p>
   <div class="svb-pills" role="group" aria-label="Filter by strength">
-    <% groups.forEach((g, gi) => { const slug = groupSlug(g.numeric ? g.mg : g.key); %><button type="button" class="svb-pill" data-svmg-chip aria-pressed="<%= svmgOn.has(gi) ? 'true' : 'false' %>" aria-controls="bmg-<%= slug %>"><%= g.numeric ? g.mg + ' mg' : g.mg %></button><% }); %>
+    <% groups.forEach((g) => { const slug = groupSlug(g.numeric ? g.mg : g.key); %><button type="button" class="svb-pill" data-svmg-chip aria-pressed="<%= svmgHasNumeric ? 'false' : 'true' %>" aria-controls="bmg-<%= slug %>"><%= g.numeric ? g.mg + ' mg' : g.mg %></button><% }); %>
   </div>
   <p class="svb-pick" data-svmg-empty hidden role="status">Pick a strength</p>
-  <% groups.forEach((g, gi) => { const slug = groupSlug(g.numeric ? g.mg : g.key); %>
-  <div class="svb-row<%= svmgOn.has(gi) ? ' is-on' : '' %>" id="bmg-<%= slug %>"<% if (!svmgOn.has(gi)) { %> hidden<% } %>>
+  <% if (svmgHasNumeric) { %>
+  <div class="svb-sample" data-svmg-sample>
+    <% groups.forEach((g) => { if (!g.numeric || !g.products[0]) return; const p = g.products[0]; %>
+    <div class="svb-card" data-svmg-sample-item hidden>
+      <% if (p.images && p.images.length) { %>
+        <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
+      <% } else { %>
+        <div class="svb-card__art" style="background:<%= artTint(p) %>">
+          <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (artMg(p)) { %><span class="sv-art__mg"><%= artMg(p) %> mg</span><% } %></span>
+        </div>
+      <% } %>
+      <div class="svb-card__brand"><%= p.brand || 'Snus Village' %></div>
+      <div class="svb-card__name"><%= p.name %></div>
+      <div class="svb-card__price">&pound;5.00 a can</div>
+      <div class="svb-step">
+        <button type="button" data-svb-dec="<%= p._id %>" aria-label="Remove one">&minus;</button>
+        <span class="svb-step__qty" data-svb-qty="<%= p._id %>">0</span>
+        <button type="button" data-svb-inc="<%= p._id %>" aria-label="Add one">+</button>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+  <% groups.forEach((g) => { const slug = groupSlug(g.numeric ? g.mg : g.key); %>
+  <div class="svb-row<%= svmgHasNumeric ? '' : ' is-on' %>" id="bmg-<%= slug %>"<% if (svmgHasNumeric) { %> hidden<% } %>>
     <div class="svb-row__head"><span class="svb-row__mg"><%= g.mg %><% if (g.numeric) { %><small>mg</small><% } %></span><span class="svb-row__sub"><%= g.numeric ? 'per pouch · all brands' : 'as listed on the product' %></span></div>
     <div class="svb-scroll">
       <% g.products.forEach((p) => { %>
@@ -118,7 +131,7 @@
   </div>
   <% }); %>
   </div>
-  <script src="/js/sv-strength-chips.js?v=20261204"></script>
+  <script src="/js/sv-strength-chips.js?v=20261204b"></script>
   <% } else { %>
   <p class="svb-note">The range is loading — please try the <a href="/shop?mix=1">Mix &amp; Match shop</a> instead.</p>
   <% } %>
