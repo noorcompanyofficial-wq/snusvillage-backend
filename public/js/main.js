@@ -213,9 +213,12 @@ if (hamburger && hamburger.children.length === 0) {
   `;
 }
 
-hamburger?.addEventListener("click", () => {
+hamburger?.addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
   hamburger.classList.toggle("open");
   navLinks?.classList.toggle("active");
+  navLinks?.classList.toggle("is-open", navLinks?.classList.contains("active"));
   document.body.classList.toggle("mobile-nav-open", navLinks?.classList.contains("active"));
 });
 

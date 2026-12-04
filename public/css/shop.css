@@ -527,7 +527,10 @@
 
 html,
 body {
-  overflow-x: hidden !important;
+  overflow-x: clip;
+}
+body.mobile-nav-open {
+  overflow: visible !important;
 }
 
 .shop-page {
