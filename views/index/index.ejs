@@ -667,16 +667,17 @@
           <h2 class="sv2-h2">Every brand. Every can &pound;5.</h2>
           <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
           <%
-            const normBrand = (name) => String(name || '').toUpperCase().replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
-            const lowerOrder = ['WHITE FOX', 'NORDIC SPIRIT', 'UBBS', 'VELO', '77', 'KILLA', 'RUSH', 'HIT', 'NIC NAC'];
-            const strongOrder = ['SIBERIA', 'PABLO', 'CUBA', 'ICEBERG', 'GARANT'];
+            const normBrandName = (typeof normBrand === "function") ? normBrand : (name) => String(name || '').toUpperCase().replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
+            const lowerOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.lower) ? brandGroups.lower : ["WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC"];
+            const strongOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.stronger) ? brandGroups.stronger : ["SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT"];
             const byBrand = {};
-            brandCategories.forEach((c) => { byBrand[normBrand(c.name)] = c; });
+            brandCategories.forEach((c) => { byBrand[normBrandName(c.name)] = c; });
             const pickBrands = (order) => order.map((name) => byBrand[name]).filter(Boolean);
             const groupedNames = new Set(lowerOrder.concat(strongOrder));
-            const brandGroups = [
+            const extraBrands = brandCategories.filter((c) => !groupedNames.has(normBrandName(c.name))).slice().sort((a, b) => normBrandName(a.name).localeCompare(normBrandName(b.name)));
+            const homeBrandGroups = [
               { eye: 'Lower strengths', list: pickBrands(lowerOrder) },
-              { eye: 'Stronger strengths', list: pickBrands(strongOrder).concat(brandCategories.filter((c) => !groupedNames.has(normBrand(c.name)))) },
+              { eye: 'Stronger strengths', list: pickBrands(strongOrder).concat(extraBrands) },
             ];
             const sideBanners = [
               { src: "/videos/side.mp4", poster: "/videos/side-poster.jpg", side: "left" },
@@ -775,7 +776,7 @@
               sync();
             })();
           </script>
-          <% brandGroups.forEach((group, gi) => { if (!group.list.length) return; %>
+          <% homeBrandGroups.forEach((group, gi) => { if (!group.list.length) return; %>
           <% if (gi) { %><div class="sv36-group__gap" aria-hidden="true"></div><% } %>
           <p class="sv36-group__eye"><%= group.eye %></p>
           <div class="sv36-grid">

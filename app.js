@@ -13,6 +13,7 @@ const StoreSettings = require("./models/StoreSettings");
 const DiscountCode = require("./models/DiscountCode");
 const pageViewTracker = require("./middleware/pageViewTracker");
 const { isSecureDeployment } = require("./utils/deployEnv");
+const { BRAND_ORDER, LOWER_STRENGTHS, STRONGER_STRENGTHS, normBrand, sortBrands } = require("./utils/brandOrder");
 
 require("dotenv").config();
 
@@ -441,6 +442,10 @@ app.use(async (req, res, next) => {
   res.locals.relTime = relTime;
   res.locals.storeSettings = storeSettings;
   res.locals.welcomeDiscount = welcomeDiscount;
+  res.locals.brandOrder = BRAND_ORDER;
+  res.locals.brandGroups = { lower: LOWER_STRENGTHS, stronger: STRONGER_STRENGTHS };
+  res.locals.normBrand = normBrand;
+  res.locals.sortBrands = sortBrands;
   next();
 });
 

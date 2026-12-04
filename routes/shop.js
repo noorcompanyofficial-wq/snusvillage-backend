@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Product = require("../models/Products");
 const SearchAnalytics = require("../models/SearchAnalytics");
+const { sortBrands } = require("../utils/brandOrder");
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -147,7 +148,7 @@ router.get("/", async (req, res) => {
     });
 
     const facets = {
-      brands: Array.from(brandCounts.entries()).map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)),
+      brands: sortBrands(Array.from(brandCounts.entries()).map(([name, count]) => ({ name, count })), (b) => b.name),
       strengths: STRENGTHS.filter((s) => strengthCounts.has(s)).map((name) => ({ name, count: strengthCounts.get(name) })),
       flavours: FLAVOUR_PILLS.filter((pill) => flavourCounts.has(pill.key)).map((pill) => ({ ...pill, count: flavourCounts.get(pill.key) })),
       formats: FORMATS.filter((f) => formatCounts.has(f)).map((name) => ({ name, count: formatCounts.get(name) })),
