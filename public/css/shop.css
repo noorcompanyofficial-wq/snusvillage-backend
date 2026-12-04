@@ -1910,6 +1910,7 @@ body {
 
 /* Product grid */
 .shop-v2 .prod-grid-v2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.shop-v2 .prod-grid-v2.is-filtering { opacity: 0.45; pointer-events: none; transition: opacity 0.15s ease; }
 .shop-v2 .prod-grid-v2.list-view { grid-template-columns: 1fr; gap: 10px; }
 
 .shop-v2 .pc { border: 1.5px solid var(--shop-bdr); border-radius: 14px; overflow: hidden; background: #fff; transition: box-shadow 0.15s, transform 0.15s; position: relative; }

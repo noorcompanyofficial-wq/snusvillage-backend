@@ -369,6 +369,271 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // ---- Header Brands menu: filter in place on /shop ----
+  // Other pages leave the links as normal navigation. Ctrl/cmd/shift/alt
+  // clicks are left alone so they still open a new tab.
+  function onShopPage() {
+    return location.pathname === "/shop" || location.pathname === "/shop/";
+  }
+
+  function normBrand(name) {
+    return String(name || "")
+      .toUpperCase()
+      .replace(/Ü/g, "U")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function distinctBrands() {
+    const found = new Set();
+    grid.querySelectorAll(".pc").forEach((card) => found.add(normBrand(card.dataset.brand)));
+    return found;
+  }
+
+  function brandListOf(root) {
+    const item = root.querySelector(".cb-item[data-brand]");
+    return item ? item.parentElement : null;
+  }
+
+  const headingEl = document.querySelector(".shop-v2 .ch-title");
+  let hydrated = false;
+  let hydratePromise = null;
+
+  function cueEl() {
+    let el = document.querySelector(".sv-brand-cue");
+    if (el) return el;
+    const brandsGrid = document.querySelector(".nav-mega__grid--brands");
+    if (!brandsGrid || !brandsGrid.parentElement) return null;
+    el = document.createElement("p");
+    el.className = "sv-brand-cue";
+    el.hidden = true;
+    el.setAttribute("aria-live", "polite");
+    brandsGrid.parentElement.insertBefore(el, brandsGrid);
+    return el;
+  }
+
+  function prettyBrand(raw) {
+    const key = normBrand(raw);
+    const link = Array.from(document.querySelectorAll(".nav-mega__grid--brands a")).find((anchor) => {
+      try {
+        return normBrand(new URL(anchor.href, location.origin).searchParams.get("brand")) === key;
+      } catch (err) {
+        return false;
+      }
+    });
+    if (link) {
+      const copy = link.cloneNode(true);
+      copy.querySelectorAll("small").forEach((node) => node.remove());
+      const text = copy.textContent.replace(/\s+/g, " ").trim();
+      if (text) return text;
+    }
+    return String(raw || "")
+      .toLowerCase()
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  }
+
+  function markMenu(key) {
+    document.querySelectorAll(".nav-mega__grid--brands a").forEach((anchor) => {
+      let match = false;
+      try {
+        match = !!key && normBrand(new URL(anchor.href, location.origin).searchParams.get("brand")) === key;
+      } catch (err) {
+        match = false;
+      }
+      anchor.classList.toggle("is-active", match);
+      if (match) anchor.setAttribute("aria-current", "true");
+      else anchor.removeAttribute("aria-current");
+    });
+  }
+
+  function setCue(label, count) {
+    const el = cueEl();
+    if (!el) return;
+    if (!label) {
+      el.hidden = true;
+      el.textContent = "";
+      return;
+    }
+    el.hidden = false;
+    el.textContent = `Showing ${label} (${count})`;
+  }
+
+  function setHeading(label) {
+    if (!headingEl) return;
+    const params = new URL(location.href).searchParams;
+    if (params.get("mix") || params.get("category")) return;
+    if (!headingEl.dataset.svBase) {
+      headingEl.dataset.svBase = params.get("brand") ? "All Nicotine Pouches" : headingEl.textContent.trim();
+    }
+    headingEl.textContent = label || headingEl.dataset.svBase;
+  }
+
+  function pinMenu() {
+    const item = document.querySelector(".nav-mega__grid--brands")?.closest(".nav-mega-item");
+    if (!item) return;
+    item.classList.add("is-open", "is-pinned");
+    const parentLink = item.querySelector(":scope > a");
+    if (parentLink) parentLink.setAttribute("aria-expanded", "true");
+  }
+
+  function writeBrandUrl(brandValue) {
+    const url = new URL(location.href);
+    if (brandValue) url.searchParams.set("brand", brandValue);
+    else url.searchParams.delete("brand");
+    const next = url.pathname + url.search;
+    if (next === location.pathname + location.search) return;
+    history.pushState({ svShopBrand: brandValue || "" }, "", next);
+  }
+
+  function sortFeatured() {
+    if (sortSelect) sortSelect.value = "featured";
+    const cards = Array.from(grid.querySelectorAll(".pc"));
+    cards.sort((a, b) => Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0));
+    cards.forEach((card) => grid.appendChild(card));
+  }
+
+  function nudgeGrid() {
+    if (window.innerWidth <= 900) return;
+    const menu = document.querySelector(".nav-mega__grid--brands")?.closest(".nav-mega");
+    const menuBottom = menu ? Math.min(menu.getBoundingClientRect().bottom, window.innerHeight * 0.58) : 160;
+    const top = grid.getBoundingClientRect().top;
+    const target = Math.max(menuBottom + 16, 96);
+    if (top >= target && top < window.innerHeight - 160) return;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - target), behavior: "auto" });
+  }
+
+  function refreshDrawerClone() {
+    if (!panelBody || !panelBody.dataset.cloned) return;
+    panelBody.innerHTML = "";
+    delete panelBody.dataset.cloned;
+    if (panel?.classList.contains("open") && sidebar) {
+      const clone = sidebar.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      panelBody.appendChild(clone);
+      panelBody.dataset.cloned = "1";
+    }
+  }
+
+  function ensureCatalogue(targetKey) {
+    if (hydrated) return Promise.resolve();
+    const present = distinctBrands();
+    const narrowed = present.size <= 1 && new URL(location.href).searchParams.get("brand");
+    if (!narrowed || present.has(targetKey)) {
+      if (!narrowed) hydrated = true;
+      return Promise.resolve();
+    }
+    if (!hydratePromise) {
+      const url = new URL(location.href);
+      url.searchParams.delete("brand");
+      hydratePromise = fetch(url.pathname + url.search, { headers: { Accept: "text/html" } })
+        .then((res) => {
+          if (!res.ok) throw new Error("shop");
+          return res.text();
+        })
+        .then((html) => {
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const nextGrid = doc.getElementById("prodGrid");
+          if (!nextGrid) throw new Error("grid");
+          grid.innerHTML = nextGrid.innerHTML;
+          const nextList = brandListOf(doc);
+          const currentList = brandListOf(document);
+          if (nextList && currentList) currentList.innerHTML = nextList.innerHTML;
+          refreshDrawerClone();
+          hydrated = true;
+        })
+        .catch((err) => {
+          hydratePromise = null;
+          throw err;
+        });
+    }
+    return hydratePromise;
+  }
+
+  function applyBrandSelection(brandValue) {
+    const key = brandValue ? normBrand(brandValue) : "";
+    document.querySelectorAll(".cb-item[data-brand]").forEach((el) => {
+      el.classList.toggle("checked", key !== "" && normBrand(el.dataset.brand) === key);
+    });
+    sortFeatured();
+    visibleCount = PAGE_SIZE;
+    applyFilters();
+    const count = grid.querySelectorAll('.pc[data-matches="1"]').length;
+    markMenu(key);
+    setCue(key ? prettyBrand(brandValue) : "", count);
+    setHeading(key ? prettyBrand(brandValue) : "");
+    return count;
+  }
+
+  function selectBrand(brandValue, opts) {
+    const key = brandValue ? normBrand(brandValue) : "";
+    grid.classList.add("is-filtering");
+    grid.setAttribute("aria-busy", "true");
+    const finish = () => {
+      window.setTimeout(() => {
+        grid.classList.remove("is-filtering");
+        grid.removeAttribute("aria-busy");
+      }, 180);
+    };
+    const run = () => {
+      applyBrandSelection(brandValue);
+      if (opts && opts.pin && key) pinMenu();
+      if (!opts || opts.push !== false) writeBrandUrl(brandValue || "");
+      if (opts && opts.pin && key) nudgeGrid();
+      finish();
+    };
+    if (!key) {
+      run();
+      return;
+    }
+    ensureCatalogue(key)
+      .then(run)
+      .catch(() => {
+        finish();
+        if (opts && opts.href) window.location.href = opts.href;
+      });
+  }
+
+  if (onShopPage()) {
+    document.addEventListener(
+      "click",
+      (event) => {
+        const link = event.target.closest(".nav-mega__grid--brands a");
+        if (!link) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        let brandValue = "";
+        try {
+          brandValue = new URL(link.href, location.origin).searchParams.get("brand") || "";
+        } catch (err) {
+          return;
+        }
+        if (!brandValue) return;
+        event.preventDefault();
+        event.stopPropagation();
+        selectBrand(brandValue, { push: true, pin: true, href: link.href });
+      },
+      true
+    );
+
+    document.addEventListener("click", (event) => {
+      if (event.target.closest(".nav-mega-item")) return;
+      document.querySelectorAll(".nav-mega-item.is-pinned").forEach((el) => el.classList.remove("is-pinned"));
+    });
+
+    window.addEventListener("popstate", () => {
+      if (!onShopPage()) return;
+      selectBrand(new URL(location.href).searchParams.get("brand") || "", { push: false, pin: false });
+    });
+  }
+
   // Initial paint
   applyFilters();
+  if (onShopPage()) {
+    const initialBrand = new URL(location.href).searchParams.get("brand");
+    if (initialBrand) {
+      const key = normBrand(initialBrand);
+      markMenu(key);
+      setCue(prettyBrand(initialBrand), grid.querySelectorAll('.pc[data-matches="1"]').length);
+    }
+  }
 })();

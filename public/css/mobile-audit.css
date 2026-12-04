@@ -45,6 +45,15 @@
     color: #fff !important;
   }
   .header .nav-mega__grid a { min-height: 44px; }
+  .header .nav-links.active .nav-mega__grid--brands a.is-active {
+    color: #0e1a2b !important;
+    background: #d4a017 !important;
+    border-color: #d4a017 !important;
+  }
+  .header .nav-links.active .nav-mega__grid--brands a.is-active small,
+  .header .nav-links.active .nav-mega__grid--brands a.is-active::after {
+    color: #0e1a2b !important;
+  }
 
   .sv-wa, .sv-wa-panel { z-index: 1100 !important; }
   .shop-v2 .filter-overlay,
