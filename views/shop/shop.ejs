@@ -43,9 +43,9 @@
   <div class="coll-hero">
     <div class="ch-inner">
       <div class="ch-text">
-        <div class="ch-eye">Collection</div>
-        <h1 class="ch-title"><%= query?.mix ? "Mix & Match — All Pouches" : (query?.brand || query?.category || "All Nicotine Pouches") %></h1>
-        <p class="ch-sub">The UK&rsquo;s best selection of nicotine pouches in every strength. Tobacco-free, smoke-free &mdash; hand-delivered in London or collect in-store.</p>
+        <div class="ch-eye"><%= query?.brand ? "Brand" : query?.flavour ? "Flavour" : query?.strength ? "Strength" : query?.category ? "Category" : "Collection" %></div>
+        <h1 class="ch-title"><%= query?.mix ? "Mix & Match" : (query?.brand || query?.flavour || query?.strength || query?.category || "All nicotine pouches") %></h1>
+        <p class="ch-sub"><span id="prodCount"><%= totalProducts %></span> cans. Tobacco-free pouches, hand-delivered in London or ready to collect in store.</p>
         <div class="ch-stats">
           <div class="ch-stat"><strong><%= catalogueTotals.products %></strong><span>Products</span></div>
           <div class="ch-stat"><strong><%= catalogueTotals.brands %></strong><span>Brands</span></div>
@@ -62,7 +62,13 @@
     <div class="breadcrumb-inner">
       <a href="/">Home</a>
       <i class="fa-solid fa-chevron-right"></i>
-      <span>Shop All</span>
+      <% if (query?.brand || query?.flavour || query?.strength || query?.category || query?.mix) { %>
+        <a href="/shop">Shop</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span><%= query?.mix ? "Mix & Match" : (query.brand || query.flavour || query.strength || query.category) %></span>
+      <% } else { %>
+        <span>Shop</span>
+      <% } %>
     </div>
   </div>
 
@@ -148,7 +154,7 @@
     <div class="main-content">
 
       <div class="toolbar">
-        <div class="tool-count"><strong id="prodCount"><%= totalProducts %></strong> <span>product<%= totalProducts === 1 ? "" : "s" %></span></div>
+        <div class="tool-count"><strong data-prod-count><%= totalProducts %></strong> <span>product<%= totalProducts === 1 ? "" : "s" %></span></div>
 
         <form class="tool-search" action="/shop" method="GET">
           <i class="fa-solid fa-magnifying-glass" style="color:var(--shop-mu);font-size:12px;flex-shrink:0;"></i>
@@ -202,7 +208,8 @@
                   <div class="pc-badges">
                     <% if (p.showSaleBadge && p.discountPrice > 0) { %><span class="pc-badge pb-sale">Sale</span><% } %>
                     <% if (p.isBestSeller) { %><span class="pc-badge pb-best">Best Seller</span><% } %>
-                    <% if (p.isFeatured) { %><span class="pc-badge pb-featured">Featured</span><% } %>
+                    <% if (p.isFeatured) { %>                    <span class="pc-badge pb-featured">Featured</span><% } %>
+                    <span class="pc-badge pc-str-badge"><%= meta.label %></span>
                   </div>
                   <div class="pc-wish <%= isWishlisted ? 'on' : '' %>" data-wish-toggle data-product-id="<%= p._id %>">
                     <i class="<%= isWishlisted ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
@@ -233,8 +240,8 @@
                   </div>
                 </div>
                 <div class="pc-quick">
-                  <button type="button" data-quick-add data-product-id="<%= p._id %>" data-product-name="<%= p.name %>" <%= p.stock <= 0 ? "disabled" : "" %>>
-                    <i class="fa-solid fa-bag-shopping"></i> <%= p.stock <= 0 ? "Out Of Stock" : "Quick Add" %>
+                  <button type="button" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>" data-quick-add data-product-id="<%= p._id %>" data-product-name="<%= p.name %>" <%= p.stock <= 0 ? "disabled" : "" %>>
+                    <i class="fa-solid fa-bag-shopping"></i> <%= p.stock <= 0 ? "Out Of Stock" : "Add" %>
                   </button>
                 </div>
               </div>
@@ -249,7 +256,7 @@
         </div>
 
         <div class="shop-load-more" id="loadMoreWrap">
-          <button type="button" id="loadMoreBtn"><i class="fa-solid fa-arrow-down"></i> Load more products</button>
+          <button type="button" id="loadMoreBtn">Show more</button>
           <div class="load-more-info" id="loadMoreInfo"></div>
         </div>
       <% } %>
@@ -268,3 +275,4 @@
 
   <div class="shop-v2-toast" id="shopToast"><i class="fa-solid fa-circle-check"></i><span id="shopToastMsg">Added to cart!</span></div>
 </div>
+<%- include("../partials/side-cart") %>

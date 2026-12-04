@@ -1,0 +1,138 @@
+/* Collection listings (/shop and filtered brand, flavour, strength, category pages). */
+.shop-v2 .coll-hero {
+  background: #0e1a2b;
+  padding: 36px 20px 32px;
+}
+.shop-v2 .coll-hero::after { display: none; }
+.shop-v2 .ch-inner { width: min(1180px, 100%); padding-bottom: 0; }
+.shop-v2 .ch-eye {
+  font-family: Montserrat, sans-serif;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #d4a017;
+}
+.shop-v2 .ch-eye::before { display: none; }
+.shop-v2 .ch-title {
+  font-family: Montserrat, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.9rem, 4.5vw, 3rem);
+  color: #fff;
+  letter-spacing: 0;
+  line-height: 1.08;
+}
+.shop-v2 .ch-sub { color: #c7d2e0; font-size: .95rem; max-width: 640px; }
+.shop-v2 .ch-stat strong { color: #fff; font-family: Montserrat, sans-serif; }
+.shop-v2 .ch-stat span { color: #d4a017; }
+
+.shop-v2 .breadcrumb { background: #fff; border-bottom: 1px solid #e8ecf4; }
+.shop-v2 .breadcrumb-inner { width: min(1180px, calc(100% - 32px)); color: #5a6a82; }
+.shop-v2 .breadcrumb a { color: #0e1a2b; font-weight: 700; }
+
+.shop-v2 .shop-wrap-v2 {
+  width: min(1180px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 0 72px;
+  background: #fff;
+}
+.shop-v2 .filters {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  position: static;
+}
+.shop-v2 .filters-header { margin-bottom: 8px; }
+.shop-v2 .filters-title { font-family: Montserrat, sans-serif; color: #0e1a2b; }
+.shop-v2 .filt-group:not(:has(.str-picker)) { display: none; }
+.shop-v2 .str-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.shop-v2 .sp-item {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #0e1a2b;
+  color: #fff;
+  cursor: pointer;
+}
+.shop-v2 .sp-bar, .shop-v2 .sp-check, .shop-v2 .sp-count, .shop-v2 .sp-mg { display: none; }
+.shop-v2 .sp-info { display: flex; }
+.shop-v2 .sp-name {
+  color: #fff !important;
+  font-family: Montserrat, sans-serif;
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.shop-v2 .sp-item.active { background: #d4a017; box-shadow: inset 0 0 0 2px #0e1a2b; }
+.shop-v2 .sp-item.active .sp-name { color: #0e1a2b !important; }
+
+.shop-v2 .toolbar { gap: 10px; }
+.shop-v2 .tool-count { color: #5a6a82; font-family: Montserrat, sans-serif; }
+.shop-v2 .tool-count strong { color: #0e1a2b; }
+.shop-v2 .sort-sel, .shop-v2 .tool-search {
+  border: 1px solid #e8ecf4;
+  border-radius: 999px;
+  height: 36px;
+  font-family: Montserrat, sans-serif;
+  font-weight: 700;
+  color: #0e1a2b;
+}
+.shop-v2 .view-btns, .shop-v2 .mobile-filter-btn { display: none; }
+
+.shop-v2 .prod-grid-v2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.shop-v2 .pc {
+  border: 1px solid #e8ecf4;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(14, 26, 43, .05);
+}
+.shop-v2 .pc:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(14, 26, 43, .12); }
+.shop-v2 .pc-brand { color: #b8860b; letter-spacing: .18em; }
+.shop-v2 .pc-name, .shop-v2 .pc-name a { font-family: Montserrat, sans-serif; font-weight: 900; color: #0e1a2b; }
+.shop-v2 .pc-price { font-family: Montserrat, sans-serif; font-weight: 900; color: #0e1a2b; }
+.shop-v2 .pc-str-badge {
+  background: #0e1a2b;
+  color: #fff;
+  border-radius: 999px;
+}
+.shop-v2 .pc-quick { position: static; opacity: 1; transform: none; padding: 0 14px 14px; }
+.shop-v2 .pc-quick button {
+  width: auto;
+  margin-left: auto;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #d4a017;
+  color: #0e1a2b;
+  font-family: Montserrat, sans-serif;
+  font-size: .78rem;
+  letter-spacing: 0;
+}
+.shop-v2 .pc-quick button:hover { background: #e0b12a; }
+.shop-v2 .shop-load-more button {
+  background: #d4a017;
+  color: #0e1a2b;
+  border: 0;
+  border-radius: 999px;
+  font-family: Montserrat, sans-serif;
+  font-weight: 800;
+}
+.shop-v2 .shop-nicotine-warning { color: #5a6a82; font-weight: 600; }
+
+.collections-hero { background: #0e1a2b; color: #fff; }
+.collections-hero h1 { font-family: Montserrat, sans-serif; font-weight: 900; color: #fff; }
+.collections-hero p, .collections-pill { color: #c7d2e0; }
+.collections-btn { background: #d4a017; color: #0e1a2b; border-radius: 999px; }
+
+@media (max-width: 1020px) {
+  .shop-v2 .prod-grid-v2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .shop-v2 .ch-title { font-size: 1.7rem; }
+  .shop-v2 .prod-grid-v2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-v2 .ch-inner, .shop-v2 .breadcrumb-inner, .shop-v2 .shop-wrap-v2 { width: min(100% - 24px, 1180px); }
+}

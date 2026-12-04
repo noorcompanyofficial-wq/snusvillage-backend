@@ -53,8 +53,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const loadMoreInfo = document.getElementById("loadMoreInfo");
   const sortSelect = document.getElementById("sortSelect");
 
-  const PAGE_SIZE = 12;
-  let visibleCount = PAGE_SIZE;
+  function pageRows() {
+    const w = window.innerWidth || 1280;
+    const cols = w <= 720 ? 2 : w <= 1020 ? 3 : 4;
+    return cols * 2;
+  }
+  let visibleCount = pageRows();
 
   // ---- Toast ----
   let toastTimer = null;
@@ -105,6 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
     revealVisible();
 
     if (prodCountEl) prodCountEl.textContent = String(visible);
+    document.querySelectorAll("[data-prod-count]").forEach((el) => { el.textContent = String(visible); });
     if (emptyState) emptyState.classList.toggle("visible", visible === 0);
 
     updateChips();
@@ -184,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       priceSlider.value = priceSlider.max;
       if (priceVal) priceVal.textContent = "£" + priceSlider.max;
     }
-    visibleCount = PAGE_SIZE;
+    visibleCount = pageRows();
     applyFilters();
   }
 
@@ -197,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const key = spItem.dataset.str;
       const nowActive = !spItem.classList.contains("active");
       document.querySelectorAll(`.sp-item[data-str="${CSS.escape(key)}"]`).forEach((el) => el.classList.toggle("active", nowActive));
-      visibleCount = PAGE_SIZE;
+      visibleCount = pageRows();
       applyFilters();
       return;
     }
@@ -208,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const attr = cbItem.dataset.brand ? "brand" : "format";
       const nowChecked = !cbItem.classList.contains("checked");
       document.querySelectorAll(`.cb-item[data-${attr}="${CSS.escape(key)}"]`).forEach((el) => el.classList.toggle("checked", nowChecked));
-      visibleCount = PAGE_SIZE;
+      visibleCount = pageRows();
       applyFilters();
       return;
     }
@@ -218,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const key = fpItem.dataset.flavour;
       const nowActive = !fpItem.classList.contains("active");
       document.querySelectorAll(`.fp[data-flavour="${CSS.escape(key)}"]`).forEach((el) => el.classList.toggle("active", nowActive));
-      visibleCount = PAGE_SIZE;
+      visibleCount = pageRows();
       applyFilters();
       return;
     }
@@ -226,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   priceSlider?.addEventListener("input", () => {
     if (priceVal) priceVal.textContent = "£" + priceSlider.value;
-    visibleCount = PAGE_SIZE;
+    visibleCount = pageRows();
     applyFilters();
   });
 
@@ -262,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- Load more ----
   loadMoreBtn?.addEventListener("click", () => {
-    visibleCount += PAGE_SIZE;
+    visibleCount += pageRows();
     revealVisible();
   });
 
@@ -301,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- Quick add to cart ----
   document.addEventListener("click", async (event) => {
     const btn = event.target.closest("[data-quick-add]");
-    if (!btn || btn.disabled) return;
+    if (!btn || btn.disabled || btn.hasAttribute("data-sv-add")) return;
 
     btn.disabled = true;
     const originalHtml = btn.innerHTML;
