@@ -90,6 +90,8 @@
       .sv33-pill[aria-pressed="true"]{background:#d4a017;color:#0e1a2b;box-shadow:inset 0 0 0 2px #0e1a2b}
       .sv33-pill:focus-visible{outline:2px solid #0e1a2b;outline-offset:3px}
       .sv33-pick{margin:22px auto 0;max-width:640px;text-align:center;color:#5a6a82;font-weight:700;font-size:.95rem}
+      .sv33-sample{margin-top:16px}
+      .sv33-sample [hidden]{display:none !important}
       .sv33-row{margin-top:30px;scroll-margin-top:110px;opacity:0;transition:opacity .22s ease}
       .sv33-row.is-on{opacity:1}
       @media (prefers-reduced-motion: reduce){.sv33-row{transition:none}}
@@ -656,24 +658,41 @@
               if (sv33Groups[key].length < 12) sv33Groups[key].push(p);
             });
             const sv33Keys = Object.keys(sv33Groups).sort((a, b) => Number(a) - Number(b));
-            const sv33On = new Set();
-            if (sv33Keys.length < 3) {
-              sv33Keys.forEach((_, i) => sv33On.add(i));
-            } else {
-              sv33On.add(0);
-              sv33On.add(Math.floor((sv33Keys.length - 1) / 2));
-              sv33On.add(sv33Keys.length - 1);
-            }
           %>
           <% if (sv33Keys.length) { %>
           <div data-svmg-root>
           <p class="sv33-hint">Select your preferred mg strengths</p>
           <div class="sv33-pills" role="group" aria-label="Filter by strength">
-            <% sv33Keys.forEach((k, ki) => { %><button type="button" class="sv33-pill" data-svmg-chip aria-pressed="<%= sv33On.has(ki) ? 'true' : 'false' %>" aria-controls="mg-<%= k.replace('.', '-') %>"><%= k %> mg</button><% }); %>
+            <% sv33Keys.forEach((k) => { %><button type="button" class="sv33-pill" data-svmg-chip aria-pressed="false" aria-controls="mg-<%= k.replace('.', '-') %>"><%= k %> mg</button><% }); %>
           </div>
           <p class="sv33-pick" data-svmg-empty hidden role="status">Pick a strength</p>
-          <% sv33Keys.forEach((k, ki) => { %>
-          <div class="sv33-row<%= sv33On.has(ki) ? ' is-on' : '' %>" id="mg-<%= k.replace('.', '-') %>"<% if (!sv33On.has(ki)) { %> hidden<% } %>>
+          <div class="sv36-grid sv33-sample" data-svmg-sample>
+            <% sv33Keys.forEach((k) => { const p = sv33Groups[k][0]; const mxFinalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price; const mxSc = v4sc(p.strength); %>
+            <div class="v4-card-wrap sv33-card" data-svmg-sample-item hidden><a class="v4-product-card" href="/products/<%= p.slug || p._id %>">
+              <div class="v4-product-card__img"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>
+                <span class="v4-badge v4-badge--<%= mxSc %>"><%= p.strength || 'Medium' %></span>
+                <% if (p.images && p.images.length) { %>
+                  <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
+                <% } else { %>
+                  <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
+                <% } %>
+                <div class="v4-sbar v4-sbar--<%= mxSc %>"></div>
+              </div>
+              <div class="v4-product-card__body">
+                <div class="v4-product-card__brand"><%= p.brand || 'Snus Village' %></div>
+                <div class="v4-product-card__name"><%= p.name %></div>
+                <div class="v4-product-card__foot">
+                  <div class="v4-product-card__price">&pound;<%= Number(mxFinalPrice || 0).toFixed(2) %></div>
+                  <span class="v4-product-card__btn">View</span>
+                </div>
+              </div>
+            </a>
+            <button type="button" class="v4-add" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
+            </div>
+            <% }); %>
+          </div>
+          <% sv33Keys.forEach((k) => { %>
+          <div class="sv33-row" id="mg-<%= k.replace('.', '-') %>" hidden>
             <div class="sv33-row__head"><span class="sv33-row__mg"><%= k %><small>mg</small></span><span class="sv33-row__sub">per pouch &middot; all brands</span><a class="sv33-row__all" href="/shop?mix=1">Shop all &rarr;</a></div>
             <div class="sv36-grid">
               <% sv33Groups[k].forEach((p) => { %>
@@ -707,7 +726,7 @@
           </div>
           <% }); %>
           </div>
-          <script src="/js/sv-strength-chips.js?v=20261204"></script>
+          <script src="/js/sv-strength-chips.js?v=20261204b"></script>
           <% } %>
         </div>
       </section>
