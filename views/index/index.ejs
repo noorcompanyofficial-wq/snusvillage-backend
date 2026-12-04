@@ -509,9 +509,28 @@
         .sv-promo-card{background:#0e1a2b;color:#fff;border:1px solid rgba(212,160,23,.45);border-radius:16px;min-height:96px;overflow:hidden;width:100%}
         .sv-promo-vid{position:relative;min-height:96px;height:96px;background:#0e1a2b}
         .sv-promo-vid iframe,.sv-promo-vid video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
-        .sv-promo-ph{min-height:96px;height:100%;display:flex;align-items:center;justify-content:center}
-        .sv-promo-ph__play{width:44px;height:44px;border-radius:50%;border:2px solid #d4a017;display:flex;align-items:center;justify-content:center}
-        .sv-promo-ph__play::before{content:"";border-style:solid;border-width:8px 0 8px 14px;border-color:transparent transparent transparent #b8860b;margin-left:4px}
+        .sv-promo-ph{min-height:96px;height:100%;position:relative;overflow:hidden}
+        .sv-chase__ground{position:absolute;left:22px;right:22px;bottom:18px;height:2px;border-radius:2px;background:#d4a017;opacity:.75}
+        .sv-chase__mover{position:absolute;left:0;top:0;height:100%;width:100%;animation:sv-chase 8s linear infinite}
+        .sv-chase__actor{position:absolute;left:0;bottom:8px;height:72px;width:340px}
+        .sv-chase__actor svg{display:block;width:340px;height:72px;overflow:visible}
+        .sv-leg{transform-box:fill-box;transform-origin:50% 0;animation:sv-leg .32s ease-in-out infinite}
+        .sv-leg--b{animation-delay:-.16s}
+        .sv-can{transform-box:fill-box;transform-origin:50% 80%;animation:sv-hop .36s ease-in-out infinite}
+        .sv-can--2{animation-delay:-.12s}
+        .sv-can--3{animation-delay:-.24s}
+        .sv-dust{transform-box:fill-box;transform-origin:center;animation:sv-puff .7s ease-out infinite}
+        .sv-dust--2{animation-delay:-.25s}
+        .sv-dust--3{animation-delay:-.5s}
+        @keyframes sv-chase{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+        @keyframes sv-leg{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
+        @keyframes sv-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+        @keyframes sv-puff{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(1.5)}}
+        @media (prefers-reduced-motion:reduce){
+          .sv-chase__mover{animation:none;transform:none}
+          .sv-chase__actor{left:50%;transform:translateX(-50%)}
+          .sv-leg,.sv-can,.sv-dust{animation:none}
+        }
         @media (max-width:820px){.sv-ig{padding:24px 0}.sv-ig__inner{flex-direction:column;text-align:center}.sv-ig__name{justify-content:center}.sv-promo-row{padding:0 16px 20px}}
         .sv-watch{background:#0e1a2b;padding:20px 0 22px}
         .sv-watch__inner{max-width:1180px;margin:0 auto;padding:0 16px}
@@ -863,8 +882,54 @@
               <% } else if (isFile && src) { %>
                 <video src="<%= src %>" muted playsinline loop preload="metadata" aria-label="<%= film.title || "Snus Village film" %>"></video>
               <% } else { %>
-                <div class="sv-promo-ph" role="img" aria-label="<%= film.title || "Video coming soon" %>">
-                  <span class="sv-promo-ph__play" aria-hidden="true"></span>
+                <div class="sv-promo-ph sv-chase" role="img" aria-label="<%= film.title || "Video coming soon" %>">
+                  <span class="sv-chase__ground"></span>
+                  <div class="sv-chase__mover">
+                    <div class="sv-chase__actor">
+                      <svg viewBox="0 0 340 72" aria-hidden="true">
+                        <g class="sv-dust" fill="#d4a017"><circle cx="10" cy="58" r="3"/></g>
+                        <g class="sv-dust sv-dust--2" fill="#b8860b"><circle cx="20" cy="62" r="2"/></g>
+                        <g class="sv-dust sv-dust--3" fill="#fff"><circle cx="15" cy="56" r="1.5"/></g>
+                        <path d="M34 34c-14 4-18 12-12 16" fill="none" stroke="#b8860b" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="22" cy="50" r="5" fill="#d4a017"/>
+                        <ellipse cx="62" cy="44" rx="28" ry="16" fill="#d4a017"/>
+                        <ellipse cx="60" cy="50" rx="14" ry="8" fill="#fff"/>
+                        <g class="sv-leg"><rect x="46" y="54" width="6" height="14" rx="3" fill="#b8860b"/></g>
+                        <g class="sv-leg sv-leg--b"><rect x="60" y="54" width="6" height="14" rx="3" fill="#d4a017"/></g>
+                        <g class="sv-leg"><rect x="74" y="54" width="6" height="14" rx="3" fill="#b8860b"/></g>
+                        <g class="sv-leg sv-leg--b"><rect x="86" y="54" width="6" height="14" rx="3" fill="#d4a017"/></g>
+                        <circle cx="96" cy="28" r="11" fill="#b8860b"/>
+                        <circle cx="86" cy="20" r="6" fill="#b8860b"/>
+                        <circle cx="106" cy="20" r="6" fill="#b8860b"/>
+                        <circle cx="96" cy="26" r="10" fill="#d4a017"/>
+                        <ellipse cx="102" cy="28" rx="6" ry="4.5" fill="#fff"/>
+                        <circle cx="105" cy="27" r="2" fill="#0e1a2b"/>
+                        <circle cx="99" cy="31" r="1.6" fill="#0e1a2b"/>
+                        <path d="M108 30c3 2 3 4 0 5" fill="none" stroke="#0e1a2b" stroke-width="1.4" stroke-linecap="round"/>
+                        <g class="sv-can">
+                          <ellipse cx="168" cy="50" rx="16" ry="11" fill="#d4a017"/>
+                          <ellipse cx="168" cy="50" rx="11" ry="7.5" fill="#0e1a2b"/>
+                          <ellipse cx="168" cy="50" rx="4" ry="3" fill="#fff"/>
+                          <g class="sv-leg" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="160" y1="60" x2="156" y2="68"/></g>
+                          <g class="sv-leg sv-leg--b" stroke="#d4a017" stroke-width="2" stroke-linecap="round"><line x1="176" y1="60" x2="180" y2="68"/></g>
+                        </g>
+                        <g class="sv-can sv-can--2">
+                          <ellipse cx="214" cy="51" rx="15" ry="10" fill="#fff"/>
+                          <ellipse cx="214" cy="51" rx="10" ry="7" fill="#0e1a2b"/>
+                          <ellipse cx="214" cy="51" rx="3.5" ry="2.5" fill="#d4a017"/>
+                          <g class="sv-leg sv-leg--b" stroke="#d4a017" stroke-width="2" stroke-linecap="round"><line x1="206" y1="60" x2="202" y2="68"/></g>
+                          <g class="sv-leg" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="222" y1="60" x2="226" y2="68"/></g>
+                        </g>
+                        <g class="sv-can sv-can--3">
+                          <ellipse cx="258" cy="52" rx="14" ry="9.5" fill="#b8860b"/>
+                          <ellipse cx="258" cy="52" rx="9" ry="6.5" fill="#0e1a2b"/>
+                          <ellipse cx="258" cy="52" rx="3" ry="2.2" fill="#fff"/>
+                          <g class="sv-leg" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="250" y1="60" x2="246" y2="68"/></g>
+                          <g class="sv-leg sv-leg--b" stroke="#d4a017" stroke-width="2" stroke-linecap="round"><line x1="266" y1="60" x2="270" y2="68"/></g>
+                        </g>
+                      </svg>
+                    </div>
+                  </div>
                 </div>
               <% } %>
             </div>
