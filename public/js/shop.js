@@ -121,101 +121,79 @@ document.addEventListener("DOMContentLoaded", () => {
     return index === -1 ? BRAND_RANK.length : index;
   }
 
-  function shouldUseColumns() {
+  function shouldUseRows() {
     const sort = sortSelect ? sortSelect.value : "featured";
     const brands = document.querySelectorAll("#sidebarFilters .cb-item.checked[data-brand]");
     return sort === "featured" && brands.length === 0;
   }
 
-  function flattenColumns() {
-    grid.querySelectorAll(".sv-col .pc").forEach((card) => grid.appendChild(card));
-    grid.querySelectorAll(".sv-col").forEach((col) => col.remove());
-    grid.classList.remove("sv-cols");
-    grid.parentElement?.classList.remove("is-cols");
+  function brandKeyOf(name) {
+    return String(name || "").toUpperCase().replace(/Ü/g, "U").replace(/\s+/g, " ").trim();
   }
 
-  function ensureColumnChrome() {
-    if (grid.parentElement?.classList.contains("sv-cols-wrap")) return;
-    const wrap = document.createElement("div");
-    wrap.className = "sv-cols-wrap";
-    grid.parentNode.insertBefore(wrap, grid);
-    wrap.appendChild(grid);
-    ["prev", "next"].forEach((dir) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `sv-cols-arrow sv-cols-arrow--${dir}`;
-      btn.setAttribute("aria-label", dir === "prev" ? "Previous brands" : "Next brands");
-      btn.innerHTML = `<i class="fa-solid fa-chevron-${dir === "prev" ? "left" : "right"}"></i>`;
-      btn.addEventListener("click", () => {
-        const col = grid.querySelector(".sv-col");
-        const amount = col ? col.getBoundingClientRect().width + 14 : 260;
-        grid.scrollBy({ left: dir === "prev" ? -amount : amount, behavior: "smooth" });
-      });
-      wrap.appendChild(btn);
-    });
-    const sync = () => {
-      const max = grid.scrollWidth - grid.clientWidth - 4;
-      const prev = wrap.querySelector(".sv-cols-arrow--prev");
-      const next = wrap.querySelector(".sv-cols-arrow--next");
-      if (prev) prev.disabled = grid.scrollLeft <= 4;
-      if (next) next.disabled = grid.scrollLeft >= max;
-    };
-    grid.addEventListener("scroll", sync);
-    window.addEventListener("resize", sync);
-    wrap._syncCols = sync;
+  function flattenRows() {
+    grid.querySelectorAll(".sv-brand-sec .pc").forEach((card) => grid.appendChild(card));
+    grid.querySelectorAll(".sv-brand-sec").forEach((section) => section.remove());
+    grid.classList.remove("sv-rows");
   }
 
-  function paintColumns(matching) {
-    flattenColumns();
-    ensureColumnChrome();
+  function paintRows(matching) {
+    flattenRows();
     const groups = new Map();
     matching.forEach((card) => {
-      const key = String(card.dataset.brand || "").toUpperCase().replace(/Ü/g, "U").replace(/\s+/g, " ").trim();
+      const key = brandKeyOf(card.dataset.brand);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(card);
-    });
-    const keys = Array.from(groups.keys()).sort((a, b) => {
-      const rank = brandRank(a) - brandRank(b);
-      return rank !== 0 ? rank : a.localeCompare(b);
     });
     grid.querySelectorAll('.pc[data-matches="0"]').forEach((card) => {
       card.style.display = "none";
     });
-    keys.forEach((key) => {
-      const cards = groups.get(key).sort((a, b) => Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0));
-      const section = document.createElement("section");
-      section.className = "sv-col";
-      const head = document.createElement("header");
-      head.className = "sv-col__head";
-      const title = document.createElement("strong");
-      title.textContent = cards[0].querySelector(".pc-brand")?.textContent.trim() || key;
-      const count = document.createElement("span");
-      count.textContent = String(cards.length);
-      head.append(title, count);
-      const list = document.createElement("div");
-      list.className = "sv-col__list";
-      cards.forEach((card) => {
-        card.style.display = "";
-        list.appendChild(card);
+    Array.from(groups.keys())
+      .sort((a, b) => {
+        const rank = brandRank(a) - brandRank(b);
+        return rank !== 0 ? rank : a.localeCompare(b);
+      })
+      .forEach((key) => {
+        const cards = groups.get(key).sort((a, b) => Number(a.dataset.seq || 0) - Number(b.dataset.seq || 0));
+        const section = document.createElement("section");
+        section.className = "sv-brand-sec";
+        const bar = document.createElement("div");
+        bar.className = "sv-brand-sec__bar";
+        const title = document.createElement("strong");
+        title.textContent = cards[0].querySelector(".pc-brand")?.textContent.trim() || key;
+        const count = document.createElement("span");
+        count.textContent = String(cards.length);
+        const viewAll = document.createElement("button");
+        viewAll.type = "button";
+        viewAll.className = "sv-brand-sec__all";
+        viewAll.textContent = "View all";
+        viewAll.addEventListener("click", () => {
+          selectBrand(cards[0].dataset.brand || key, { push: true, nudge: false });
+          const first = document.querySelector(".sv-brand-sec, #prodGrid");
+          if (first) first.scrollIntoView({ block: "start", behavior: "auto" });
+        });
+        bar.append(title, count, viewAll);
+        const list = document.createElement("div");
+        list.className = "sv-brand-sec__grid";
+        cards.forEach((card) => {
+          card.style.display = "";
+          list.appendChild(card);
+        });
+        section.append(bar, list);
+        grid.appendChild(section);
       });
-      section.append(head, list);
-      grid.appendChild(section);
-    });
-    grid.classList.add("sv-cols");
-    grid.parentElement?.classList.add("is-cols");
-    grid.scrollLeft = 0;
-    if (grid.parentElement?._syncCols) grid.parentElement._syncCols();
+    grid.classList.add("sv-rows");
   }
 
   function revealVisible() {
     const matching = Array.from(grid.querySelectorAll('.pc[data-matches="1"]'));
-    if (shouldUseColumns()) {
-      paintColumns(matching);
+    if (shouldUseRows()) {
+      paintRows(matching);
       if (loadMoreWrap) loadMoreWrap.style.display = "none";
       return;
     }
 
-    flattenColumns();
+    flattenRows();
     matching.forEach((card, i) => {
       card.style.display = i < visibleCount ? "" : "none";
     });
@@ -344,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- Sort ----
   sortSelect?.addEventListener("change", () => {
-    flattenColumns();
+    flattenRows();
     const cards = Array.from(grid.querySelectorAll(".pc"));
     const v = sortSelect.value;
 
