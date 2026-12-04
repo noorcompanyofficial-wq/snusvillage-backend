@@ -506,43 +506,64 @@
         .sv-ig__stats{color:#5a6a80;margin-top:3px;font-size:.98rem}
         .sv-ig__stats b{color:#0e1a2b}
         .sv-ig__btn{background:#0e1a2b;color:#fff;text-decoration:none;font-weight:800;padding:13px 24px;border-radius:999px;font-family:Montserrat,sans-serif}
-        .sv-promo-row{background:#fff;padding:0 16px 28px}
-        .sv-promo-row__grid{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-        .sv-promo-card{background:#0e1a2b;color:#fff;border:1px solid rgba(212,160,23,.45);border-radius:16px;min-height:96px;overflow:hidden;width:100%}
+        .sv-promo-row{background:#fff;padding:0 0 28px;width:100%;max-width:100%;overflow-x:clip}
+        .sv-promo-row__grid{width:100%;max-width:none;margin:0;display:flex;flex-direction:column;gap:0}
+        .sv-promo-card{background:#0e1a2b;color:#fff;border:0;border-top:1px solid rgba(212,160,23,.55);border-bottom:1px solid rgba(212,160,23,.55);border-radius:0;min-height:96px;overflow:hidden;width:100%}
         .sv-promo-vid{position:relative;min-height:96px;height:96px;background:#0e1a2b}
         .sv-promo-vid iframe,.sv-promo-vid video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
         .sv-promo-ph{min-height:96px;height:100%;position:relative;overflow:hidden}
         .sv-marq{height:96px;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
         .sv-marq__track{display:flex;width:max-content;animation:sv-marq 36s linear infinite}
         .sv-marq:hover .sv-marq__track,.sv-marq:focus-within .sv-marq__track{animation-play-state:paused}
-        .sv-marq__list{display:flex;align-items:center;gap:42px;margin:0;padding:0 21px;list-style:none}
-        .sv-marq__list a{display:flex;align-items:center;height:44px}
-        .sv-marq__list img{height:44px;width:auto;max-width:150px;object-fit:contain;display:block}
-        .sv-marq__list img.is-light{filter:brightness(0) invert(1)}
+        .sv-marq__list{display:flex;align-items:center;gap:48px;margin:0;padding:0 24px;list-style:none}
+        .sv-marq__list a{display:flex;align-items:center;justify-content:center;height:72px}
+        .sv-marq__list img{display:block;width:auto;height:auto;max-height:46px;max-width:156px;object-fit:contain;filter:grayscale(1) brightness(0) invert(1);opacity:.6;transition:filter .2s ease,opacity .2s ease}
+        .sv-marq__list img.is-mark{max-height:74px;max-width:120px}
+        .sv-marq__list a:hover img,.sv-marq__list a:focus-visible img{filter:none;opacity:1}
         @keyframes sv-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @media (max-width:820px){
-          .sv-marq__list{gap:28px;padding:0 14px}
-          .sv-marq__list a,.sv-marq__list img{height:32px;max-width:120px}
+          .sv-marq__list{gap:32px;padding:0 16px}
+          .sv-marq__list a{height:56px}
+          .sv-marq__list img{max-height:32px;max-width:112px}
+          .sv-marq__list img.is-mark{max-height:52px;max-width:84px}
         }
         @media (prefers-reduced-motion:reduce){
           .sv-marq{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
           .sv-marq__track{animation:none}
+          .sv-marq__list img{transition:none}
         }
-        @media (max-width:820px){.sv-ig{padding:24px 0}.sv-ig__inner{flex-direction:column;text-align:center}.sv-ig__name{justify-content:center}.sv-promo-row{padding:0 16px 20px}}
-        .sv-watch{background:#0e1a2b;padding:20px 0 22px}
-        .sv-watch__inner{max-width:1180px;margin:0 auto;padding:0 16px}
+        @media (max-width:820px){.sv-ig{padding:24px 0}.sv-ig__inner{flex-direction:column;text-align:center}.sv-ig__name{justify-content:center}.sv-promo-row{padding:0 0 20px}}
+        .sv-watch{background:#0e1a2b;padding:20px 0 22px;width:100%;max-width:100%;overflow-x:clip}
+        .sv-watch__inner{max-width:1180px;margin:0 auto;padding:0 20px}
         .sv-watch__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 12px;text-align:left}
         .sv-watch__head h2{color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:1.25rem;line-height:1.15;margin:0}
         .sv-watch__head p{color:#aebacd;margin:2px 0 0;font-size:.82rem;line-height:1.3}
         .sv-watch .sv-watch__more{flex:none;color:#0e1a2b;background:#d4a017;font-weight:800;text-decoration:none;padding:8px 14px;border-radius:999px;font-family:Montserrat,sans-serif;font-size:.82rem;white-space:nowrap}
-        .sv-watch__grid{display:flex;justify-content:center;gap:12px}
-        .sv-watch__card{position:relative;flex:0 0 126px;width:126px;aspect-ratio:9/16;padding:0;border:0;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 18px rgba(0,0,0,.28);cursor:pointer}
+        .sv-watch__band{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+        .sv-watch__track{display:flex;width:max-content;animation:sv-watch-marq 42s linear infinite}
+        .sv-watch__band:hover .sv-watch__track,.sv-watch__band:focus-within .sv-watch__track,.sv-watch:has(.is-playing) .sv-watch__track{animation-play-state:paused}
+        .sv-watch__grid{display:flex;gap:12px;margin:0;padding:0 6px}
+        .sv-watch__card{position:relative;flex:0 0 126px;width:126px;height:224px;aspect-ratio:9/16;padding:0;border:0;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 18px rgba(0,0,0,.28);cursor:pointer}
         .sv-watch__card img,.sv-watch__card iframe{width:100%;height:100%;border:0;display:block;object-fit:cover}
         .sv-watch__play{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(14,26,43,.55);border:2px solid #d4a017;display:flex;align-items:center;justify-content:center}
         .sv-watch__play::before{content:"";border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #d4a017;margin-left:2px}
         .sv-watch__card.is-playing .sv-watch__play{display:none}
-        @media (max-width:1120px){.sv-watch__grid{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.sv-watch__card{scroll-snap-align:start}}
-        @media (max-width:820px){.sv-watch{padding:16px 0 18px}.sv-watch__inner{max-width:none;padding:0}.sv-watch__head{padding:0 16px;align-items:center;gap:10px}.sv-watch__head h2{font-size:1.05rem;white-space:nowrap}.sv-watch__more{padding:7px 10px;font-size:.75rem}.sv-watch__grid{gap:10px;padding:0 16px 4px}.sv-watch__card{flex-basis:132px;width:132px}}
+        @keyframes sv-watch-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+        @media (max-width:1099px){
+          .sv-watch__band{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
+          .sv-watch__band::-webkit-scrollbar{display:none}
+          .sv-watch__track{animation:none}
+          .sv-watch__grid[aria-hidden="true"]{display:none}
+          .sv-watch__grid{padding:0 16px 4px}
+          .sv-watch__card{scroll-snap-align:start}
+        }
+        @media (max-width:820px){.sv-watch{padding:16px 0 18px}.sv-watch__inner{max-width:none;padding:0}.sv-watch__head{padding:0 16px;align-items:center;gap:10px}.sv-watch__head h2{font-size:1.05rem;white-space:nowrap}.sv-watch__more{padding:7px 10px;font-size:.75rem}.sv-watch__grid{gap:10px;padding:0 16px 4px}.sv-watch__card{flex-basis:132px;width:132px;height:auto}}
+        @media (prefers-reduced-motion:reduce){
+          .sv-watch__band{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
+          .sv-watch__band::-webkit-scrollbar{display:none}
+          .sv-watch__track{animation:none}
+          .sv-watch__grid[aria-hidden="true"]{display:none}
+        }
         .sv7-nordic{background:#0e1a2b;padding:48px 0;text-align:center}
         .sv7-nordic__mark{color:#fff;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.42em;font-size:clamp(1.05rem,3.4vw,1.6rem);text-indent:.42em}
         .sv7-nordic__h{color:#fff;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(1.7rem,4vw,2.6rem);margin:.3em 0 0}
@@ -881,19 +902,19 @@
               <% } else { %>
                 <%
                   const svMarqBrands = [
-                    { name: "WHITE FOX", file: "white-fox.png" },
-                    { name: "NORDIC SPIRIT", file: "nordic-spirit.svg", light: true },
-                    { name: "UBBS", file: "ubbs.png", light: true },
-                    { name: "VELO", file: "velo.jpg" },
-                    { name: "77", file: "77.png", light: true },
-                    { name: "KILLA", file: "killa-new.png" },
-                    { name: "RUSH", file: "rush.png", light: true },
-                    { name: "HIT", file: "hit-logo.png", light: true },
-                    { name: "NIC NAC", file: "nic-nac.webp" },
-                    { name: "SIBERIA", file: "siberia.webp" },
-                    { name: "PABLO", file: "pablo.png" },
+                    { name: "WHITE FOX", file: "white-fox.png", mark: true },
+                    { name: "NORDIC SPIRIT", file: "nordic-spirit.svg" },
+                    { name: "UBBS", file: "ubbs.png" },
+                    { name: "VELO", file: "velo.png" },
+                    { name: "77", file: "77.png" },
+                    { name: "KILLA", file: "killa.png" },
+                    { name: "RUSH", file: "rush.png" },
+                    { name: "HIT", file: "hit.png", mark: true },
+                    { name: "NIC NAC", file: "nic-nac.png", mark: true },
+                    { name: "SIBERIA", file: "siberia.png", mark: true },
+                    { name: "PABLO", file: "pablo.png", mark: true },
                     { name: "CUBA", file: "cuba.png" },
-                    { name: "ICEBERG", file: "iceberg.png" },
+                    { name: "ICEBERG", file: "iceberg.png", mark: true },
                     { name: "GARANT", file: "garant.png" },
                   ];
                 %>
@@ -904,7 +925,7 @@
                         <% svMarqBrands.forEach((brand) => { %>
                           <li>
                             <a href="/shop?brand=<%= encodeURIComponent(brand.name) %>">
-                              <img src="/images/brands/<%= brand.file %>" alt="<%= copy ? '' : brand.name %>"<%- brand.light ? ' class="is-light"' : '' %> loading="lazy" decoding="async">
+                              <img src="/images/brands/marquee/<%= brand.file %>" alt="<%= copy ? '' : brand.name %>"<%- brand.mark ? ' class="is-mark"' : '' %> loading="lazy" decoding="async">
                             </a>
                           </li>
                         <% }) %>
@@ -939,20 +960,27 @@
             { id: "rSwQzmkceYg", title: "One Pot Of Pillows is never enough" },
           ];
         %>
-        <div class="sv-watch__grid">
-          <% svWatchShorts.forEach((film) => { %>
-            <button type="button" class="sv-watch__card" data-yt="<%= film.id %>" aria-label="Play <%= film.title %>">
-              <img src="https://i.ytimg.com/vi/<%= film.id %>/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="126" height="224">
-              <span class="sv-watch__play" aria-hidden="true"></span>
-            </button>
-          <% }) %>
+        </div>
+        <div class="sv-watch__band">
+          <div class="sv-watch__track">
+            <% [0, 1].forEach((copy) => { %>
+              <div class="sv-watch__grid"<% if (copy) { %> aria-hidden="true"<% } %>>
+                <% svWatchShorts.forEach((film) => { %>
+                  <button type="button" class="sv-watch__card" data-yt="<%= film.id %>"<% if (copy) { %> tabindex="-1"<% } else { %> aria-label="Play <%= film.title %>"<% } %>>
+                    <img src="https://i.ytimg.com/vi/<%= film.id %>/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="126" height="224">
+                    <span class="sv-watch__play" aria-hidden="true"></span>
+                  </button>
+                <% }) %>
+              </div>
+            <% }) %>
+          </div>
         </div>
         <script>
           (function () {
-            var row = document.querySelector(".sv-watch__grid");
-            if (!row || row.dataset.ready) return;
-            row.dataset.ready = "1";
-            row.addEventListener("click", function (event) {
+            var band = document.querySelector(".sv-watch");
+            if (!band || band.dataset.ready) return;
+            band.dataset.ready = "1";
+            band.addEventListener("click", function (event) {
               var card = event.target.closest("[data-yt]");
               if (!card || card.classList.contains("is-playing")) return;
               var id = card.getAttribute("data-yt");
@@ -967,7 +995,6 @@
             });
           })();
         </script>
-        </div>
       </section>
 
       <!-- MIX & MATCH COLLECTION — organised by strength: every brand at the same mg sits together -->
