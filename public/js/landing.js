@@ -58,7 +58,9 @@ if (mobileToggle && mobileToggle.id === "nav-icon4" && mobileToggle.children.len
   mobileToggle.innerHTML = "<span></span><span></span><span></span>";
 }
 
-mobileToggle?.addEventListener("click", () => {
+mobileToggle?.addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
   navLinks?.classList.toggle("is-open");
   navLinks?.classList.toggle("active");
   mobileToggle.classList.toggle("open");

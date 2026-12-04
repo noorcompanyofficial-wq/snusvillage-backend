@@ -1983,7 +1983,7 @@ main {
 /* ===== MOBILE LAYOUT POLISH START ===== */
 @media (max-width: 900px) {
   body.mobile-nav-open {
-    overflow: hidden;
+    overflow: visible;
   }
 
   .header .navbar,
