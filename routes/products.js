@@ -5,7 +5,7 @@ const Review = require("../models/Review");
 const Order = require("../models/order");
 const mongoose = require("mongoose");
 const { isAuth } = require("../middleware/authMiddleware");
-const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS } = require("../utils/mgGroups");
+const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage } = require("../utils/mgGroups");
 
 const STRENGTH_ORDER = ["LOW", "MEDIUM", "STRONG", "X-STRONG", "EXTREME"];
 
@@ -86,6 +86,8 @@ router.get("/:id", async (req, res) => {
     if (product.slug && req.params.id !== product.slug) {
       return res.redirect(301, productUrl(product));
     }
+
+    applyOfficialImage(product);
 
     const sameBrand = await Product.find({
       brand: product.brand,

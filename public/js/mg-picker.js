@@ -20,10 +20,41 @@
     });
     const name = card.querySelector(".pc-name a");
     if (name) name.textContent = variant.name || name.textContent;
-    const img = card.querySelector(".pc-img-wrap img");
-    if (img && variant.image) {
-      img.src = variant.image;
-      img.alt = variant.name || img.alt;
+    const wrap = card.querySelector(".pc-img-wrap");
+    const link = card.querySelector(".pc-img-wrap .pc-link");
+    let img = wrap && wrap.querySelector("img");
+    if (variant.image) {
+      if (!img && link) {
+        img = document.createElement("img");
+        img.alt = variant.name || "";
+        link.insertBefore(img, link.firstChild);
+      }
+      if (img) {
+        img.hidden = false;
+        img.style.display = "";
+        img.src = variant.image;
+        img.alt = variant.name || img.alt;
+      }
+      if (wrap) {
+        const art = wrap.querySelector(".sv-art__txt");
+        if (art) art.remove();
+        wrap.style.background = "";
+      }
+    } else if (wrap && link) {
+      if (img) img.remove();
+      let art = wrap.querySelector(".sv-art__txt");
+      if (!art) {
+        art = document.createElement("span");
+        art.className = "sv-art__txt";
+        art.innerHTML = '<span class="sv-art__fl"></span><span class="sv-art__mg"></span>';
+        link.insertBefore(art, link.firstChild);
+      }
+      const flavour = String(variant.name || "Snus").split(" - ").pop();
+      const fl = art.querySelector(".sv-art__fl");
+      const mg = art.querySelector(".sv-art__mg");
+      if (fl) fl.textContent = flavour;
+      if (mg) mg.textContent = variant.mg + " mg";
+      wrap.style.background = "#31435c";
     }
     ["pc-str-fill", "pc-str-strip"].forEach((cls) => {
       const el = card.querySelector("." + cls);
