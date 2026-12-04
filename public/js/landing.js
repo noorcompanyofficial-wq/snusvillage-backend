@@ -51,7 +51,8 @@ slides.forEach((slide, index) => {
 showSlide(0);
 startSlider();
 
-const mobileToggle = document.getElementById("mobileToggle") || document.getElementById("nav-icon4");
+const mobileToggle =
+  document.getElementById("mobileToggle") || document.getElementById("nav-icon4");
 const navLinks = document.getElementById("navLinks");
 
 if (mobileToggle && mobileToggle.id === "nav-icon4" && mobileToggle.children.length === 0) {
@@ -96,16 +97,6 @@ document.querySelectorAll("#navLinks a").forEach((link) => {
   });
 });
 
-
-
-
-
-
-
-
-
-
-
 // ===== SNUS VILLAGE AB STYLE HERO START =====
 (function () {
   const hero = document.getElementById("svAbHero");
@@ -132,9 +123,7 @@ document.querySelectorAll("#navLinks a").forEach((link) => {
 })();
 // ===== SNUS VILLAGE AB STYLE HERO END =====
 
-
 function runNonCriticalHomepageScripts() {
-
   // ===== SNUS VILLAGE SOCIAL IPHONE START =====
   (function () {
     const reel = document.getElementById("svSocialReel");
@@ -144,28 +133,48 @@ function runNonCriticalHomepageScripts() {
     const dots = Array.from(document.querySelectorAll(".sv-social-dots button"));
     const prevBtn = document.querySelector(".sv-social-prev");
     const nextBtn = document.querySelector(".sv-social-next");
+    const playBtn = document.getElementById("svSocialPlay");
 
     let current = 0;
     let autoRotate;
+
+    function shouldSkipAutoplay() {
+      const smallScreen = window.matchMedia("(max-width: 900px)").matches;
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      return smallScreen || standalone;
+    }
+
+    function ensureSrc(video) {
+      if (!video || video.getAttribute("src") || !video.dataset.src) return;
+      video.preload = "metadata";
+      video.src = video.dataset.src;
+    }
 
     function pauseAllVideos() {
       slides.forEach((slide) => {
         const video = slide.querySelector("video");
         if (video) {
           video.pause();
-          video.currentTime = 0;
+          try {
+            video.currentTime = 0;
+          } catch (error) {
+            /* Some browsers reject currentTime before metadata loads. */
+          }
         }
       });
     }
 
     function playCurrentVideo() {
       const activeVideo = slides[current]?.querySelector("video");
-      if (activeVideo) {
-        activeVideo.play().catch(() => {});
-      }
+      if (!activeVideo) return;
+      ensureSrc(activeVideo);
+      activeVideo.play().catch(() => {});
     }
 
     function showSlide(index) {
+      if (!slides.length) return;
       current = (index + slides.length) % slides.length;
 
       slides.forEach((slide, i) => {
@@ -177,7 +186,8 @@ function runNonCriticalHomepageScripts() {
       });
 
       pauseAllVideos();
-      playCurrentVideo();
+      const userStarted = reel.dataset.userPlayed === "1";
+      if (!shouldSkipAutoplay() || userStarted) playCurrentVideo();
     }
 
     function nextSlide() {
@@ -190,6 +200,7 @@ function runNonCriticalHomepageScripts() {
 
     function startAutoRotate() {
       clearInterval(autoRotate);
+      if (shouldSkipAutoplay()) return;
       autoRotate = setInterval(nextSlide, 5000);
     }
 
@@ -210,6 +221,13 @@ function runNonCriticalHomepageScripts() {
       });
     });
 
+    playBtn?.addEventListener("click", () => {
+      reel.dataset.userPlayed = "1";
+      playBtn.hidden = true;
+      playCurrentVideo();
+    });
+
+    if (shouldSkipAutoplay() && playBtn) playBtn.hidden = false;
     showSlide(0);
     startAutoRotate();
   })();

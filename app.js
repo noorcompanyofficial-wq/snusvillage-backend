@@ -83,11 +83,13 @@ function isMaintenanceBypass(req) {
     req.path === "/health" ||
     req.path === "/health/db" ||
     req.path === "/favicon.ico" ||
+    req.path === "/sw.js" ||
+    req.path === "/manifest.webmanifest" ||
+    req.path === "/offline.html" ||
+    req.path.startsWith("/icons") ||
     allowedPrefixes.some((prefix) => req.path.startsWith(prefix))
   );
 }
-
-
 
 // ====== Security Headers ======
 app.use(
@@ -120,6 +122,7 @@ const legalRoutes = require("./routes/legal");
 const newsletterRoutes = require("./routes/newsletter");
 
 const wholesaleRoutes = require("./routes/wholesale");
+const favouritesRoutes = require("./routes/favourites");
 
 // ====== Database connection ======
 
@@ -207,8 +210,36 @@ ${urls
   } catch (error) {
     console.log("Sitemap error:", error.message);
     res.type("application/xml");
-    return res.status(500).send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`);
+    return res
+      .status(500)
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`
+      );
   }
+});
+
+const pwaPublicFiles = {
+  "/sw.js": {
+    file: path.join(__dirname, "public", "sw.js"),
+    type: "application/javascript; charset=utf-8",
+  },
+  "/manifest.webmanifest": {
+    file: path.join(__dirname, "public", "manifest.webmanifest"),
+    type: "application/manifest+json; charset=utf-8",
+  },
+  "/offline.html": {
+    file: path.join(__dirname, "public", "offline.html"),
+    type: "text/html; charset=utf-8",
+  },
+};
+
+app.get(["/sw.js", "/manifest.webmanifest", "/offline.html"], (req, res, next) => {
+  const asset = pwaPublicFiles[req.path];
+  if (!asset) return next();
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Content-Type", asset.type);
+  if (req.path === "/sw.js") res.setHeader("Service-Worker-Allowed", "/");
+  res.sendFile(asset.file);
 });
 
 app.use(
@@ -265,7 +296,6 @@ app.use(async (req, res, next) => {
 
   next();
 });
-
 
 function optimiseImageUrl(url, options = {}) {
   const imageUrl = String(url || "").trim();
@@ -396,6 +426,7 @@ app.use("/", legalRoutes);
 app.use("/cart", cartRoutes);
 
 app.use("/wholesale", wholesaleRoutes);
+app.use("/favourites", favouritesRoutes);
 
 app.use((req, res) => {
   res.status(404).render("404", {

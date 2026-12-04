@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="sv-fav-btn <%= typeof favVariant !== 'undefined' && favVariant === 'icon' ? 'sv-fav-btn--icon' : '' %>"
+  data-fav-id="<%= favId %>"
+  data-fav-slug="<%= favSlug %>"
+  data-fav-name="<%= favName %>"
+  data-fav-price="<%= Number(favPrice || 0).toFixed(2) %>"
+  data-fav-image="<%= favImage || '' %>"
+  data-fav-brand="<%= favBrand || '' %>"
+  aria-pressed="false"
+  aria-label="Save <%= favName %> to favourites"
+>
+  <i class="fa-regular fa-heart" aria-hidden="true"></i>
+  <% if (!(typeof favVariant !== "undefined" && favVariant === "icon")) { %>
+    <span>Save</span>
+  <% } %>
+</button>

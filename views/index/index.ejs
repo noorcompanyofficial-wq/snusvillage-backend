@@ -3,7 +3,7 @@
   <head>
     <%- include("../partials/google-tag") %>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Snus Village | Premium Nicotine Pouches UK</title>
     <meta
       name="description"
@@ -68,9 +68,11 @@
     />
     <noscript><link rel="stylesheet" href="/css/footer.css?v=footer-gradient-20260717" /></noscript>
     <link rel="stylesheet" href="/css/browser-fixes.css?v=safari-20260611" />
+    <link rel="stylesheet" href="/css/app-shell.css?v=pwa1" />
+    <%- include("../partials/pwa-head") %>
   </head>
 
-  <body class="age-modal-open">
+  <body class="sv-app age-modal-open">
 
     <!-- Age gate -->
     <div class="age-gate is-visible" id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageModalTitle" aria-hidden="false">
@@ -103,6 +105,7 @@
       </div>
     </div>
 
+    <%- include("../partials/cookie-banner") %>
     <%- include("../partials/header") %>
 
     <main id="home">
@@ -456,7 +459,7 @@
                 <iframe
                   class="v4-loc-card__map"
                   loading="lazy"
-                  src="<%= loc.mapUrl || 'https://www.google.com/maps?q=London&output=embed' %>"
+                  data-map-src="<%= loc.mapUrl || 'https://www.google.com/maps?q=London&output=embed' %>"
                   title="<%= loc.mapTitle || loc.title || 'Snus Village' %>"
                 ></iframe>
                 <div class="v4-loc-card__body">
@@ -558,14 +561,17 @@
                   <span></span><span></span><span></span><span></span>
                 </div>
                 <div class="sv-social-reel" id="svSocialReel">
+                  <button type="button" class="sv-social-play" id="svSocialPlay" hidden>
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> Play
+                  </button>
                   <% svSocialSlides.slice(0, 3).forEach((slide, index) => { %>
                     <div class="sv-social-slide <%= index === 0 ? 'is-active' : '' %>">
                       <video
-                        src="<%= slide.videoSrc %>"
+                        data-src="<%= slide.videoSrc %>"
                         muted
-                        <%= index === 0 ? 'autoplay' : '' %>
                         loop
                         playsinline
+                        preload="none"
                         poster="<%= optimiseImageUrl(slide.posterSrc || '/images/header/h-1.jpeg', { width: 900 }) %>"
                       ></video>
                       <div class="sv-social-caption">
@@ -642,7 +648,9 @@
 
     <%- include("../partials/footer") %>
 
+    <%- include("../partials/app-shell") %>
     <script src="/js/landing.js" defer></script>
+    <script src="/js/pwa.js?v=pwa1" defer></script>
 
     <script>
       (function () {

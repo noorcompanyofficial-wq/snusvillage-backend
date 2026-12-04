@@ -1,0 +1,33 @@
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#0e1a2b" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Snus Village" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
+<script>
+  (function () {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var reset = params.get("age") === "reset";
+      var raw = localStorage.getItem("sv_age_verified");
+      var ok = false;
+      if (!reset && raw) {
+        var saved = JSON.parse(raw);
+        ok = saved.verified === true && Date.now() < saved.expires;
+      }
+      if (!ok) document.documentElement.classList.add("sv-age-pending");
+      if (localStorage.getItem("cookiesChoice")) {
+        document.documentElement.classList.add("sv-cookies-chosen");
+      }
+      var standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (standalone) document.documentElement.classList.add("sv-standalone");
+    } catch (error) {
+      document.documentElement.classList.add("sv-age-pending");
+    }
+  })();
+</script>

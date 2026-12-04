@@ -162,6 +162,15 @@
             <button class="pd-disabled-button" disabled>Out of Stock</button>
           <% } %>
 
+          <%- include("../partials/fav-button", {
+            favId: product._id,
+            favSlug: product.slug || product._id,
+            favName: product.name,
+            favPrice: activePrice,
+            favImage: productImages[0] || "",
+            favBrand: product.brand || ""
+          }) %>
+
           <div class="pd-service-grid">
             <div class="pd-service">
               <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>

@@ -1,0 +1,52 @@
+<%
+  const shellPath = typeof currentPath !== "undefined" ? currentPath : "";
+  const shellTab = shellPath === "/"
+    ? "home"
+    : shellPath.startsWith("/favourites")
+      ? "fav"
+      : shellPath.startsWith("/cart")
+        ? "cart"
+        : shellPath.startsWith("/auth")
+          ? "account"
+          : (shellPath.startsWith("/shop") || shellPath.startsWith("/products") || shellPath.startsWith("/collections"))
+            ? "shop"
+            : "";
+  const accountHref = user ? "/auth/dashboard" : "/auth/login";
+  const accountLabel = user ? "Account" : "Login";
+%>
+<nav class="sv-tabbar" aria-label="App">
+  <a class="sv-tabbar__item <%= shellTab === 'home' ? 'is-active' : '' %>" href="/">
+    <i class="fa-solid fa-house" aria-hidden="true"></i>
+    <span>Home</span>
+  </a>
+  <a class="sv-tabbar__item <%= shellTab === 'shop' ? 'is-active' : '' %>" href="/shop">
+    <i class="fa-solid fa-store" aria-hidden="true"></i>
+    <span>Shop</span>
+  </a>
+  <a class="sv-tabbar__item <%= shellTab === 'fav' ? 'is-active' : '' %>" href="/favourites">
+    <i class="fa-<%= shellTab === 'fav' ? 'solid' : 'regular' %> fa-heart" aria-hidden="true"></i>
+    <span>Favourites</span>
+    <em class="sv-tabbar__badge" id="svTabFavCount" hidden>0</em>
+  </a>
+  <a class="sv-tabbar__item <%= shellTab === 'cart' ? 'is-active' : '' %>" href="/cart">
+    <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+    <span>Cart</span>
+    <em class="sv-tabbar__badge" id="svTabCartCount" hidden>0</em>
+  </a>
+  <a class="sv-tabbar__item <%= shellTab === 'account' ? 'is-active' : '' %>" href="<%= accountHref %>">
+    <i class="fa-regular fa-user" aria-hidden="true"></i>
+    <span><%= accountLabel %></span>
+  </a>
+</nav>
+
+<aside class="sv-install" id="svInstall" hidden>
+  <img src="/icons/icon-192.png" alt="" width="44" height="44" />
+  <div class="sv-install__copy">
+    <strong id="svInstallTitle">Add Snus Village</strong>
+    <p id="svInstallText">Install the shop on your home screen.</p>
+  </div>
+  <div class="sv-install__actions">
+    <button type="button" id="svInstallAccept">Install</button>
+    <button type="button" id="svInstallDismiss">Not now</button>
+  </div>
+</aside>

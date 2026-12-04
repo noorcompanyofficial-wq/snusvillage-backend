@@ -144,6 +144,15 @@
                 <% const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price; %>
 
                 <article class="shop-product-card">
+                  <%- include("../partials/fav-button", {
+                    favId: p._id,
+                    favSlug: p.slug || p._id,
+                    favName: p.name,
+                    favPrice: finalPrice,
+                    favImage: (p.images && p.images[0]) || "",
+                    favBrand: p.brand || "",
+                    favVariant: "icon"
+                  }) %>
                   <div class="shop-product-badges">
                     <% if (p.showSaleBadge && p.discountPrice && p.discountPrice > 0) { %>
                       <span class="shop-product-badge sale">Sale</span>

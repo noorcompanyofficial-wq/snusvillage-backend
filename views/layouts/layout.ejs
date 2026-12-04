@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
 
     <% 
@@ -126,13 +126,15 @@
     <% } %>
 
     <link rel="stylesheet" href="/css/browser-fixes.css?v=safari-20260611" />
+    <link rel="stylesheet" href="/css/app-shell.css?v=pwa1" />
+    <%- include("../partials/pwa-head") %>
 
     <!-- Web Icon -->
     <link rel="icon" href="/images/logo/snus-village-logo.webp" />
 
     <!-- Web title -->
   </head>
-  <body>
+  <body class="sv-app">
     <div class="age-gate" id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageModalTitle" aria-hidden="true">
       <!-- Brand panel -->
       <div class="age-gate__brand" aria-hidden="true">
@@ -164,14 +166,7 @@
         <p class="age-gate__note">Your age is verified once every 24 hours. We do not store your date of birth.</p>
       </div>
     </div>
-    <div class="cookie-banner" id="cookieBanner">
-      <p>We use cookies to improve your experience.</p>
-
-      <div class="cookie-buttons">
-        <button id="acceptCookies">Accept All</button>
-        <button id="rejectCookies">Reject</button>
-      </div>
-    </div>
+    <%- include("../partials/cookie-banner") %>
     <%- include('../partials/header') %>
 
     <main><%- body %></main>
@@ -208,5 +203,8 @@
     <% if (isShopPage || isCollectionPage || isProductPage) { %>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.0.7/js/swiper.min.js"></script>
     <% } %>
+
+    <%- include("../partials/app-shell") %>
+    <script src="/js/pwa.js?v=pwa1" defer></script>
   </body>
 </html>

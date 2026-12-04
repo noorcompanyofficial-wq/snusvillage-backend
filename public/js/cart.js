@@ -66,6 +66,14 @@ cartNavbar?.addEventListener("click", () => {
 // ========================
 // RENDER CART
 // ========================
+function publishCartCount(count) {
+  document.dispatchEvent(
+    new CustomEvent("sv:cart-count", {
+      detail: { count: Number(count) || 0 },
+    })
+  );
+}
+
 function renderCart(items) {
   if (!cartContainer || !subtotalEl || !cartCount) return;
 
@@ -75,6 +83,7 @@ function renderCart(items) {
     cartContainer.innerHTML = `<h3 style="text-align:center;margin-top:50px;color:#6b7a99;">YOUR BAG IS EMPTY</h3>`;
     subtotalEl.textContent = "£0.00";
     cartCount.textContent = "0";
+    publishCartCount(0);
     if (checkoutBtn) checkoutBtn.style.display = "none";
     if (cartClearBtn) cartClearBtn.style.display = "none";
     return;
@@ -106,7 +115,9 @@ function renderCart(items) {
   });
 
   subtotalEl.textContent = "£" + subtotal.toFixed(2);
-  cartCount.textContent = items.reduce((sum, i) => sum + i.quantity, 0);
+  const cartQuantity = items.reduce((sum, i) => sum + i.quantity, 0);
+  cartCount.textContent = cartQuantity;
+  publishCartCount(cartQuantity);
 
   if (checkoutBtn) checkoutBtn.style.display = "block";
   if (cartClearBtn) cartClearBtn.style.display = "block";
