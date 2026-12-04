@@ -163,6 +163,11 @@
 .pd2-qty-chip span { font-size: 10px; color: var(--pd2-mu); }
 .pd2-qty-chip.is-active { border-color: var(--pd2-navy); background: rgba(7,18,37,.03); }
 .pd2-qty-chip:hover { border-color: var(--pd2-navy); }
+@media (max-width: 600px) {
+  .pd2-qty-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pd2-qty-chip { padding: 8px 2px; }
+  .pd2-qty-chip strong { font-size: 14px; }
+}
 
 .pd2-qty-cart { display: grid; grid-template-columns: 100px 1fr; gap: 10px; margin-bottom: 12px; }
 .pd2-qty { display: flex; align-items: center; border: 1.5px solid var(--pd2-bdr); border-radius: 8px; overflow: hidden; background: var(--pd2-card); }

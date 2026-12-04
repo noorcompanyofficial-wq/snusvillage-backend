@@ -505,7 +505,11 @@
         .sv-ig__badge{color:#0095f6;font-size:1.05rem}
         .sv-ig__stats{color:#5a6a80;margin-top:3px;font-size:.98rem}
         .sv-ig__stats b{color:#0e1a2b}
-        .sv-ig__btn{background:#0e1a2b;color:#fff;text-decoration:none;font-weight:800;padding:13px 24px;border-radius:999px;font-family:Montserrat,sans-serif}
+        .sv-ig__actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .sv-ig__btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:48px;background:#0e1a2b;color:#fff;text-decoration:none;font-weight:800;padding:0 24px;border-radius:999px;font-family:Montserrat,sans-serif;border:2px solid #0e1a2b;cursor:pointer;font-size:1rem}
+        .sv-ig__share{background:#fff;color:#0e1a2b}
+        .sv-ig__share:hover{background:#0e1a2b;color:#fff}
+        .sv-ig__toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:5000;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:.85rem;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(14,26,43,.28)}
         .sv-promo-row{background:#fff;padding:0 0 28px;width:100%;max-width:100%;overflow-x:clip}
         .sv-promo-row__grid{width:100%;max-width:none;margin:0;display:flex;flex-direction:column;gap:0}
         .sv-promo-card{background:#0e1a2b;color:#fff;border:0;border-top:1px solid rgba(212,160,23,.55);border-bottom:1px solid rgba(212,160,23,.55);border-radius:0;min-height:96px;overflow:hidden;width:100%}
@@ -541,23 +545,15 @@
         .sv-watch .sv-watch__more{flex:none;color:#0e1a2b;background:#d4a017;font-weight:800;text-decoration:none;padding:8px 14px;border-radius:999px;font-family:Montserrat,sans-serif;font-size:.82rem;white-space:nowrap}
         .sv-watch__band{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
         .sv-watch__track{display:flex;width:max-content;animation:sv-watch-marq 42s linear infinite}
-        .sv-watch__band:hover .sv-watch__track,.sv-watch__band:focus-within .sv-watch__track,.sv-watch:has(.is-playing) .sv-watch__track{animation-play-state:paused}
+        .sv-watch__band:hover .sv-watch__track,.sv-watch__band:focus-within .sv-watch__track,.sv-watch.is-held .sv-watch__track,.sv-watch:has(.is-playing) .sv-watch__track{animation-play-state:paused}
         .sv-watch__grid{display:flex;gap:12px;margin:0;padding:0 6px}
         .sv-watch__card{position:relative;flex:0 0 126px;width:126px;height:224px;aspect-ratio:9/16;padding:0;border:0;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 18px rgba(0,0,0,.28);cursor:pointer}
         .sv-watch__card img,.sv-watch__card iframe{width:100%;height:100%;border:0;display:block;object-fit:cover}
         .sv-watch__play{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(14,26,43,.55);border:2px solid #d4a017;display:flex;align-items:center;justify-content:center}
         .sv-watch__play::before{content:"";border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #d4a017;margin-left:2px}
         .sv-watch__card.is-playing .sv-watch__play{display:none}
-        @keyframes sv-watch-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-        @media (max-width:1099px){
-          .sv-watch__band{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
-          .sv-watch__band::-webkit-scrollbar{display:none}
-          .sv-watch__track{animation:none}
-          .sv-watch__grid[aria-hidden="true"]{display:none}
-          .sv-watch__grid{padding:0 16px 4px}
-          .sv-watch__card{scroll-snap-align:start}
-        }
-        @media (max-width:820px){.sv-watch{padding:16px 0 18px}.sv-watch__inner{max-width:none;padding:0}.sv-watch__head{padding:0 16px;align-items:center;gap:10px}.sv-watch__head h2{font-size:1.05rem;white-space:nowrap}.sv-watch__more{padding:7px 10px;font-size:.75rem}.sv-watch__grid{gap:10px;padding:0 16px 4px}.sv-watch__card{flex-basis:132px;width:132px;height:auto}}
+        @keyframes sv-watch-marq{from{transform:translateX(0)}to{transform:translateX(-25%)}}
+        @media (max-width:820px){.sv-watch{padding:16px 0 18px}.sv-watch__inner{max-width:none;padding:0}.sv-watch__head{padding:0 16px;align-items:center;gap:10px}.sv-watch__head h2{font-size:1.05rem;white-space:nowrap}.sv-watch__more{padding:7px 10px;font-size:.75rem}.sv-watch__card{flex-basis:132px;width:132px;height:auto}}
         @media (prefers-reduced-motion:reduce){
           .sv-watch__band{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
           .sv-watch__band::-webkit-scrollbar{display:none}
@@ -593,6 +589,7 @@
         .sv7-nordic__cta:hover,.sv8-cuba__cta:hover{background:#e0b02a}
         .sv8-cuba{background:#f4f6f9;padding:48px 0;text-align:center}
         .sv8-cuba__mark{color:#b8860b;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.42em;font-size:clamp(1.05rem,3.4vw,1.6rem);text-indent:.42em}
+        .sv8-cuba__bar{display:inline-block;width:.72em;height:2px;margin:0 .15em .16em;background:currentColor;vertical-align:middle;letter-spacing:0}
         .sv8-cuba__h{color:#0e1a2b;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(1.7rem,4vw,2.6rem);margin:.3em 0 0}
         .sv8-cuba__sub{color:#44506a;font-size:1.05rem;line-height:1.65;max-width:620px;margin:12px auto 0}
         .sv8-cuba__sub strong{color:#0e1a2b}
@@ -657,9 +654,15 @@
           .sv2-mobilebar__btn{background:#c9a227;color:#0e1a2b;font-weight:800;padding:13px 22px;border-radius:999px;text-decoration:none;white-space:nowrap}
           body{padding-bottom:64px}
         }
+        @media (max-width:600px){
+          .sv2-bundle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+          .sv2-bundle{min-width:0;width:auto;flex:none;box-sizing:border-box;padding:10px 4px;border-radius:14px}
+          .sv2-bundle__price{font-size:1.15rem}
+          .sv2-bundle__label{font-size:.72rem}
+          .sv2-bundle__save{margin-top:4px;font-size:.56rem;letter-spacing:0;line-height:1.25;padding:2px 4px;white-space:normal;max-width:100%}
+        }
         @media (max-width:380px){
           .sv2-hero__title{font-size:2.5rem}
-          .sv2-bundle{flex:1 1 44%}
         }
       </style>
 
@@ -884,9 +887,59 @@
             <div class="sv-ig__name">@snusvillage.uk <i class="fa-solid fa-circle-check sv-ig__badge"></i></div>
             <div class="sv-ig__stats"><b>2,674</b> followers &middot; <b>96</b> posts &middot; daily offers, new drops &amp; shop life</div>
           </div>
-          <a class="sv-ig__btn" href="https://www.instagram.com/snusvillage.uk" target="_blank" rel="noopener">Follow us</a>
+          <div class="sv-ig__actions">
+            <a class="sv-ig__btn" href="https://www.instagram.com/snusvillage.uk" target="_blank" rel="noopener">Follow us</a>
+            <button type="button" class="sv-ig__btn sv-ig__share" data-ig-share="https://www.instagram.com/snusvillage.uk">
+              <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
+            </button>
+          </div>
         </div>
       </section>
+      <script>
+        (function () {
+          var btn = document.querySelector("[data-ig-share]");
+          if (!btn) return;
+          var url = btn.getAttribute("data-ig-share");
+          function toast(text) {
+            var note = document.createElement("div");
+            note.className = "sv-ig__toast";
+            note.setAttribute("role", "status");
+            note.textContent = text;
+            document.body.appendChild(note);
+            window.setTimeout(function () { note.remove(); }, 1800);
+          }
+          btn.addEventListener("click", function () {
+            var payload = { title: "Snus Village on Instagram", url: url };
+            if (navigator.share) {
+              navigator.share(payload).catch(function (err) {
+                if (err && err.name === "AbortError") return;
+                copy();
+              });
+              return;
+            }
+            copy();
+          });
+          function copy() {
+            var done = function () { toast("Link copied"); };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(done).catch(function () { fallback(); });
+              return;
+            }
+            fallback();
+            function fallback() {
+              var field = document.createElement("textarea");
+              field.value = url;
+              field.setAttribute("readonly", "");
+              field.style.position = "fixed";
+              field.style.left = "-999px";
+              document.body.appendChild(field);
+              field.select();
+              try { document.execCommand("copy"); done(); } catch (e) {}
+              field.remove();
+            }
+          }
+        })();
+      </script>
       <section class="sv-promo-row" aria-label="Films">
         <div class="sv-promo-row__grid">
           <% svPromoVideos.forEach((film) => {
@@ -963,7 +1016,7 @@
         </div>
         <div class="sv-watch__band">
           <div class="sv-watch__track">
-            <% [0, 1].forEach((copy) => { %>
+            <% [0, 1, 2, 3].forEach((copy) => { %>
               <div class="sv-watch__grid"<% if (copy) { %> aria-hidden="true"<% } %>>
                 <% svWatchShorts.forEach((film) => { %>
                   <button type="button" class="sv-watch__card" data-yt="<%= film.id %>"<% if (copy) { %> tabindex="-1"<% } else { %> aria-label="Play <%= film.title %>"<% } %>>
@@ -980,6 +1033,14 @@
             var band = document.querySelector(".sv-watch");
             if (!band || band.dataset.ready) return;
             band.dataset.ready = "1";
+            var strip = band.querySelector(".sv-watch__band");
+            if (strip) {
+              var release = function () { band.classList.remove("is-held"); };
+              strip.addEventListener("pointerdown", function () { band.classList.add("is-held"); });
+              strip.addEventListener("pointerup", release);
+              strip.addEventListener("pointercancel", release);
+              window.addEventListener("pointerup", release);
+            }
             band.addEventListener("click", function (event) {
               var card = event.target.closest("[data-yt]");
               if (!card || card.classList.contains("is-playing")) return;
@@ -1124,7 +1185,7 @@
       %>
 <section class="sv8-cuba" id="cuba">
         <div class="sv2-wrap">
-          <div class="sv8-cuba__mark">CUBA &#10022; NICOTINE POUCHES</div>
+          <div class="sv8-cuba__mark">CUBA <span class="sv8-cuba__bar" aria-hidden="true"></span> NICOTINE POUCHES</div>
           <h2 class="sv8-cuba__h">The Collection</h2>
           <p class="sv8-cuba__sub">All 56 cans — White 10.4mg, Ninja 15.6mg and Black 43mg. <strong>Every can &pound;5.00</strong>, and even less in bundles.</p>
           <div class="sv7-grid">
