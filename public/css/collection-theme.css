@@ -151,3 +151,13 @@ body:has(.collections-page) main { background: #0b1524; }
   .shop-hybrid .ch-inner,
   .shop-hybrid .breadcrumb-inner { width: min(100% - 24px, 1180px); }
 }
+
+.pd2-related-track.shop-hybrid > .pc,
+.shop-brand-products.shop-hybrid > .pc {
+  flex: 0 0 240px;
+  width: 240px;
+  max-width: 240px;
+}
+.sv7-card-wrap > .pc,
+.v4-card-wrap > .pc { width: 100%; }
+.collections-product-row.shop-hybrid { align-items: start; }

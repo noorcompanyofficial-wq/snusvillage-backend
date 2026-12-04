@@ -76,15 +76,10 @@
       <h2>Fresh products from the catalogue</h2>
     </div>
 
-    <div class="collections-product-row">
+    <div class="collections-product-row shop-v2 shop-hybrid">
       <% if (featuredProducts.length) { %>
-        <% featuredProducts.forEach((product) => { %>
-          <a class="collections-product" href="/products/<%= product.slug %>">
-            <img src="<%= product.image %>" alt="<%= product.name %>" />
-            <span><%= product.brand || "Snus Village" %></span>
-            <strong><%= product.name %></strong>
-            <em>£<%= Number(product.discountPrice || product.price || 0).toFixed(2) %></em>
-          </a>
+        <% featuredProducts.forEach((product, productIndex) => { %>
+          <%- include("../partials/shop-card", { p: product, productIndex, isWishlisted: false }) %>
         <% }) %>
       <% } else { %>
         <div class="collections-empty">

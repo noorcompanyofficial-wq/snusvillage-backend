@@ -151,6 +151,33 @@ function displayImage(product, siblings) {
   return (product && product.images && product.images[0]) || "";
 }
 
+function variantPayload(variant, siblings) {
+  const band = bandOf(variant);
+  const price = variant.discountPrice && variant.discountPrice > 0 ? variant.discountPrice : variant.price;
+  return {
+    id: String(variant._id),
+    slug: variant.slug || "",
+    mg: mgNumber(variant),
+    strength: variant.strength || "",
+    strengthKey: band.key,
+    color: band.color,
+    stock: Number(variant.stock || 0),
+    image: displayImage(variant, siblings),
+    name: variant.name || "",
+    price,
+    listPrice: Number(variant.price || 0),
+    nicotine: variant.nicotine || "",
+  };
+}
+
+function prepareCards(products) {
+  return groupProducts(products).map((group) => {
+    const card = group.product;
+    card.mgVariants = group.variants.map((variant) => variantPayload(variant, group.variants));
+    return card;
+  });
+}
+
 function groupProducts(products) {
   const hidden = new Set(EXCLUDE_SLUGS);
   const buckets = new Map();
@@ -185,4 +212,5 @@ module.exports = {
   bandOf,
   displayImage,
   groupProducts,
+  prepareCards,
 };

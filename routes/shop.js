@@ -3,7 +3,7 @@ const router = express.Router();
 const Product = require("../models/Products");
 const SearchAnalytics = require("../models/SearchAnalytics");
 const { sortBrands, mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
-const { groupProducts, EXCLUDE_SLUGS, bandOf, displayImage, mgNumber } = require("../utils/mgGroups");
+const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -151,38 +151,20 @@ router.get("/", async (req, res) => {
       }
     });
 
-    const groups = groupProducts(products);
+    const viewProducts = prepareCards(products);
     const cardBrandCounts = new Map();
     const cardStrengthCounts = new Map();
-    groups.forEach((group) => {
-      const brandName = String(group.product.brand || "").trim();
+    viewProducts.forEach((card) => {
+      const brandName = String(card.brand || "").trim();
       if (brandName) cardBrandCounts.set(brandName, (cardBrandCounts.get(brandName) || 0) + 1);
       const seen = new Set();
-      group.variants.forEach((variant) => {
+      (card.mgVariants || []).forEach((variant) => {
         if (variant.strength && !seen.has(variant.strength)) {
           seen.add(variant.strength);
           cardStrengthCounts.set(variant.strength, (cardStrengthCounts.get(variant.strength) || 0) + 1);
         }
       });
-      group.product.mgVariants = group.variants.map((variant) => {
-        const band = bandOf(variant);
-        const price = variant.discountPrice && variant.discountPrice > 0 ? variant.discountPrice : variant.price;
-        return {
-          id: String(variant._id),
-          slug: variant.slug || "",
-          mg: mgNumber(variant),
-          strength: variant.strength || "",
-          strengthKey: band.key,
-          color: band.color,
-          stock: Number(variant.stock || 0),
-          image: displayImage(variant, group.variants),
-          name: variant.name || "",
-          price,
-          nicotine: variant.nicotine || "",
-        };
-      });
     });
-    const viewProducts = groups.map((group) => group.product);
 
     const facets = {
       brands: sortBrands(Array.from(cardBrandCounts.entries()).map(([name, count]) => ({ name, count })), (b) => b.name),

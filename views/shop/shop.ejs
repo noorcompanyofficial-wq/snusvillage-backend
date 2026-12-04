@@ -184,77 +184,8 @@
         </div>
       <% } else { %>
         <div class="prod-grid-v2" id="prodGrid">
-          <% products.forEach((p, productIndex) => {
-            const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-            const meta = STRENGTH_META[p.strength] || STRENGTH_META["MEDIUM"];
-            const pct = STRENGTH_PCT[meta.key] || 50;
-            const isWishlisted = wishlistIds.includes(String(p._id));
-          %>
-            <% const mgVariants = (p.mgVariants && p.mgVariants.length ? p.mgVariants : [{ id: String(p._id), slug: p.slug || "", mg: Number(String(p.nicotine || "").replace(/[^\d.]/g, "")) || 0, strength: p.strength || "", strengthKey: meta.key, color: meta.color, stock: Number(p.stock || 0), image: (p.images && p.images[0]) || "", name: p.name || "", price: finalPrice, nicotine: p.nicotine || "" }]); %>
-            <% const mgSelected = mgVariants.find((v) => Number(v.stock) > 0) || mgVariants[0]; %>
-            <div class="pc"
-              data-id="<%= mgSelected.id %>"
-              data-mg-card
-              data-brand="<%= (p.brand || '').toLowerCase() %>"
-              data-str="<%= mgSelected.strengthKey || meta.key %>"
-              data-strs="<%= mgVariants.map((v) => v.strengthKey).filter(Boolean).join(' ') %>"
-              data-flavour="<%= (p.flavourTags || []).join(' ') %>"
-              data-format="<%= (p.format || '').toLowerCase() %>"
-              data-price="<%= finalPrice %>"
-              data-name="<%= (p.name || '').toLowerCase() %>"
-              data-seq="<%= productIndex %>"
-              data-created="<%= p.createdAt ? new Date(p.createdAt).getTime() : 0 %>"
-            >
-              <div class="pc-inner">
-                <div class="pc-img-wrap"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>
-                  <div class="pc-badges">
-                    <% if (p.showSaleBadge && p.discountPrice > 0) { %><span class="pc-badge pb-sale">Sale</span><% } %>
-                    <% if (p.isBestSeller) { %><span class="pc-badge pb-best">Best Seller</span><% } %>
-                    <% if (p.isFeatured) { %><span class="pc-badge pb-featured">Featured</span><% } %>
-                  </div>
-                  <div class="pc-wish <%= isWishlisted ? 'on' : '' %>" data-wish-toggle data-product-id="<%= p._id %>">
-                    <i class="<%= isWishlisted ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
-                  </div>
-                  <a class="pc-link" href="/products/<%= mgSelected.slug || p.slug || p._id %>">
-                    <% if (mgSelected.image || (p.images && p.images.length)) { %>
-                      <img src="<%= optimiseImageUrl(mgSelected.image || p.images[0], { width: 320 }) %>" alt="<%= mgSelected.name || p.name %>" loading="lazy">
-                    <% } else { %>
-                      <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
-                    <% } %>
-                  </a>
-                  <div class="pc-str-strip" style="background:<%= meta.color %>;"></div>
-                  <% if (p.stock <= 0) { %><div class="pc-out"><span>Out Of Stock</span></div><% } %>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-brand"><%= p.brand || "" %></div>
-                  <h2 class="pc-name"><a class="pc-link" href="/products/<%= mgSelected.slug || p.slug || p._id %>"><%= p.name %></a></h2>
-                  <% if (mgVariants.length > 1) { %>
-                    <div class="mg-pills<%= mgVariants.length >= 5 ? ' is-scroll' : '' %>" role="group" aria-label="Strength">
-                      <% mgVariants.forEach((v) => { const on = String(v.id) === String(mgSelected.id); const out = Number(v.stock) <= 0; %>
-                        <button type="button" class="mg-pill<%= on ? ' is-on' : '' %><%= out ? ' is-out' : '' %>" style="--mg:<%= v.color %>" data-mg="<%= v.mg %>" <%= out ? "disabled" : "" %>><%= v.mg %></button>
-                      <% }) %>
-                    </div>
-                    <script type="application/json" class="mg-data"><%- JSON.stringify(mgVariants) %></script>
-                  <% } %>
-                  <div class="pc-str-row">
-                    <div class="pc-str-track"><div class="pc-str-fill" style="width:<%= pct %>%;background:<%= meta.color %>;"></div></div>
-                    <span class="pc-str-label" style="color:<%= meta.color %>;"><%= meta.label %></span>
-                  </div>
-                  <div class="pc-foot">
-                    <span class="pc-price">
-                      <% if (p.discountPrice && p.discountPrice > 0) { %><small>&pound;<%= Number(p.price).toFixed(2) %></small><% } %>
-                      &pound;<%= Number(finalPrice).toFixed(2) %>
-                    </span>
-                    <div class="pc-meta"><strong><%= p.nicotine ? p.nicotine + "mg" : "" %></strong>per pouch</div>
-                  </div>
-                </div>
-                <div class="pc-quick">
-                  <button type="button" data-sv-add="<%= mgSelected.id %>" data-sv-name="<%= mgSelected.name || p.name %>" <%= Number(mgSelected.stock) <= 0 ? "disabled" : "" %>>
-                    <%= Number(mgSelected.stock) <= 0 ? "Sold out" : "Add" %>
-                  </button>
-                </div>
-              </div>
-            </div>
+          <% products.forEach((p, productIndex) => { %>
+            <%- include("../partials/shop-card", { p, productIndex, isWishlisted: wishlistIds.includes(String(p._id)) }) %>
           <% }) %>
         </div>
 

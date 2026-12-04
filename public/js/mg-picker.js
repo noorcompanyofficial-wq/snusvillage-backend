@@ -46,7 +46,7 @@
       if (!art) {
         art = document.createElement("span");
         art.className = "sv-art__txt";
-        art.innerHTML = '<span class="sv-art__fl"></span><span class="sv-art__mg"></span>';
+        art.innerHTML = '<span class="sv-art__fl"></span> <span class="sv-art__mg"></span>';
         link.insertBefore(art, link.firstChild);
       }
       const flavour = String(variant.name || "Snus").split(" - ").pop();
@@ -68,7 +68,11 @@
     const meta = card.querySelector(".pc-meta strong");
     if (meta) meta.textContent = variant.mg + "mg";
     const price = card.querySelector(".pc-price");
-    if (price && variant.price != null) price.textContent = "£" + Number(variant.price).toFixed(2);
+    if (price && variant.price != null) {
+      const shown = Number(variant.price);
+      const list = Number(variant.listPrice || 0);
+      price.innerHTML = (list > shown ? "<small>£" + list.toFixed(2) + "</small>" : "") + "£" + shown.toFixed(2);
+    }
     const add = card.querySelector("[data-sv-add]");
     if (add) {
       add.setAttribute("data-sv-add", variant.id);

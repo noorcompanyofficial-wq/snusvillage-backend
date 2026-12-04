@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
+const { prepareCards } = require("../utils/mgGroups");
 
 function requireLogin(req, res) {
   if (req.session?.user?._id) return true;
@@ -20,7 +21,7 @@ router.get("/", async (req, res, next) => {
     if (!requireLogin(req, res)) return;
 
     const user = await User.findById(req.session.user._id).populate("wishlist").lean();
-    const products = (user?.wishlist || []).filter(Boolean);
+    const products = prepareCards((user?.wishlist || []).filter(Boolean));
 
     res.render("wishlist/wishlist", {
       title: "Your Wishlist | Snus Village",

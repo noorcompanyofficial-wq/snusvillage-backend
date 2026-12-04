@@ -7,7 +7,7 @@
     "EXTREME": { label: "Extreme", color: "#7f1d1d" },
   };
 %>
-<div class="shop-v2">
+<div class="shop-v2 shop-hybrid">
   <div class="coll-hero">
     <div class="ch-inner">
       <div class="ch-text">
@@ -33,46 +33,8 @@
       </div>
     <% } else { %>
       <div class="prod-grid-v2" id="prodGrid">
-        <% products.forEach((p) => {
-          const finalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-          const meta = STRENGTH_META[p.strength] || STRENGTH_META["MEDIUM"];
-        %>
-          <div class="pc">
-            <div class="pc-inner">
-              <div class="pc-img-wrap">
-                <div class="pc-wish on" data-wish-toggle data-product-id="<%= p._id %>"><i class="fa-solid fa-heart"></i></div>
-                <a href="/products/<%= p.slug || p._id %>">
-                  <% if (p.images && p.images.length) { %>
-                    <img src="<%= optimiseImageUrl(p.images[0], { width: 320 }) %>" alt="<%= p.name %>" loading="lazy">
-                  <% } else { %>
-                    <span style="color:var(--shop-mu);font-size:11px;">No Image</span>
-                  <% } %>
-                </a>
-                <div class="pc-str-strip" style="background:<%= meta.color %>;"></div>
-                <% if (p.stock <= 0) { %><div class="pc-out"><span>Out Of Stock</span></div><% } %>
-              </div>
-              <div class="pc-body">
-                <div class="pc-brand"><%= p.brand || "" %></div>
-                <h2 class="pc-name"><a href="/products/<%= p.slug || p._id %>"><%= p.name %></a></h2>
-                <div class="pc-str-row">
-                  <div class="pc-str-track"><div class="pc-str-fill" style="width:70%;background:<%= meta.color %>;"></div></div>
-                  <span class="pc-str-label" style="color:<%= meta.color %>;"><%= meta.label %></span>
-                </div>
-                <div class="pc-foot">
-                  <span class="pc-price">
-                    <% if (p.discountPrice && p.discountPrice > 0) { %><small>&pound;<%= Number(p.price).toFixed(2) %></small><% } %>
-                    &pound;<%= Number(finalPrice).toFixed(2) %>
-                  </span>
-                  <div class="pc-meta"><strong><%= p.nicotine ? p.nicotine + "mg" : "" %></strong>per pouch</div>
-                </div>
-              </div>
-              <div class="pc-quick">
-                <button type="button" data-quick-add data-product-id="<%= p._id %>" data-product-name="<%= p.name %>" <%= p.stock <= 0 ? "disabled" : "" %>>
-                  <i class="fa-solid fa-bag-shopping"></i> <%= p.stock <= 0 ? "Out Of Stock" : "Quick Add" %>
-                </button>
-              </div>
-            </div>
-          </div>
+        <% products.forEach((p, productIndex) => { %>
+          <%- include("../partials/shop-card", { p, productIndex, isWishlisted: true }) %>
         <% }) %>
       </div>
     <% } %>

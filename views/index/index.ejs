@@ -71,6 +71,8 @@
 <noscript><link rel="stylesheet" href="/css/footer.css?v=iconcentre-20261203" /></noscript>
     <link rel="stylesheet" href="/css/browser-fixes.css?v=safari-20260611" />
     <link rel="stylesheet" href="/css/mobile-audit.css?v=20261204" />
+    <link rel="stylesheet" href="/css/shop.css?v=shared-card-20261204" />
+    <link rel="stylesheet" href="/css/collection-theme.css?v=hybrid-20261204" />
     <link rel="stylesheet" href="/css/mg-pills.css?v=20261204" />
       <style>
       .sv31-cats{padding:64px 0 8px}
@@ -918,26 +920,8 @@
           <p class="sv33-pick" data-svmg-empty hidden role="status">Pick a strength</p>
           <div class="sv36-grid sv33-sample" data-svmg-sample>
             <% sv33Keys.forEach((k) => { const p = sv33Groups[k][0]; const mxFinalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price; const mxSc = v4sc(p.strength); %>
-            <div class="v4-card-wrap sv33-card" data-svmg-sample-item hidden><a class="v4-product-card" href="/products/<%= p.slug || p._id %>">
-              <div class="v4-product-card__img"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>
-                <span class="v4-badge v4-badge--<%= mxSc %>"><%= p.strength || 'Medium' %></span>
-                <% if (p.images && p.images.length) { %>
-                  <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
-                <% } else { %>
-                  <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
-                <% } %>
-                <div class="v4-sbar v4-sbar--<%= mxSc %>"></div>
-              </div>
-              <div class="v4-product-card__body">
-                <div class="v4-product-card__brand"><%= p.brand || 'Snus Village' %></div>
-                <div class="v4-product-card__name"><%= p.name %></div>
-                <div class="v4-product-card__foot">
-                  <div class="v4-product-card__price">&pound;<%= Number(mxFinalPrice || 0).toFixed(2) %></div>
-                  <span class="v4-product-card__btn">View</span>
-                </div>
-              </div>
-            </a>
-            <button type="button" class="v4-add" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
+            <div class="v4-card-wrap sv33-card shop-v2 shop-hybrid" data-svmg-sample-item hidden>
+              <%- include("../partials/shop-card", { p, productIndex: 0, isWishlisted: false }) %>
             </div>
             <% }); %>
           </div>
@@ -950,27 +934,9 @@
                   const mxFinalPrice = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
                   const mxSc = v4sc(p.strength);
                 %>
-                <div class="v4-card-wrap sv33-card"><a class="v4-product-card" href="/products/<%= p.slug || p._id %>">
-                  <div class="v4-product-card__img"<% if (!p.images || !p.images.length) { %> style="background:<%= artTint(p) %>"<% } %>>
-                    <span class="v4-badge v4-badge--<%= mxSc %>"><%= p.strength || 'Medium' %></span>
-                    <% if (p.images && p.images.length) { %>
-                      <img src="<%= optimiseImageUrl(p.images[0], { width: 400 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" />
-                    <% } else { %>
-                      <span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
-                    <% } %>
-                    <div class="v4-sbar v4-sbar--<%= mxSc %>"></div>
-                  </div>
-                  <div class="v4-product-card__body">
-                    <div class="v4-product-card__brand"><%= p.brand || 'Snus Village' %></div>
-                    <div class="v4-product-card__name"><%= p.name %></div>
-                    <div class="v4-product-card__foot">
-                      <div class="v4-product-card__price">&pound;<%= Number(mxFinalPrice || 0).toFixed(2) %></div>
-                      <span class="v4-product-card__btn">View</span>
-                    </div>
-                  </div>
-                </a>
-                <button type="button" class="v4-add" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
-              </div>
+                <div class="v4-card-wrap sv33-card shop-v2 shop-hybrid">
+                  <%- include("../partials/shop-card", { p, productIndex: 0, isWishlisted: false }) %>
+                </div>
               <% }) %>
             </div>
           </div>
@@ -1019,29 +985,10 @@
           <p class="sv7-nordic__sub">The full Nordic Spirit range, in our shops and hand-delivered across London. <strong>&pound;6.50 a can on nordicspirit.co.uk — &pound;5.00 here</strong>, and even less in bundles.</p>
           <a class="sv-viewall" href="/shop?category=NORDIC%20SPIRIT">View all</a>
           <div class="sv7-grid">
-            <% nordicProducts.slice(0, 8).forEach((p) => { const nImg = p.images && p.images.length ? p.images[0] : null; const dots = nsDots(p.name); const tint = nsTint(p.name); %>
-              <div class="sv7-card-wrap"><a class="sv7-card" href="/products/<%= p.slug || p._id %>">
-                <div class="sv7-card__img" style="background:<%= tint %>">
-                  <span class="sv7-card__formula sv7-card__formula--<%= nsFormula(p.name).toLowerCase() %>"><%= nsFormula(p.name) %></span>
-                  <% if (nImg) { %><img src="<%= optimiseImageUrl(nImg, { width: 500 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" /><% } %>
-                </div>
-                <div class="sv7-card__body">
-                  <% if (dots) { %><div class="sv7-dots" aria-label="<%= dots %> dot strength"><% for (let d = 1; d <= 6; d++) { %><span class="sv7-dot<%= d <= dots ? ' is-on' : '' %>"><%= d === dots ? dots : '' %></span><% } %></div><% } %>
-                  <div class="sv7-card__name"><%= (p.name || '').replace(/^NORDIC SPIRIT\s*-\s*/i, '') %></div>
-                  <div class="sv7-card__price">&pound;5.00</div>
-                  <span class="sv7-card__btn">Shop Now</span>
-                </div>
-              </a>
-              <% if (p.mgVariants && p.mgVariants.length > 1) { %>
-                <div class="mg-pills<%= p.mgVariants.length >= 5 ? " is-scroll" : "" %>">
-                  <% p.mgVariants.forEach((v) => { %>
-                    <% if (Number(v.stock) <= 0) { %><span class="mg-pill is-out" style="--mg:<%= v.color %>"><%= v.mg %></span>
-                    <% } else { %><a class="mg-pill<%= v.current ? " is-on" : "" %>" href="/products/<%= v.slug %>" style="--mg:<%= v.color %>"><%= v.mg %></a><% } %>
-                  <% }) %>
-                </div>
-              <% } %>
-              <button type="button" class="v4-add v4-add--nordic" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
-            </div>
+            <% nordicProducts.slice(0, 8).forEach((p, productIndex) => { %>
+              <div class="shop-v2 shop-hybrid sv7-card-wrap">
+                <%- include("../partials/shop-card", { p, productIndex, isWishlisted: false }) %>
+              </div>
             <% }) %>
           </div>
           <a class="sv7-nordic__cta" href="/shop?category=NORDIC%20SPIRIT">Shop all <%= typeof nordicTotal === "number" && nordicTotal ? nordicTotal : nordicProducts.length %> Nordic Spirit cans <i class="fa-solid fa-arrow-right"></i></a>
@@ -1063,28 +1010,10 @@
           <p class="sv8-cuba__sub">All 56 cans — White 10.4mg, Ninja 15.6mg and Black 43mg. <strong>Every can &pound;5.00</strong>, and even less in bundles.</p>
           <a class="sv-viewall" href="/shop?category=CUBA">View all</a>
           <div class="sv7-grid">
-            <% cubaProducts.slice(0, 8).forEach((p) => { const cImg = p.images && p.images.length ? p.images[0] : null; const line = cubaLine(p.name); const tint = artTint(p); %>
-              <div class="sv7-card-wrap"><a class="sv7-card" href="/products/<%= p.slug || p._id %>">
-                <div class="sv7-card__img"<% if (!cImg) { %> style="background:<%= tint %>"<% } %>>
-                  <span class="sv8-line sv8-line--<%= line.toLowerCase() %>"><%= line %></span>
-                  <% if (cImg) { %><img src="<%= optimiseImageUrl(cImg, { width: 500 }) %>" alt="<%= p.name %>" loading="lazy" decoding="async" /><% } else { %><span class="sv-art__txt"><span class="sv-art__fl"><%= artFlavour(p) %></span><% if (p.nicotine) { %><span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span><% } %>
-                </div>
-                <div class="sv7-card__body">
-                  <div class="sv7-card__name"><%= cubaShort(p.name) %></div>
-                  <div class="sv7-card__price">&pound;5.00<% if (p.nicotine) { %> &middot; <%= p.nicotine %> mg<% } %></div>
-                  <span class="sv8-card__btn">Shop Now</span>
-                </div>
-              </a>
-              <% if (p.mgVariants && p.mgVariants.length > 1) { %>
-                <div class="mg-pills<%= p.mgVariants.length >= 5 ? " is-scroll" : "" %>">
-                  <% p.mgVariants.forEach((v) => { %>
-                    <% if (Number(v.stock) <= 0) { %><span class="mg-pill is-out" style="--mg:<%= v.color %>"><%= v.mg %></span>
-                    <% } else { %><a class="mg-pill<%= v.current ? " is-on" : "" %>" href="/products/<%= v.slug %>" style="--mg:<%= v.color %>"><%= v.mg %></a><% } %>
-                  <% }) %>
-                </div>
-              <% } %>
-              <button type="button" class="v4-add v4-add--nordic" data-sv-add="<%= p._id %>" data-sv-name="<%= p.name %>"><i class="fa-solid fa-bag-shopping"></i> Add</button>
-            </div>
+            <% cubaProducts.slice(0, 8).forEach((p, productIndex) => { %>
+              <div class="shop-v2 shop-hybrid sv7-card-wrap">
+                <%- include("../partials/shop-card", { p, productIndex, isWishlisted: false }) %>
+              </div>
             <% }) %>
           </div>
           <a class="sv8-cuba__cta" href="/shop?category=CUBA">Shop all <%= typeof cubaTotal === "number" && cubaTotal ? cubaTotal : cubaProducts.length %> Cuba cans <i class="fa-solid fa-arrow-right"></i></a>
@@ -1197,6 +1126,7 @@
 
     <%- include("../partials/footer") %>
 
+    <script src="/js/mg-picker.js?v=shared-card-20261204" defer></script>
     <script src="/js/landing.js" defer></script>
     <script src="/js/mobile-audit.js?v=20261204" defer></script>
 
@@ -1565,6 +1495,8 @@
             total += unit * qty;
             count += qty;
             var name = (it.product && it.product.name) || "Can";
+            var mg = String((it.product && it.product.nicotine) || "").replace(/mg/ig, "").trim();
+            if (mg && !new RegExp(mg + "\\s*mg", "i").test(name)) name += " · " + mg + "mg";
             return '<div class="sv-drawer__row"><div><div class="sv-drawer__name">' + name.replace(/[&<>]/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]; }) + '</div><div class="sv-drawer__meta">Qty ' + qty + '</div></div><div class="sv-drawer__meta">' + money(unit * qty) + '</div></div>';
           }).join("");
         }

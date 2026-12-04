@@ -106,8 +106,8 @@
       />
     <% } %>
 
-    <% if (isShopPage || isCollectionPage || isWishlistPage) { %>
-      <link rel="stylesheet" href="/css/shop.css?v=brand-rows-20261204" />
+    <% if (isShopPage || isCollectionPage || isWishlistPage || isProductPage) { %>
+      <link rel="stylesheet" href="/css/shop.css?v=shared-card-20261204" />
       <link rel="stylesheet" href="/css/collection-theme.css?v=hybrid-20261204" />
       <link rel="stylesheet" href="/css/brands.css" />
       <link rel="stylesheet" href="/css/collections.css" />
@@ -230,15 +230,18 @@
     <% if (typeof currentPath === "undefined" || currentPath !== "/cart") { %>
       <%- include("../partials/cart") %>
     <% } %>
+    <% if (isProductPage || isWishlistPage || isCollectionPage) { %>
+      <%- include("../partials/side-cart") %>
+    <% } %>
 
     <script src="/js/main.js?v=mobile-audit-20261204" defer></script>
     <script src="/js/mobile-audit.js?v=20261204" defer></script>
 
     <% if (isShopPage || isCollectionPage || isWishlistPage) { %>
-      <script src="/js/shop.js?v=brand-rows-20261204" defer></script>
+      <script src="/js/shop.js?v=shared-card-20261204" defer></script>
     <% } %>
-    <% if (isShopPage || isProductPage || isWishlistPage) { %>
-      <script src="/js/mg-picker.js?v=nordic-pack-20261204" defer></script>
+    <% if (isShopPage || isProductPage || isWishlistPage || isCollectionPage) { %>
+      <script src="/js/mg-picker.js?v=shared-card-20261204" defer></script>
     <% } %>
 
     <% if (!isCartPage) { %>

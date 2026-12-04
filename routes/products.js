@@ -5,7 +5,7 @@ const Review = require("../models/Review");
 const Order = require("../models/order");
 const mongoose = require("mongoose");
 const { isAuth } = require("../middleware/authMiddleware");
-const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage } = require("../utils/mgGroups");
+const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage, prepareCards } = require("../utils/mgGroups");
 
 const STRENGTH_ORDER = ["LOW", "MEDIUM", "STRONG", "X-STRONG", "EXTREME"];
 
@@ -113,8 +113,10 @@ router.get("/:id", async (req, res) => {
       isActive: { $ne: false },
     })
       .sort({ isBestSeller: -1, isFeatured: -1, updatedAt: -1 })
-      .limit(10)
+      .limit(24)
       .lean();
+    const currentKey = groupKey(product);
+    const relatedCards = prepareCards(related.filter((item) => groupKey(item) !== currentKey)).slice(0, 8);
 
     const reviews = await Review.find({ product: product._id }).sort({ createdAt: -1 }).limit(50).lean();
 
@@ -184,7 +186,7 @@ router.get("/:id", async (req, res) => {
       schema,
       product,
       mgVariants,
-      related,
+      related: relatedCards,
       reviews,
       reviewStats,
       canReview,
