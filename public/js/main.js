@@ -233,25 +233,6 @@ document.addEventListener("click", () => {
   navUser?.classList.remove("active");
 });
 
-// MOBILE MEGA MENUS
-document.querySelectorAll(".nav-mega-item").forEach((item) => {
-  const link = item.querySelector(":scope > a");
-
-  link?.addEventListener("click", (event) => {
-    if (window.innerWidth > 900) return;
-
-    const isOpen = item.classList.contains("is-open");
-
-    if (!isOpen) {
-      event.preventDefault();
-      document.querySelectorAll(".nav-mega-item.is-open").forEach((openItem) => {
-        if (openItem !== item) openItem.classList.remove("is-open");
-      });
-      item.classList.add("is-open");
-    }
-  });
-});
-
 /* Navbar Scroll */
 window.addEventListener("scroll", () => {
   if (window.scrollY > 0) {
