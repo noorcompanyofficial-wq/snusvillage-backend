@@ -7,10 +7,10 @@
   var mq = window.matchMedia("(max-width: 768px)");
   var CAP = 8;
   var bands = [
-    { label: "Low", test: function (n) { return n < 10; } },
-    { label: "Medium", test: function (n) { return n >= 10 && n < 20; } },
-    { label: "Strong", test: function (n) { return n >= 20 && n < 35; } },
-    { label: "Extra strong", test: function (n) { return n >= 35; } },
+    { label: "Light", test: function (n) { return n <= 6; } },
+    { label: "Normal", test: function (n) { return n > 6 && n < 12; } },
+    { label: "Strong", test: function (n) { return n >= 12 && n <= 20; } },
+    { label: "Extra strong", test: function (n) { return n > 20; } },
   ];
 
   var groups = [];

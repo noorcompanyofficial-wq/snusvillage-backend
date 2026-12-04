@@ -4,6 +4,7 @@ const Product = require("../models/Products");
 const SearchAnalytics = require("../models/SearchAnalytics");
 const { sortBrands, mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
 const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
+const { TIERS } = require("../utils/strength");
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -62,7 +63,7 @@ function getFlavourTags(product) {
   return FLAVOUR_PILLS.filter((pill) => pill.keywords.some((kw) => haystack.includes(kw))).map((pill) => pill.key);
 }
 
-const STRENGTHS = ["LOW", "MEDIUM", "STRONG", "X-STRONG", "EXTREME"];
+const STRENGTHS = TIERS.map((tier) => tier.id);
 const FORMATS = ["All White", "Original", "Slim", "Mini"];
 
 router.get("/", async (req, res) => {
@@ -159,16 +160,25 @@ router.get("/", async (req, res) => {
       if (brandName) cardBrandCounts.set(brandName, (cardBrandCounts.get(brandName) || 0) + 1);
       const seen = new Set();
       (card.mgVariants || []).forEach((variant) => {
-        if (variant.strength && !seen.has(variant.strength)) {
-          seen.add(variant.strength);
-          cardStrengthCounts.set(variant.strength, (cardStrengthCounts.get(variant.strength) || 0) + 1);
+        const id = variant.strengthKey;
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          cardStrengthCounts.set(id, (cardStrengthCounts.get(id) || 0) + 1);
         }
       });
     });
 
     const facets = {
       brands: sortBrands(Array.from(cardBrandCounts.entries()).map(([name, count]) => ({ name, count })), (b) => b.name),
-      strengths: STRENGTHS.filter((s) => cardStrengthCounts.has(s)).map((name) => ({ name, count: cardStrengthCounts.get(name) })),
+      strengths: TIERS.filter((tier) => cardStrengthCounts.has(tier.id)).map((tier) => ({
+        id: tier.id,
+        name: tier.id,
+        label: tier.label,
+        range: tier.range,
+        color: tier.color,
+        bar: tier.bar,
+        count: cardStrengthCounts.get(tier.id),
+      })),
       flavours: FLAVOUR_PILLS.filter((pill) => flavourCounts.has(pill.key)).map((pill) => ({ ...pill, count: flavourCounts.get(pill.key) })),
       formats: FORMATS.filter((f) => formatCounts.has(f)).map((name) => ({ name, count: formatCounts.get(name) })),
     };

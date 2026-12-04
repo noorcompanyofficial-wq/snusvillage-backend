@@ -5,9 +5,8 @@ const Review = require("../models/Review");
 const Order = require("../models/order");
 const mongoose = require("mongoose");
 const { isAuth } = require("../middleware/authMiddleware");
-const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage, prepareCards } = require("../utils/mgGroups");
-
-const STRENGTH_ORDER = ["LOW", "MEDIUM", "STRONG", "X-STRONG", "EXTREME"];
+const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage, prepareCards, displayName, displayBrand } = require("../utils/mgGroups");
+const { tierOf } = require("../utils/strength");
 
 function cleanText(value) {
   return String(value || "")
@@ -46,7 +45,7 @@ function buildProductSeo(product) {
   const name = cleanText(product.name);
   const brand = cleanText(product.brand || "Snus Village");
   const flavour = cleanText(product.flavour);
-  const strength = cleanText(product.strength);
+  const strength = cleanText(tierOf(product).label);
   const nicotine = cleanText(product.nicotine);
   const category = cleanText(product.category || "nicotine pouch");
 
@@ -88,6 +87,8 @@ router.get("/:id", async (req, res) => {
     }
 
     applyOfficialImage(product);
+    product.name = displayName(product.name, product.brand);
+    product.brand = displayBrand(product.brand);
 
     const sameBrand = await Product.find({
       brand: product.brand,
@@ -146,8 +147,7 @@ router.get("/:id", async (req, res) => {
       }
     }
 
-    const strengthIndex = Math.max(STRENGTH_ORDER.indexOf(product.strength), 0);
-    const strengthPosition = strengthIndex * 20 + 10; // centre of that fifth of the spectrum
+    const tier = tierOf(product);
 
     const isWishlisted = (req.session?.user?.wishlist || []).some(
       (id) => String(id) === String(product._id)
@@ -191,7 +191,7 @@ router.get("/:id", async (req, res) => {
       reviewStats,
       canReview,
       alreadyReviewed,
-      strengthPosition,
+      strengthLabel: tier.label,
       isWishlisted,
       standardShippingFee: Number(process.env.STANDARD_SHIPPING_FEE || 1.99),
       nextDayShippingFee: Number(process.env.NEXT_DAY_SHIPPING_FEE || 4.99),

@@ -1964,12 +1964,15 @@ body {
 .shop-v2 .prod-grid-v2.is-filtering { opacity: 0.45; pointer-events: none; transition: opacity 0.15s ease; }
 .shop-v2 .prod-grid-v2.list-view { grid-template-columns: 1fr; gap: 10px; }
 
-.shop-v2 .pc { border: 1.5px solid var(--shop-bdr); border-radius: 14px; overflow: hidden; background: #fff; transition: box-shadow 0.15s, transform 0.15s; position: relative; }
+.shop-v2 .pc { border: 1.5px solid var(--shop-bdr); border-radius: 14px; overflow: hidden; background: #fff; transition: box-shadow 0.15s, transform 0.15s; position: relative; display: flex; flex-direction: column; height: 100%; }
+.shop-v2 .pc-inner { display: flex; flex-direction: column; flex: 1 1 auto; height: 100%; }
 .shop-v2 .pc:hover { box-shadow: 0 8px 28px rgba(7,18,37,0.1); transform: translateY(-2px); }
 .shop-v2 .pc:hover .pc-quick { opacity: 1; transform: translateY(0); }
 .shop-v2 .pc-img-wrap { background: var(--shop-off); height: 180px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-.shop-v2 .pc-img-wrap img { height: 145px; object-fit: contain; transition: transform 0.3s; }
+.shop-v2 .pc-img-wrap img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; transition: transform 0.3s; }
+.shop-v2 .pc-img-wrap img.is-loose { transform: scale(1.22); }
 .shop-v2 .pc:hover .pc-img-wrap img { transform: scale(1.06); }
+.shop-v2 .pc:hover .pc-img-wrap img.is-loose { transform: scale(1.28); }
 .shop-v2 .pc-str-strip { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; }
 .shop-v2 .pc-badges { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
 .shop-v2 .pc-badge { font-size: 8px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 5px; }
@@ -1985,7 +1988,10 @@ body {
 .shop-v2 .pc-quick button:disabled { background: var(--shop-mu); cursor: not-allowed; }
 .shop-v2 .pc-body { padding: 13px 14px; }
 .shop-v2 .pc-brand { font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--shop-red); margin-bottom: 3px; }
-.shop-v2 .pc-name { font-size: 14px; font-weight: 700; color: var(--shop-navy); margin-bottom: 9px; line-height: 1.25; }
+.shop-v2 .pc-name, .shop-v2 .pc-name a { font-size: 14px; font-weight: 700; color: var(--shop-navy); margin-bottom: 9px; line-height: 1.25; text-transform: uppercase; }
+.shop-v2 .pc-body { display: flex; flex-direction: column; }
+.shop-v2 .pc-pills { min-height: 34px; }
+.shop-v2 .pc-foot { margin-top: auto; }
 .shop-v2 .pc-str-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
 .shop-v2 .pc-str-track { flex: 1; height: 4px; background: rgba(7,18,37,0.06); border-radius: 999px; overflow: hidden; }
 .shop-v2 .pc-str-fill { height: 100%; border-radius: 999px; }

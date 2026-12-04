@@ -9,8 +9,10 @@
   const freeDeliveryThreshold = Number((typeof storeSettings !== "undefined" && storeSettings?.freeDeliveryThreshold) || 10);
   const bundleQuantities = [1, 3, 5, 10].filter((qty) => qty <= Math.max(Number(product.stock || 0), 1));
 
-  const STRENGTH_CLASS = { "LOW": "low", "MEDIUM": "medium", "STRONG": "strong", "X-STRONG": "xstrong", "EXTREME": "extreme" };
-  const strengthClass = STRENGTH_CLASS[product.strength] || "medium";
+  const productTier = (typeof tierOf === "function")
+    ? tierOf(product)
+    : { id: "normal", label: "Normal", pct: 50, color: "#3b82f6" };
+  const strengthClass = productTier.id;
 
   const fullStars = Math.floor(reviewStats.average);
   const hasHalfStar = reviewStats.average - fullStars >= 0.25 && reviewStats.average - fullStars < 0.75;
@@ -139,14 +141,14 @@
         <div class="pd2-str-block">
           <div class="pd2-str-head">
             <span class="pd2-str-label">Strength</span>
-            <span class="pd2-str-value"><%= product.strength || "Medium" %></span>
+            <span class="pd2-str-value" style="color:<%= productTier.color %>"><%= productTier.label %></span>
           </div>
           <div class="pd2-str-track">
-            <div class="pd2-str-fill" style="width:<%= strengthPosition %>%;"></div>
-            <div class="pd2-str-marker" style="left:<%= strengthPosition %>%;"></div>
+            <div class="pd2-str-fill" style="width:<%= productTier.pct %>%;background:<%= productTier.color %>;"></div>
+            <div class="pd2-str-marker" style="left:<%= productTier.pct %>%;"></div>
           </div>
           <div class="pd2-str-scale">
-            <span>Light</span><span>Medium</span><span>Strong</span><span>X-Strong</span><span>Extreme</span>
+            <span>Light</span><span>Normal</span><span>Strong</span><span>Extra strong</span>
           </div>
           <div class="pd2-str-specs">
             <div class="pd2-str-spec"><div class="pd2-str-spec-label">Nicotine</div><div class="pd2-str-spec-val"><%= product.nicotine || "N/A" %> <span class="pd2-str-spec-unit">mg</span></div></div>
@@ -170,7 +172,7 @@
 
         <div class="pd2-stock-row">
           <span class="pd2-sdot <%= inStock ? 'pd2-s-ok' : 'pd2-s-out' %>"></span>
-          <span class="pd2-stock-text" style="color:<%= inStock ? 'var(--pd2-grn)' : '#dc2626' %>;"><%= inStock ? "In stock" : "Out of stock" %></span>
+          <span class="pd2-stock-text" style="color:<%= inStock ? 'var(--pd2-grn)' : '#dc2626' %>;"><%= inStock ? "In stock" : "Sold out" %></span>
           <span class="pd2-stock-where">Online &middot; Edgware Road Click &amp; Collect</span>
         </div>
 
@@ -213,8 +215,8 @@
               <input type="number" id="pdQuantity" value="1" min="1" max="<%= product.stock %>">
               <button type="button" data-qty-inc>+</button>
             </div>
-            <button class="pd2-add-cart add-cart" id="pdAddBtn" data-id="<%= product._id %>" data-quantity-input="#pdQuantity">
-              <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+            <button class="pd2-add-cart add-cart" id="pdAddBtn" data-id="<%= product._id %>" data-quantity-input="#pdQuantity" <%= inStock ? "" : "disabled" %>>
+              <% if (inStock) { %><i class="fa-solid fa-cart-shopping"></i> Add to Cart<% } else { %>Sold out<% } %>
             </button>
           </div>
 
@@ -360,16 +362,15 @@
       </div>
 
       <div class="pd2-sg-spectrum">
-        <div class="pd2-sg-marker" style="left:<%= strengthPosition %>%;"></div>
-        <div class="pd2-sg-marker-label" style="left:<%= strengthPosition %>%;">You are here</div>
+        <div class="pd2-sg-marker" style="left:<%= productTier.pct %>%;"></div>
+        <div class="pd2-sg-marker-label" style="left:<%= productTier.pct %>%;">You are here</div>
       </div>
 
       <div class="pd2-sg-levels">
-        <div class="pd2-sg-lvl pd2-sg-1 <%= strengthClass === 'low' ? 'is-current' : '' %>"><div class="pd2-sg-num">1</div><div class="pd2-sg-name">Light</div><div class="pd2-sg-mg">Under 6mg</div><% if (strengthClass === 'low') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
-        <div class="pd2-sg-lvl pd2-sg-2 <%= strengthClass === 'medium' ? 'is-current' : '' %>"><div class="pd2-sg-num">2</div><div class="pd2-sg-name">Medium</div><div class="pd2-sg-mg">6&ndash;12mg</div><% if (strengthClass === 'medium') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
+        <div class="pd2-sg-lvl pd2-sg-1 <%= strengthClass === 'light' ? 'is-current' : '' %>"><div class="pd2-sg-num">1</div><div class="pd2-sg-name">Light</div><div class="pd2-sg-mg">Up to 6mg</div><% if (strengthClass === 'light') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
+        <div class="pd2-sg-lvl pd2-sg-2 <%= strengthClass === 'normal' ? 'is-current' : '' %>"><div class="pd2-sg-num">2</div><div class="pd2-sg-name">Normal</div><div class="pd2-sg-mg">6&ndash;12mg</div><% if (strengthClass === 'normal') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
         <div class="pd2-sg-lvl pd2-sg-3 <%= strengthClass === 'strong' ? 'is-current' : '' %>"><div class="pd2-sg-num">3</div><div class="pd2-sg-name">Strong</div><div class="pd2-sg-mg">12&ndash;20mg</div><% if (strengthClass === 'strong') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
-        <div class="pd2-sg-lvl pd2-sg-4 <%= strengthClass === 'xstrong' ? 'is-current' : '' %>"><div class="pd2-sg-num">4</div><div class="pd2-sg-name">X-Strong</div><div class="pd2-sg-mg">20&ndash;30mg</div><% if (strengthClass === 'xstrong') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
-        <div class="pd2-sg-lvl pd2-sg-5 <%= strengthClass === 'extreme' ? 'is-current' : '' %>"><div class="pd2-sg-num">5</div><div class="pd2-sg-name">Extreme</div><div class="pd2-sg-mg">30mg+</div><% if (strengthClass === 'extreme') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
+        <div class="pd2-sg-lvl pd2-sg-4 <%= strengthClass === 'extra' ? 'is-current' : '' %>"><div class="pd2-sg-num">4</div><div class="pd2-sg-name">Extra strong</div><div class="pd2-sg-mg">Over 20mg</div><% if (strengthClass === 'extra') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
       </div>
     </div>
 

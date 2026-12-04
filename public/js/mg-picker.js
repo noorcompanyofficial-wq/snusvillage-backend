@@ -34,6 +34,7 @@
         img.style.display = "";
         img.src = variant.image;
         img.alt = variant.name || img.alt;
+        img.classList.toggle("is-loose", /blackberry|nic-?nac|lozenge/i.test(String(variant.image || "") + " " + String(variant.name || "") + " " + String(variant.slug || "")));
       }
       if (wrap) {
         const art = wrap.querySelector(".sv-art__txt");
@@ -60,9 +61,11 @@
       const el = card.querySelector("." + cls);
       if (el) el.style.background = variant.color;
     });
+    const fill = card.querySelector(".pc-str-fill");
+    if (fill && variant.pct) fill.style.width = variant.pct + "%";
     const label = card.querySelector(".pc-str-label");
     if (label) {
-      label.textContent = String(variant.strength || "").replace(/-/g, " ");
+      label.textContent = variant.label || String(variant.strength || "").replace(/-/g, " ");
       label.style.color = variant.color;
     }
     const meta = card.querySelector(".pc-meta strong");
