@@ -1,52 +1,46 @@
-<!-- Verify Register page -->
-<link rel="stylesheet" href="/css/auth.css" />
 <div id="flash-container">
-
   <% if (error && error.length > 0) { %>
     <div class="flash flash-error">
       <span><%= error %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
 
   <% if (success && success.length > 0) { %>
     <div class="flash flash-success">
       <span><%= success %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
-
 </div>
+
 <section class="auth-container">
   <div class="auth-box">
-    <h2>VERIFY CODE</h2>
- <h1>Verify Your Email</h1>
-<form method="POST" action="/auth/verify">
+    <span class="auth-pill">Verify email</span>
+    <h2>Enter your code.</h2>
+    <p class="auth-sub">Type the 6-digit code we emailed you.</p>
+
+    <form class="auth-form" method="POST" action="/auth/verify">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div class="otp-container">
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-    <input maxlength="1" class="otp" />
-  </div>
+      <div class="otp-container">
+        <input maxlength="1" class="otp" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 2" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 3" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 4" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 5" />
+        <input maxlength="1" class="otp" inputmode="numeric" aria-label="Digit 6" />
+      </div>
+      <input type="hidden" name="code" id="code" />
+      <button class="auth-btn" type="submit">Verify</button>
+    </form>
 
-  <input type="hidden" name="code" id="code" />
-  <button class="auth-btn" type="submit">VERIFY</button>
-</form>
-
-<form method="POST" action="/auth/resend-code" id="resendForm">
+    <form method="POST" action="/auth/resend-code" id="resendForm">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <button type="submit" id="resendBtn" class="resend-link">
-    Resend Code
-  </button>
-  <span id="timer"></span>
-</form>
-
+      <button type="submit" id="resendBtn" class="resend-link">Resend code</button>
+      <span id="timer"></span>
+    </form>
   </div>
 </section>
-
 
 <script>
 const inputs = document.querySelectorAll(".otp");

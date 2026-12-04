@@ -1,35 +1,33 @@
-<link rel="stylesheet" href="/css/auth.css" />
-
 <div id="flash-container">
-
   <% if (error && error.length > 0) { %>
     <div class="flash flash-error">
       <span><%= error %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
 
   <% if (success && success.length > 0) { %>
     <div class="flash flash-success">
       <span><%= success %></span>
-      <button class="flash-close" onclick="closeFlash(this)">×</button>
+      <button class="flash-close" onclick="closeFlash(this)" type="button">×</button>
     </div>
   <% } %>
-
 </div>
 
 <section class="auth-container">
   <div class="auth-box">
-    <h2>FORGOT PASSWORD</h2>
+    <span class="auth-pill">Forgot password</span>
+    <h2>We'll send a code.</h2>
+    <p class="auth-sub">Enter the email on your customer account.</p>
 
-    <h1>Forgot Password</h1>
-<form method="POST" action="/auth/forgot">
+    <form class="auth-form" method="POST" action="/auth/forgot">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <div class="input-group">
-        <input type="email" autocomplete="off" name="email" placeholder="Enter your email" required />
+      <div class="field">
+        <label class="field-label" for="forgot-email">Email</label>
+        <input id="forgot-email" type="email" autocomplete="email" name="email" placeholder="you@email.com" required />
       </div>
-
-      <button class="auth-btn">SEND CODE</button>
+      <button class="auth-btn" type="submit">Send code</button>
+      <p class="switch">Remembered it? <a href="/auth/login">Log in</a></p>
     </form>
   </div>
 </section>
