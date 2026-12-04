@@ -1,0 +1,433 @@
+/* Installable app shell. Mobile and standalone only, except the install card
+   and favourites controls, which stay available on desktop too. */
+
+html.sv-cookies-chosen #cookieBanner,
+html.sv-age-pending #cookieBanner,
+html.sv-age-pending #promoPopup,
+html.sv-age-pending [data-sv-promo],
+html.sv-age-pending .promo-popup,
+html.sv-age-pending .sv-install,
+body.age-modal-open #cookieBanner,
+body.age-modal-open #promoPopup,
+body.age-modal-open [data-sv-promo],
+body.age-modal-open .promo-popup,
+body.age-modal-open .sv-install,
+body.sv-cookie-pending #promoPopup,
+body.sv-cookie-pending [data-sv-promo],
+body.sv-cookie-pending .promo-popup,
+body.sv-cookie-pending .sv-install,
+body.sv-promo-open .sv-install {
+  display: none !important;
+}
+
+.cookie-banner {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10040;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  width: min(600px, calc(100% - 24px));
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: #0e1a2b;
+  color: #fff;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.cookie-banner p {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cookie-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.cookie-buttons button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+#acceptCookies {
+  background: #d4a017;
+  color: #0e1a2b;
+}
+
+#rejectCookies {
+  background: #fff;
+  color: #0e1a2b;
+}
+
+.sv-tabbar {
+  display: none;
+}
+
+.sv-install {
+  position: fixed;
+  z-index: 10050;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 12px;
+  width: min(380px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid rgba(212, 160, 23, 0.55);
+  border-radius: 18px;
+  background: #0e1a2b;
+  color: #fff;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.sv-install[hidden] {
+  display: none !important;
+}
+
+.sv-install img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.sv-install__copy strong {
+  display: block;
+  font-size: 15px;
+}
+
+.sv-install__copy p {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sv-install__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+
+.sv-install__actions button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#svInstallAccept {
+  background: #d4a017;
+  color: #0e1a2b;
+}
+
+#svInstallDismiss {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.sv-fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(14, 26, 43, 0.16);
+  border-radius: 999px;
+  background: #fff;
+  color: #0e1a2b;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sv-fav-btn.is-saved {
+  background: #0e1a2b;
+  color: #d4a017;
+  border-color: #0e1a2b;
+}
+
+.sv-fav-btn--icon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 8px 18px rgba(14, 26, 43, 0.18);
+}
+
+.shop-product-card {
+  position: relative;
+}
+
+.pd-buybox .sv-fav-btn {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.sv-fav-page {
+  width: min(1080px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 12px 0 28px;
+}
+
+.sv-fav-page__head p {
+  margin: 0 0 6px;
+  color: #d4a017;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sv-fav-page__head h1 {
+  margin: 0 0 8px;
+  color: #0e1a2b;
+  font-size: 36px;
+}
+
+.sv-fav-page__head span,
+.sv-fav-empty p {
+  color: rgba(14, 26, 43, 0.72);
+  line-height: 1.5;
+}
+
+.sv-fav-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.sv-fav-card {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid rgba(14, 26, 43, 0.1);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.sv-fav-card img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  background: #f4f6fa;
+  border-radius: 12px;
+}
+
+.sv-fav-card h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.sv-fav-card h2 a {
+  color: #0e1a2b;
+  text-decoration: none;
+}
+
+.sv-fav-card p {
+  margin: 0;
+  color: rgba(14, 26, 43, 0.68);
+  font-size: 13px;
+}
+
+.sv-fav-card strong {
+  color: #0e1a2b;
+}
+
+.sv-fav-card__remove {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f6fa;
+  color: #0e1a2b;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sv-fav-empty {
+  padding: 28px 8px 8px;
+}
+
+.sv-fav-empty a,
+.sv-social-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #d4a017;
+  color: #0e1a2b;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sv-social-reel {
+  position: relative;
+}
+
+.sv-social-play {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.sv-tabbar__badge {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 24px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d4a017;
+  color: #0e1a2b;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  body.sv-app {
+    padding-top: 64px !important;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  body.sv-app main {
+    padding-top: 0 !important;
+  }
+
+  .header .navbar,
+  .navbar,
+  .header .nav-container,
+  .nav-container {
+    min-height: 64px !important;
+  }
+
+  .header .logo img,
+  .navbar .logo img,
+  .logo img {
+    width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    max-height: 40px !important;
+  }
+
+  .header .logo small,
+  .logo small {
+    display: none !important;
+  }
+
+  .header .logo strong {
+    font-size: 13px !important;
+  }
+
+  .header .nav-links,
+  #navLinks {
+    top: 64px !important;
+    max-height: calc(100dvh - 64px - 76px - env(safe-area-inset-bottom)) !important;
+  }
+
+  .cookie-banner {
+    bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .cookie-buttons {
+    width: 100%;
+  }
+
+  .cookie-buttons button {
+    flex: 1;
+  }
+
+  .sv-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1200;
+    display: flex;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: #0e1a2b;
+    border-top: 1px solid rgba(212, 160, 23, 0.5);
+  }
+
+  .sv-tabbar__item {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+
+  .sv-tabbar__item i {
+    font-size: 16px;
+  }
+
+  .sv-tabbar__item.is-active {
+    color: #d4a017;
+  }
+
+  .sv-install {
+    left: 12px;
+    right: 12px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+
+  html.sv-standalone .header .header-cart,
+  html.sv-standalone .header .customer-nav,
+  html.sv-standalone .header .customer-nav__link {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .sv-fav-card {
+    grid-template-columns: 72px 1fr;
+  }
+
+  .sv-fav-card__remove {
+    grid-column: 1 / -1;
+  }
+}
