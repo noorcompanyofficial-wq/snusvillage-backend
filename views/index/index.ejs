@@ -112,6 +112,40 @@
       .sv31-mix .v4-product-card__foot{border-top-color:#e6eaf0}
       .sv31-mix .v4-badge{border-radius:999px}
       @media (max-width:640px){.sv33-pill{height:40px}.sv33-row__mg{font-size:1.45rem}}
+      .sv33-m{display:none}
+      @media (max-width:768px){
+        .sv31-mix .sv33-hint,.sv31-mix .sv33-pills,.sv31-mix .sv33-pick,.sv31-mix .sv33-sample,.sv31-mix .sv33-row{display:none !important}
+        .sv33-m{display:block;margin-top:18px}
+        .sv33-m__bar{display:flex;justify-content:flex-start}
+        .sv33-m__btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:#0e1a2b;color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:.82rem;letter-spacing:.04em;cursor:pointer}
+        .sv33-m__badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#d4a017;color:#0e1a2b;font-size:11px;line-height:18px;text-align:center}
+        .sv33-m__chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+        .sv33-m__chip{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#d4a017;color:#0e1a2b;font-family:Montserrat,sans-serif;font-weight:800;font-size:.75rem;padding:5px 10px;cursor:pointer}
+        .sv33-m__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+        .sv33-m__grid .v4-product-card__body{padding:10px 10px 48px}
+        .sv33-m__grid .v4-product-card__name{font-size:.82rem;margin-bottom:6px}
+        .sv33-m__grid .v4-product-card__price{font-size:15px}
+        .sv33-m__grid .v4-product-card__btn{display:none}
+        .sv33-m__grid .v4-add{min-height:32px;padding:0 10px;font-size:11px;right:8px;bottom:8px}
+        .sv33-m__empty{margin:18px 0;color:#5a6a82;font-weight:700;text-align:center}
+        .sv33-m__overlay{display:none;position:fixed;inset:0;background:rgba(7,18,37,.55);z-index:3600}
+        .sv33-m__overlay.is-on{display:block}
+        .sv33-m__panel{position:fixed;left:0;right:0;bottom:0;z-index:3601;display:flex;flex-direction:column;max-height:min(86vh,640px);background:#0e1a2b;color:#fff;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35);transform:translateY(110%);transition:transform .28s ease}
+        .sv33-m__panel.is-on{transform:translateY(0)}
+        .sv33-m__head,.sv33-m__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+        .sv33-m__head{border-bottom:1px solid rgba(184,134,11,.45)}
+        .sv33-m__head h3{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:1rem}
+        .sv33-m__x{border:0;background:transparent;color:#d4a017;font-size:1.7rem;line-height:1;cursor:pointer;padding:0 4px}
+        .sv33-m__body{overflow:auto;padding:6px 16px 12px}
+        .sv33-m__label{margin:14px 0 4px;font-family:Montserrat,sans-serif;font-weight:800;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#d4a017}
+        .sv33-m__tick{display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:700;font-size:.95rem;cursor:pointer}
+        .sv33-m__tick input{appearance:none;width:18px;height:18px;margin:0;border:1.5px solid rgba(212,160,23,.85);border-radius:4px;background:transparent;display:grid;place-items:center}
+        .sv33-m__tick input:checked{background:#d4a017 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'><path d='M1 5.2 4.2 8.5 11 1.2' fill='none' stroke='%230e1a2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/11px 9px no-repeat;border-color:#d4a017}
+        .sv33-m__foot{border-top:1px solid rgba(184,134,11,.45);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+        .sv33-m__clear,.sv33-m__apply{height:44px;border-radius:999px;font-family:Montserrat,sans-serif;font-weight:800;cursor:pointer}
+        .sv33-m__clear{flex:0 0 auto;padding:0 16px;background:transparent;color:#d4a017;border:1px solid rgba(212,160,23,.7)}
+        .sv33-m__apply{flex:1;border:0;background:#d4a017;color:#0e1a2b}
+      }
     </style>
       <style>
       .sv2-bundle.sv35-b1{background:#a63d2f;border-color:#8c3226}
@@ -772,7 +806,7 @@
             <% }); %>
           </div>
           <% sv33Keys.forEach((k) => { %>
-          <div class="sv33-row" id="mg-<%= k.replace('.', '-') %>" hidden>
+          <div class="sv33-row" id="mg-<%= k.replace('.', '-') %>" data-mg="<%= k %>" hidden>
             <div class="sv33-row__head"><span class="sv33-row__mg"><%= k %><small>mg</small></span><span class="sv33-row__sub">per pouch &middot; all brands</span><a class="sv33-row__all" href="/shop?mix=1">Shop all &rarr;</a></div>
             <div class="sv36-grid">
               <% sv33Groups[k].forEach((p) => { %>
@@ -805,8 +839,25 @@
             </div>
           </div>
           <% }); %>
+          <div class="sv33-m" data-sv33m>
+            <div class="sv33-m__bar">
+              <button type="button" class="sv33-m__btn" data-sv33m-open aria-expanded="false">Filters <span class="sv33-m__badge" data-sv33m-badge hidden></span></button>
+            </div>
+            <div class="sv33-m__chips" data-sv33m-chips></div>
+            <div class="sv33-m__grid" data-sv33m-grid></div>
+            <div class="sv33-m__overlay" data-sv33m-overlay></div>
+            <div class="sv33-m__panel" data-sv33m-panel role="dialog" aria-modal="true" aria-label="Filter by strength">
+              <div class="sv33-m__head"><h3>Filters</h3><button type="button" class="sv33-m__x" data-sv33m-close aria-label="Close">&times;</button></div>
+              <div class="sv33-m__body" data-sv33m-body></div>
+              <div class="sv33-m__foot">
+                <button type="button" class="sv33-m__clear" data-sv33m-clear>Clear</button>
+                <button type="button" class="sv33-m__apply" data-sv33m-apply>Apply</button>
+              </div>
+            </div>
+          </div>
           </div>
           <script src="/js/sv-strength-chips.js?v=20261204c"></script>
+          <script src="/js/sv-mix-mobile.js?v=20261204d"></script>
           <% } %>
         </div>
       </section>
