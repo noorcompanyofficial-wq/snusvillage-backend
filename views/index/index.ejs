@@ -128,7 +128,9 @@
       a.sv2-bundle:hover{transform:translateY(-3px)}
     </style>
       <style>
-      .sv36-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+      .sv36-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+      .sv36-group__eye{margin:22px 0 0;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:#b8860b}
+      .sv36-group__gap{height:1px;margin:28px 0 2px;background:rgba(184,134,11,.45)}
       .sv36-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:118px;border-radius:18px;padding:18px 16px;text-decoration:none;overflow:hidden;box-shadow:0 8px 22px rgba(14,26,43,.16);transition:transform .18s ease,box-shadow .18s ease}
       .sv36-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(14,26,43,.24)}
       .sv36-card__txt{display:flex;flex-direction:column;gap:3px;position:relative;z-index:2;min-width:0}
@@ -154,7 +156,21 @@
       .sv42-strip__btn{background:#0e1a2b;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;font-size:.78rem;cursor:pointer;font-family:inherit}
       .sv42-strip__btn:hover{background:#16283f}
       @media (max-width:1020px){.sv36-grid{grid-template-columns:repeat(3,1fr)}}
-      @media (max-width:720px){.sv36-grid{grid-template-columns:repeat(2,1fr)}.sv36-card{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;min-height:0;padding:14px 12px}.sv36-card__ph{width:100%;height:78px;padding:6px}.sv36-card__img{max-height:62px;max-width:120px}.sv36-card__name{font-size:.95rem}.sv36-card__cta{font-size:.64rem;padding:5px 9px}}
+      @media (max-width:720px){
+        .sv36-grid{grid-template-columns:repeat(2,1fr)}
+        .sv36-card{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;min-height:0;padding:14px 12px}
+        .sv36-card__ph{width:100%;height:78px;padding:6px}
+        .sv36-card__img{max-height:62px;max-width:120px}
+        .sv36-card__name{font-size:.95rem}
+        .sv36-card__cta{font-size:.64rem;padding:5px 9px}
+        .sv31-cats .sv36-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+        .sv31-cats .sv36-card{aspect-ratio:1;flex-direction:column-reverse;align-items:center;justify-content:center;gap:5px;padding:7px 4px 6px;border-radius:12px;text-align:center}
+        .sv31-cats .sv36-card__ph{width:86%;height:46%;aspect-ratio:auto;padding:3px;border-radius:8px}
+        .sv31-cats .sv36-card__img{max-width:100%;max-height:100%}
+        .sv31-cats .sv36-card__txt{align-items:center;width:100%;gap:0}
+        .sv31-cats .sv36-card__name{font-size:.62rem;letter-spacing:0;line-height:1.05;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .sv31-cats .sv36-card__sub,.sv31-cats .sv36-card__cta{display:none}
+      }
     </style>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Snus Village" />
@@ -598,8 +614,24 @@
           <div class="sv2-eyebrow">Shop by Category</div>
           <h2 class="sv2-h2">Every brand. Every can &pound;5.</h2>
           <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
+          <%
+            const normBrand = (name) => String(name || '').toUpperCase().replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
+            const lowerOrder = ['WHITE FOX', 'NORDIC SPIRIT', 'UBBS', 'VELO', '77', 'KILLA', 'RUSH', 'HIT', 'NIC NAC'];
+            const strongOrder = ['SIBERIA', 'PABLO', 'CUBA', 'ICEBERG', 'GARANT'];
+            const byBrand = {};
+            brandCategories.forEach((c) => { byBrand[normBrand(c.name)] = c; });
+            const pickBrands = (order) => order.map((name) => byBrand[name]).filter(Boolean);
+            const groupedNames = new Set(lowerOrder.concat(strongOrder));
+            const brandGroups = [
+              { eye: 'Lower strengths', list: pickBrands(lowerOrder) },
+              { eye: 'Stronger strengths', list: pickBrands(strongOrder).concat(brandCategories.filter((c) => !groupedNames.has(normBrand(c.name)))) },
+            ];
+          %>
+          <% brandGroups.forEach((group, gi) => { if (!group.list.length) return; %>
+          <% if (gi) { %><div class="sv36-group__gap" aria-hidden="true"></div><% } %>
+          <p class="sv36-group__eye"><%= group.eye %></p>
           <div class="sv36-grid">
-            <% brandCategories.forEach((c) => {
+            <% group.list.forEach((c) => {
               const cu = String(c.name || '').toUpperCase();
               const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414' };
               const bg = colours[cu] || '#31435c';
@@ -619,6 +651,7 @@
             </a>
             <% }); %>
           </div>
+          <% }); %>
           <% } %>
         </div>
       </section>
