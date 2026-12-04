@@ -24,6 +24,45 @@ function normBrand(name) {
 
 const rank = new Map(BRAND_ORDER.map((name, index) => [name, index]));
 
+function mongoBrandKey(field = "$brand") {
+  return {
+    $toUpper: {
+      $trim: { input: { $ifNull: [field, ""] } },
+    },
+  };
+}
+
+function mongoBrandRank(field = "$brand") {
+  const branches = BRAND_ORDER.map((name, index) => {
+    const key = mongoBrandKey(field);
+    if (name === "UBBS") {
+      return { case: { $in: [key, ["UBBS", "ÜBBS"]] }, then: index };
+    }
+    return { case: { $eq: [key, name] }, then: index };
+  });
+  return { $switch: { branches, default: BRAND_ORDER.length } };
+}
+
+function brandRankOf(name) {
+  const key = normBrand(name);
+  return rank.has(key) ? rank.get(key) : BRAND_ORDER.length;
+}
+
+function sortProducts(products) {
+  return products.slice().sort((a, b) => {
+    const ra = brandRankOf(a && a.brand);
+    const rb = brandRankOf(b && b.brand);
+    if (ra !== rb) return ra - rb;
+    const na = normBrand(a && a.brand);
+    const nb = normBrand(b && b.brand);
+    if (na !== nb) return na.localeCompare(nb);
+    const ca = new Date((a && a.createdAt) || 0).getTime();
+    const cb = new Date((b && b.createdAt) || 0).getTime();
+    if (ca !== cb) return cb - ca;
+    return String((a && a.name) || "").localeCompare(String((b && b.name) || ""));
+  });
+}
+
 function sortBrands(items, nameOf) {
   const getName = typeof nameOf === "function" ? nameOf : (item) => item;
   return items.slice().sort((a, b) => {
@@ -42,4 +81,7 @@ module.exports = {
   BRAND_ORDER,
   normBrand,
   sortBrands,
+  mongoBrandKey,
+  mongoBrandRank,
+  sortProducts,
 };

@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Product = require("../models/Products");
 const SearchAnalytics = require("../models/SearchAnalytics");
-const { sortBrands } = require("../utils/brandOrder");
+const { sortBrands, mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -111,10 +111,12 @@ router.get("/", async (req, res) => {
     if (advancedFilters.length) filter.$and = advancedFilters;
 
     const [products, catalogueProductCount, catalogueBrands] = await Promise.all([
-      Product.find(filter)
-        .select("name slug description strength nicotine price discountPrice images brand flavour format category stock isActive isFeatured isBestSeller showSaleBadge createdAt updatedAt")
-        .sort({ createdAt: -1 })
-        .lean(),
+      Product.aggregate([
+        { $match: filter },
+        { $addFields: { _brandKey: mongoBrandKey(), _brandRank: mongoBrandRank() } },
+        { $sort: { _brandRank: 1, _brandKey: 1, createdAt: -1, name: 1 } },
+        { $project: { _brandKey: 0, _brandRank: 0 } },
+      ]),
       Product.countDocuments({ isActive: { $ne: false }, category: { $not: /^vapes?$/i } }),
       Product.distinct("brand", { isActive: { $ne: false }, category: { $not: /^vapes?$/i } }),
     ]);
