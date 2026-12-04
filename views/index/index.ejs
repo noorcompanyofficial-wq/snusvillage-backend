@@ -639,16 +639,15 @@
               { eye: 'Lower strengths', list: pickBrands(lowerOrder) },
               { eye: 'Stronger strengths', list: pickBrands(strongOrder).concat(brandCategories.filter((c) => !groupedNames.has(normBrand(c.name)))) },
             ];
-            // Drop files in public/videos/, then set ready: true. Until then the frames stay posters and request nothing.
             const sideBanners = [
-              { src: "/videos/side-left.mp4", caption: "Product video", side: "left", ready: false },
-              { src: "/videos/side-right.mp4", caption: "How to use", side: "right", ready: false },
+              { src: "/videos/side.mp4", poster: "/videos/side-poster.jpg", caption: "Product video", side: "left", ready: true },
+              { src: "/videos/side.mp4", poster: "/videos/side-poster.jpg", caption: "How to use", side: "right", ready: true },
             ];
           %>
           <div class="sv36-stage">
           <% sideBanners.forEach((b) => { %>
           <div class="sv36-side sv36-side--<%= b.side %>" aria-hidden="true">
-            <% if (b.ready) { %><video src="<%= b.src %>" autoplay muted loop playsinline></video><% } else { %>
+            <% if (b.ready) { %><video src="<%= b.src %>" poster="<%= b.poster %>" autoplay muted loop playsinline preload="metadata"></video><% } else { %>
             <span class="sv36-side__poster"><span class="sv36-side__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4a017" d="M9 7.2v9.6l8.2-4.8L9 7.2z"/></svg></span></span>
             <% } %>
             <span class="sv36-side__cap"><%= b.caption %></span>
