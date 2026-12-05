@@ -12,7 +12,8 @@
   const productTier = (typeof tierOf === "function")
     ? tierOf(product)
     : { id: "normal", label: "Normal", pct: 50, color: "#3b82f6" };
-  const strengthClass = productTier.id;
+  const suave = (typeof suaveMarkOf === "function") ? suaveMarkOf(product) : null;
+  const strengthClass = suave ? "suave" : productTier.id;
 
   const fullStars = Math.floor(reviewStats.average);
   const hasHalfStar = reviewStats.average - fullStars >= 0.25 && reviewStats.average - fullStars < 0.75;
@@ -35,9 +36,9 @@
     [/energy/i, '#2563eb'],
     [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
   ];
-  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A' };
   const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
-  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE)\s*/i, '').trim(); return (f || n).toUpperCase(); };
   const descriptionHasNicotineWarning = /this product contains nicotine,?\s*which is addictive/i.test(String(product.description || ""));
 %>
 
@@ -133,12 +134,27 @@
               <% if (Number(v.stock) <= 0) { %>
                 <span class="mg-pill is-out" style="--mg:<%= v.color %>"><%= v.mg %></span>
               <% } else { %>
-                <a class="mg-pill<%= v.current ? " is-on" : "" %>" href="/products/<%= v.slug %>" style="--mg:<%= v.color %>"><%= v.mg %></a>
+                <a class="mg-pill<%= v.current ? " is-on" : "" %>" href="/products/<%= v.slug %>" style="--mg:<%= v.color %>" title="<%= (v.label ? v.label + ' · ' : '') + v.mg %>mg"><%= v.mg %></a>
               <% } %>
             <% }) %>
           </div>
         <% } %>
         <div class="pd2-str-block">
+          <% if (suave) { %>
+          <div class="pd2-str-head">
+            <span class="pd2-str-label">Strength</span>
+            <span class="pd2-str-value" style="color:#b8860b"><%= suave.word %> · <%= suave.dots %> <%= suave.dots === 1 ? "dot" : "dots" %></span>
+          </div>
+          <div class="pd2-str-track">
+            <div class="pd2-str-fill" style="width:<%= suave.pct %>%;background:#DBB067;"></div>
+            <div class="pd2-str-marker" style="left:<%= suave.pct %>%;"></div>
+          </div>
+          <div class="pd2-str-scale">
+            <span class="<%= suave.dots === 1 ? "is-on" : "" %>">Light</span>
+            <span class="<%= suave.dots === 2 ? "is-on" : "" %>">Medium</span>
+            <span class="<%= suave.dots === 3 ? "is-on" : "" %>">Strong</span>
+          </div>
+          <% } else { %>
           <div class="pd2-str-head">
             <span class="pd2-str-label">Strength</span>
             <span class="pd2-str-value" style="color:<%= productTier.color %>"><%= productTier.label %></span>
@@ -150,6 +166,7 @@
           <div class="pd2-str-scale">
             <span>Light</span><span>Normal</span><span>Strong</span><span>Extra strong</span>
           </div>
+          <% } %>
           <div class="pd2-str-specs">
             <div class="pd2-str-spec"><div class="pd2-str-spec-label">Nicotine</div><div class="pd2-str-spec-val"><%= product.nicotine || "N/A" %> <span class="pd2-str-spec-unit">mg</span></div></div>
             <div class="pd2-str-spec"><div class="pd2-str-spec-label">Per Can</div><div class="pd2-str-spec-val"><%= pouchesPerCan %> <span class="pd2-str-spec-unit">pouches</span></div></div>
@@ -182,7 +199,9 @@
           <span class="pd2-price-per">per can</span>
         </div>
 
-        <% if (!descriptionHasNicotineWarning) { %>
+        <% if (suave) { %>
+          <p class="pd2-nicotine-warning">18+ only. This product contains nicotine which is a highly addictive substance.</p>
+        <% } else if (!descriptionHasNicotineWarning) { %>
           <p class="pd2-nicotine-warning">This product contains nicotine, which is addictive.</p>
         <% } %>
 
@@ -268,9 +287,13 @@
           <tr><td>Brand</td><td><%= product.brand || "Snus Village" %></td></tr>
           <% if (product.flavour) { %><tr><td>Flavour</td><td><%= product.flavour %></td></tr><% } %>
           <% if (product.format) { %><tr><td>Format</td><td><%= product.format %></td></tr><% } %>
-          <tr><td>Strength</td><td><%= product.strength %></td></tr>
+          <tr><td>Strength</td><td><%= suave ? suave.word + " · " + suave.dots + (suave.dots === 1 ? " dot" : " dots") : product.strength %></td></tr>
           <tr><td>Nicotine per pouch</td><td><%= product.nicotine %> mg</td></tr>
           <tr><td>Pouches per can</td><td><%= pouchesPerCan %></td></tr>
+          <% if (suave) { %>
+          <tr><td>Net weight</td><td>12g</td></tr>
+          <tr><td>Made in</td><td>United Kingdom</td></tr>
+          <% } %>
           <tr><td>Tobacco content</td><td>None (tobacco-free)</td></tr>
           <tr><td>Minimum age</td><td>18+</td></tr>
           <% if (product.sku) { %><tr><td>SKU</td><td><%= product.sku %></td></tr><% } %>

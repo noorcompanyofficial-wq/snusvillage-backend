@@ -61,6 +61,22 @@ const SIBLING_IMAGE_SLUGS = ["ubbs-menthol-6mg"];
 
 const { tierOf } = require("./strength");
 
+// Suave prints strength as a word plus dots on the lid. The shop filter
+// still uses the site-wide mg tiers (strengthKey); only the label, bar
+// and colour on a Suave card follow this scale.
+const SUAVE_MARKS = {
+  // Bright enough to read on the navy shop cards and on the white product page.
+  9: { word: "Light", dots: 1, label: "Light · 1 dot", color: "#4da3e8", pct: 34 },
+  12: { word: "Medium", dots: 2, label: "Medium · 2 dots", color: "#e0b34a", pct: 67 },
+  14: { word: "Strong", dots: 3, label: "Strong · 3 dots", color: "#f6c453", pct: 100 },
+};
+
+function suaveMark(product) {
+  if (normBrand(product && product.brand) !== "SUAVE") return null;
+  const mg = Math.round(mgNumber(product));
+  return SUAVE_MARKS[mg] || null;
+}
+
 function normBrand(name) {
   return String(name || "")
     .toUpperCase()
@@ -177,6 +193,7 @@ function displayImage(product, siblings) {
 
 function variantPayload(variant, siblings) {
   const band = bandOf(variant);
+  const mark = suaveMark(variant);
   const price = variantPrice(variant);
   return {
     id: String(variant._id),
@@ -184,9 +201,9 @@ function variantPayload(variant, siblings) {
     mg: mgNumber(variant),
     strength: variant.strength || "",
     strengthKey: band.key,
-    color: band.color,
-    label: band.label,
-    pct: band.pct,
+    color: mark ? mark.color : band.color,
+    label: mark ? mark.label : band.label,
+    pct: mark ? mark.pct : band.pct,
     stock: Number(variant.stock || 0),
     image: displayImage(variant, siblings),
     name: displayName(variant.name, variant.brand),
@@ -243,4 +260,5 @@ module.exports = {
   displayImage,
   groupProducts,
   prepareCards,
+  suaveMark,
 };
