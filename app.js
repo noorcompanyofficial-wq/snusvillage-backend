@@ -16,6 +16,7 @@ const { isSecureDeployment } = require("./utils/deployEnv");
 const { BRAND_ORDER, LOWER_STRENGTHS, STRONGER_STRENGTHS, normBrand, sortBrands } = require("./utils/brandOrder");
 const { tierOf, tierById, TIERS } = require("./utils/strength");
 const { suaveMark } = require("./utils/mgGroups");
+const { ensureSuaveProducts } = require("./utils/suaveProducts");
 
 require("dotenv").config();
 
@@ -595,6 +596,12 @@ async function startServer() {
     } else {
       await mongoose.connect(process.env.MONGO_URI);
       console.log("MongoDB connected");
+      try {
+        const suave = await ensureSuaveProducts(mongoose.connection);
+        console.log(`Suave catalog ready: ${suave.after} products (${suave.created} created, ${suave.updated} refreshed)`);
+      } catch (seedErr) {
+        console.error("Suave catalog seed failed:", seedErr.message);
+      }
     }
 
     app.listen(PORT, () => {
