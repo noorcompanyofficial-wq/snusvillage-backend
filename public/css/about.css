@@ -325,21 +325,29 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 36px 24px;
-  gap: 10px;
+  padding: 48px 32px;
+  gap: 36px;
 }
-.ab4-loc-card__logo { height: 110px; width: auto; display: block; }
-.ab4-loc-card--brand h3 { color: #fff; margin: 6px 0 0; }
-.ab4-loc-card--brand p { color: rgba(255,255,255,0.72); margin: 0; }
-.ab4-loc-card__cta {
-  margin-top: 12px;
+.ab4-loc-card--brand .ab4-loc-card__logo {
+  width: min(280px, 78%);
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+  display: block;
+}
+.ab4-loc-card--brand .ab4-loc-card__cta {
+  margin-top: 0;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-bottom: 0;
   background: #d4a017;
   color: #0e1a2b !important;
+  font-size: 12px;
   font-weight: 800;
-  padding: 12px 24px;
+  letter-spacing: 0.08em;
+  padding: 14px 28px;
   border-radius: 999px;
   text-decoration: none;
 }
@@ -490,6 +498,14 @@
 @media (max-width: 900px) {
   .ab4-hero__inner { grid-template-columns: 1fr; gap: 48px; }
   .ab4-loc-grid    { grid-template-columns: 1fr; }
+  .ab4-loc-card--brand {
+    min-height: 440px;
+    padding: 56px 24px;
+    gap: 40px;
+  }
+  .ab4-loc-card--brand .ab4-loc-card__logo {
+    width: min(260px, 72%);
+  }
 }
 @media (max-width: 640px) {
   .ab4-hero  { padding: 56px 0; }
