@@ -102,8 +102,8 @@
       conceal();
       return;
     }
-    if (deferred) reveal("native");
-    else if (iosSafari()) reveal("ios");
+    if (iosSafari()) reveal("ios");
+    else if (deferred) reveal("native");
     else conceal();
   }
 
