@@ -9,7 +9,7 @@
   --pd2-red: #b41232;
   --pd2-red2: #8a0d24;
   --pd2-card: #fff;
-  --pd2-bg: #eef1f8;
+  --pd2-bg: var(--sv-tint, #f7f4ee);
   --pd2-bdr: rgba(7, 18, 37, 0.09);
   --pd2-tx: #0f1e36;
   --pd2-mu: #64748b;
@@ -29,7 +29,7 @@
 
 /* ── Breadcrumb bar ── */
 .pd2-crumb-bar {
-  background: var(--pd2-card);
+  background: transparent;
   border-bottom: 1px solid var(--pd2-bdr);
   padding: 12px 0;
   font-size: 12px;
@@ -306,7 +306,7 @@
   transition: box-shadow .15s, transform .15s; position: relative; flex: 0 0 240px;
 }
 .pd2-pc:hover { box-shadow: 0 6px 22px rgba(7,18,37,.1); transform: translateY(-2px); }
-.pd2-pc-img { background: var(--pd2-bg); height: 170px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.pd2-pc-img { background: #fff; height: 170px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
 .pd2-pc-img img { height: 140px; object-fit: contain; transition: transform .3s; }
 .pd2-pc:hover .pd2-pc-img img { transform: scale(1.06); }
 .pd2-pc-strip { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }

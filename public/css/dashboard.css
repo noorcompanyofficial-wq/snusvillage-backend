@@ -1,7 +1,7 @@
 :root{
   --dsh-navy:#071225;--dsh-navy2:#0c1c38;
   --dsh-red:#b41232;--dsh-red2:#8a0d24;
-  --dsh-bg:#f0f4fa;--dsh-card:#fff;
+  --dsh-bg:var(--sv-tint, #f7f4ee);--dsh-card:#fff;
   --dsh-bdr:rgba(7,18,37,.08);
   --dsh-tx:#0c1830;--dsh-mu:#64748b;
   --dsh-grn:#16a34a;--dsh-amb:#d97706;

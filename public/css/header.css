@@ -134,7 +134,7 @@
   position: absolute;
   top: 120%;
   right: 0;
-  background: #fff;
+  background: var(--sv-tint, #f7f4ee);
   width: 150px;
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);

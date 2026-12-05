@@ -1796,7 +1796,7 @@ body.mobile-nav-open {
   --shop-sb-w: 268px;
   font-family: var(--shop-fb);
   color: var(--shop-tx);
-  background: #fff;
+  background: var(--sv-tint, #f7f4ee);
 }
 .shop-v2 *, .shop-v2 *::before, .shop-v2 *::after { box-sizing: border-box; }
 .shop-v2 a { text-decoration: none; color: inherit; }
@@ -1808,7 +1808,7 @@ body.mobile-nav-open {
   background:
     radial-gradient(ellipse at 15% 20%, rgba(18,59,138,0.06), rgba(255,255,255,0) 45%),
     radial-gradient(ellipse at 85% 80%, rgba(180,18,50,0.06), rgba(255,255,255,0) 45%),
-    #ffffff;
+    var(--sv-tint, #f7f4ee);
   padding-top: 36px;
   position: relative;
   overflow: hidden;

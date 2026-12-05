@@ -9,7 +9,7 @@
   --ab-red:    #b8860b;
   --ab-gold:   #d4a017;
   --ab-blue:   #123b8a;
-  --ab-grey:   #f4f6fa;
+  --ab-grey:   var(--sv-tint, #f7f4ee);
   --ab-border: #e8ecf4;
   --ab-muted:  #6b7a99;
   --ab-sans:   'Montserrat', system-ui, sans-serif;
@@ -22,7 +22,7 @@
 
 /* ── Breadcrumb bar ── */
 .ab4-crumb {
-  background: #fff;
+  background: var(--sv-tint, #f7f4ee);
   border-bottom: 1px solid var(--ab-border);
   padding: 14px 0;
 }
@@ -299,7 +299,7 @@
 
 /* ── Locations ── */
 .ab4-locs {
-  background: #fff;
+  background: var(--sv-tint, #f7f4ee);
   padding: 80px 0;
 }
 .ab4-loc-grid {
@@ -463,7 +463,7 @@
 
 /* ── SEO copy ── */
 .ab4-seo {
-  background: #fff;
+  background: var(--sv-tint, #f7f4ee);
   padding: 48px 0;
   border-top: 1px solid var(--ab-border);
 }

@@ -1,12 +1,12 @@
 /* Hybrid collection page: white page, navy filters, navy product cards. */
 
 body:has(.shop-hybrid),
-body:has(.shop-hybrid) main { background: #fff; }
+body:has(.shop-hybrid) main { background: var(--sv-tint, #f7f4ee); }
 body:has(.collections-page) { background: #0b1524; }
 body:has(.collections-page) main { background: #0b1524; }
 
 .shop-hybrid {
-  background: #fff;
+  background: var(--sv-tint, #f7f4ee);
   color: #0f1e36;
   font-family: Inter, system-ui, sans-serif;
 }

@@ -11,7 +11,7 @@
   --ck-red: #9f1239;
   --ck-red-hover: #e0b02a;
   --ck-blue: #b8860b;
-  --ck-grey: #f7f4ee;
+  --ck-grey: var(--sv-tint, #f7f4ee);
   --ck-border: rgba(14, 26, 43, 0.12);
   --ck-muted: rgba(14, 26, 43, 0.62);
   --ck-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -24,7 +24,7 @@
 
 body {
   margin: 0;
-  background: #ffffff;
+  background: var(--sv-tint, #f7f4ee);
   color: var(--ck-navy);
   font-family: var(--ck-sans);
   overflow-x: hidden;
