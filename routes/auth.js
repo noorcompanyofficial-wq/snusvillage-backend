@@ -17,6 +17,7 @@ const { authLimiter } = require("../middleware/rateLimit");
 const { generateRefreshToken } = require("../utils/jwt");
 const UAParser = require("ua-parser-js");
 const { isSecureDeployment } = require("../utils/deployEnv");
+const { isHiddenProduct } = require("../utils/hiddenProducts");
 
 function dashboardLayout(req) {
   return req.get("X-Dashboard-Spa") === "1" ? false : "layouts/dashboard-layout";
@@ -767,7 +768,7 @@ router.post("/dashboard/orders/:id/reorder", isAuth, async (req, res, next) => {
     for (const item of order.items || []) {
       if (!item.product) { skippedCount++; continue; }
       const product = await Product.findById(item.product);
-      if (!product || product.isActive === false || product.stock <= 0) { skippedCount++; continue; }
+      if (!product || product.isActive === false || product.stock <= 0 || isHiddenProduct(product)) { skippedCount++; continue; }
 
       const finalPrice = product.discountPrice && product.discountPrice > 0 ? product.discountPrice : product.price;
       const quantity = Math.min(item.quantity, product.stock);

@@ -224,7 +224,7 @@ app.get("/sitemap.xml", async (req, res) => {
 
     let products = [];
     if (mongoose.connection.readyState === 1) {
-      products = await Product.find({ isActive: true })
+      products = await Product.find({ isActive: true, ...require("./utils/hiddenProducts").notHiddenFilter() })
         .select("_id slug updatedAt createdAt")
         .sort({ updatedAt: -1 })
         .lean();

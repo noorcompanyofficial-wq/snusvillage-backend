@@ -3,6 +3,7 @@ const router = express.Router();
 const Cart = require("../models/cart");
 const Product = require("../models/Products");
 const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
+const { isHiddenProduct } = require("../utils/hiddenProducts");
 
 function databaseReady(res) {
   if (Cart.db.readyState === 1) return true;
@@ -16,7 +17,11 @@ async function getCart(req) {
   const query = userId
     ? { user: userId }
     : { sessionId: req.session.cartId };
-  return Cart.findOne(query).populate("items.product");
+  const cart = await Cart.findOne(query).populate("items.product");
+  if (cart?.items) {
+    cart.items = cart.items.filter((item) => item.product && !isHiddenProduct(item.product));
+  }
+  return cart;
 }
 
 function getCartProductId(item) {
@@ -75,6 +80,15 @@ router.post("/add/:productId", async (req, res, next) => {
     const quantity = Math.max(parseInt(req.body.quantity || "1", 10), 1);
 
     const product = await Product.findById(productId);
+
+    if (isHiddenProduct(product)) {
+      const message = "This product is no longer available.";
+      if (req.headers.accept && req.headers.accept.includes("application/json")) {
+        return res.status(409).json({ ok: false, message, addedQuantity: 0 });
+      }
+      req.flash("error", message);
+      return res.redirect("/shop");
+    }
 
     if (!product || product.stock <= 0) {
       req.flash("error", "This product is out of stock.");

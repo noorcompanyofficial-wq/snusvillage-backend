@@ -6,6 +6,7 @@ const Order = require("../models/order");
 const mongoose = require("mongoose");
 const { isAuth } = require("../middleware/authMiddleware");
 const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage, prepareCards, displayName, displayBrand, suaveMark } = require("../utils/mgGroups");
+const { isHiddenProduct, hiddenRedirect, notHiddenFilter } = require("../utils/hiddenProducts");
 const { tierOf } = require("../utils/strength");
 
 function cleanText(value) {
@@ -82,6 +83,10 @@ router.get("/:id", async (req, res) => {
       return res.status(404).send("Product not found");
     }
 
+    if (isHiddenProduct(product)) {
+      return res.redirect(301, hiddenRedirect(product));
+    }
+
     if (product.slug && req.params.id !== product.slug) {
       return res.redirect(301, productUrl(product));
     }
@@ -94,6 +99,7 @@ router.get("/:id", async (req, res) => {
       brand: product.brand,
       isActive: { $ne: false },
       slug: { $nin: EXCLUDE_SLUGS },
+      ...notHiddenFilter(),
     }).select("name slug nicotine strength stock images brand flavour").lean();
     const mgVariants = groupProducts(sameBrand)
       .filter((group) => group.key === groupKey(product))
@@ -117,6 +123,7 @@ router.get("/:id", async (req, res) => {
       brand: product.brand,
       _id: { $ne: product._id },
       isActive: { $ne: false },
+      ...notHiddenFilter(),
     })
       .sort({ isBestSeller: -1, isFeatured: -1, updatedAt: -1 })
       .limit(24)
@@ -214,7 +221,7 @@ router.post("/:id/reviews", isAuth, async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
 
-    if (!product) {
+    if (!product || isHiddenProduct(product)) {
       return res.status(404).send("Product not found");
     }
 

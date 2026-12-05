@@ -60,6 +60,7 @@ const NORDIC_PACKSHOT_SLUGS = [
 const SIBLING_IMAGE_SLUGS = ["ubbs-menthol-6mg"];
 
 const { tierOf } = require("./strength");
+const { isHiddenProduct } = require("./hiddenProducts");
 
 // Suave prints strength as a word plus dots on the lid. The shop filter
 // still uses the site-wide mg tiers (strengthKey); only the label, bar
@@ -228,7 +229,7 @@ function groupProducts(products) {
   const buckets = new Map();
   const order = [];
   (products || []).forEach((product) => {
-    if (!product || hidden.has(String(product.slug || "").toLowerCase())) return;
+    if (!product || hidden.has(String(product.slug || "").toLowerCase()) || isHiddenProduct(product)) return;
     applyOfficialImage(product);
     const key = groupKey(product);
     if (!buckets.has(key)) {

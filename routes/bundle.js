@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Product = require("../models/Products");
+const { notHiddenFilter } = require("../utils/hiddenProducts");
 
 // Nicotine is stored as a string. Numeric values ("12", "8 mg") group by mg.
 // Anything else ("See packaging") keeps its own label so the filter never
@@ -70,6 +71,7 @@ router.get("/:size", async (req, res) => {
       const products = await Product.find({
         isActive: { $ne: false },
         price: 5,
+        ...notHiddenFilter(),
       })
         .sort({ brand: 1, name: 1 })
         .limit(250)
