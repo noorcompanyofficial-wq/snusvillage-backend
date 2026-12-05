@@ -4,6 +4,7 @@ const Product = require("../models/Products");
 const SearchAnalytics = require("../models/SearchAnalytics");
 const { sortBrands, mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
 const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
+const { notHiddenFilter } = require("../utils/hiddenProducts");
 const { TIERS } = require("../utils/strength");
 
 function escapeRegex(value) {
@@ -19,7 +20,7 @@ const flavourKeywordGroups = {
     "strawberry", "watermelon",
   ],
   tropical: ["banana", "kiwi", "mango", "melon", "peach", "pineapple", "watermelon"],
-  mint: ["mint", "menthol", "peppermint", "spearmint", "cool", "ice", "icy", "frost"],
+  mint: ["mint", "menthol", "peppermint", "cool", "ice", "icy", "frost"],
   "ice mint": ["ice", "icy", "mint", "menthol", "cool", "frost"],
 };
 
@@ -48,7 +49,7 @@ function buildFlavourFilter(value) {
 // with every category whose keywords match its flavour/name text, so a
 // product can appear under more than one pill (e.g. "Cherry Cola").
 const FLAVOUR_PILLS = [
-  { key: "mint", label: "Mint", keywords: ["mint", "menthol", "peppermint", "spearmint"] },
+  { key: "mint", label: "Mint", keywords: ["mint", "menthol", "peppermint"] },
   { key: "berry", label: "Berry", keywords: ["berry", "berries", "blueberry", "raspberry", "strawberry", "blackcurrant"] },
   { key: "citrus", label: "Citrus", keywords: ["citrus", "lemon", "lime", "orange"] },
   { key: "apple", label: "Apple", keywords: ["apple"] },
@@ -91,6 +92,7 @@ router.get("/", async (req, res) => {
       isActive: { $ne: false },
       category: { $not: /^vapes?$/i },
       slug: { $nin: EXCLUDE_SLUGS },
+      ...notHiddenFilter(),
     };
 
     const advancedFilters = [];
@@ -120,8 +122,8 @@ router.get("/", async (req, res) => {
         { $sort: { _brandRank: 1, _brandKey: 1, createdAt: -1, name: 1 } },
         { $project: { _brandKey: 0, _brandRank: 0 } },
       ]),
-      Product.countDocuments({ isActive: { $ne: false }, category: { $not: /^vapes?$/i } }),
-      Product.distinct("brand", { isActive: { $ne: false }, category: { $not: /^vapes?$/i } }),
+      Product.countDocuments({ isActive: { $ne: false }, category: { $not: /^vapes?$/i }, ...notHiddenFilter() }),
+      Product.distinct("brand", { isActive: { $ne: false }, category: { $not: /^vapes?$/i }, ...notHiddenFilter() }),
     ]);
 
     // Facet counts are computed from the current (already query-param-filtered)

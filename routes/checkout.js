@@ -30,6 +30,7 @@ const {
   createExpressCheckout,
   getCheckoutStatus,
 } = require("../utils/sumup");
+const { isHiddenProduct } = require("../utils/hiddenProducts");
 
 const defaultCheckoutSettings = {
   deliveryPrice: 0,
@@ -68,7 +69,11 @@ async function getCart(req) {
 
   const query = userId ? { user: userId } : { sessionId };
 
-  return Cart.findOne(query).populate("items.product");
+  const cart = await Cart.findOne(query).populate("items.product");
+  if (cart?.items) {
+    cart.items = cart.items.filter((item) => item.product && !isHiddenProduct(item.product));
+  }
+  return cart;
 }
 
 function getFreeShippingThreshold() {
@@ -322,8 +327,8 @@ async function refreshCartForExpressCheckout(cart) {
 
     const freshProduct = await Product.findById(item.product._id);
 
-    if (!freshProduct || freshProduct.stock < item.quantity) {
-      throw new CheckoutError("One of your cart items is out of stock.", 409, "/cart");
+    if (!freshProduct || freshProduct.stock < item.quantity || isHiddenProduct(freshProduct)) {
+      throw new CheckoutError("One of your cart items is no longer available.", 409, "/cart");
     }
 
     item.product = freshProduct;
@@ -357,7 +362,7 @@ async function createExpressQuote(
     const product = await Product.findById(productId);
     const quantity = Number.parseInt(requestedQuantity, 10);
 
-    if (!product || product.isActive === false) {
+    if (!product || product.isActive === false || isHiddenProduct(product)) {
       throw new CheckoutError("This product is no longer available.", 409);
     }
 
@@ -666,8 +671,8 @@ async function prepareOrder(req) {
 
     const freshProduct = await Product.findById(item.product._id);
 
-    if (!freshProduct || freshProduct.stock < item.quantity) {
-      throw new CheckoutError("One of your cart items is out of stock.", 409, "/cart");
+    if (!freshProduct || freshProduct.stock < item.quantity || isHiddenProduct(freshProduct)) {
+      throw new CheckoutError("One of your cart items is no longer available.", 409, "/cart");
     }
   }
 

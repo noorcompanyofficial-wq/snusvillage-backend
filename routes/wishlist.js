@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
 const { prepareCards } = require("../utils/mgGroups");
+const Product = require("../models/Products");
+const { isHiddenProduct } = require("../utils/hiddenProducts");
 
 function requireLogin(req, res) {
   if (req.session?.user?._id) return true;
@@ -45,6 +47,18 @@ router.post("/toggle/:productId", async (req, res, next) => {
 
     const existingIndex = user.wishlist.findIndex((id) => String(id) === productId);
     let wishlisted;
+
+    if (existingIndex === -1) {
+      const product = await Product.findById(productId).select("name slug brand flavour").lean();
+      if (isHiddenProduct(product)) {
+        const message = "This product is no longer available.";
+        if (req.headers.accept && req.headers.accept.includes("application/json")) {
+          return res.status(409).json({ ok: false, message });
+        }
+        req.flash("error", message);
+        return res.redirect("/shop");
+      }
+    }
 
     if (existingIndex > -1) {
       user.wishlist.splice(existingIndex, 1);

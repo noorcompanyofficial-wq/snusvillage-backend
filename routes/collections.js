@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/Products");
 const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
+const { notHiddenFilter } = require("../utils/hiddenProducts");
 
 const router = express.Router();
 
@@ -59,6 +60,7 @@ router.get("/vapes", async (req, res) => {
     const filter = {
       isActive: { $ne: false },
       category: { $regex: "^(vape|vapes)$", $options: "i" },
+      ...notHiddenFilter(),
     };
 
     if (brand) {
@@ -136,7 +138,7 @@ router.get("/", async (req, res) => {
     if (mongoose.connection.readyState === 1) {
       const [brandGroups, flavourGroups, products, totalProducts] = await Promise.all([
         Product.aggregate([
-          { $match: { brand: { $nin: [null, ""] } } },
+          { $match: { brand: { $nin: [null, ""] }, ...notHiddenFilter() } },
           {
             $group: {
               _id: "$brand",
@@ -148,7 +150,7 @@ router.get("/", async (req, res) => {
           { $limit: 6 },
         ]),
         Product.aggregate([
-          { $match: { flavour: { $nin: [null, ""] } } },
+          { $match: { flavour: { $nin: [null, ""] }, ...notHiddenFilter() } },
           {
             $group: {
               _id: "$flavour",
@@ -159,11 +161,11 @@ router.get("/", async (req, res) => {
           { $sort: { count: -1, _id: 1 } },
           { $limit: 6 },
         ]),
-        Product.find({ isActive: { $ne: false }, slug: { $nin: EXCLUDE_SLUGS } })
+        Product.find({ isActive: { $ne: false }, slug: { $nin: EXCLUDE_SLUGS }, ...notHiddenFilter() })
           .sort({ createdAt: -1 })
           .limit(40)
           .lean(),
-        Product.countDocuments({ isActive: { $ne: false } }),
+        Product.countDocuments({ isActive: { $ne: false }, ...notHiddenFilter() }),
       ]);
 
       const suaveListed = brandGroups.some((brand) => String(brand._id || "").trim().toUpperCase() === "SUAVE");
