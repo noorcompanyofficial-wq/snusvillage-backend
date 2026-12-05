@@ -43,14 +43,8 @@ function isClickCollect(order) {
 }
 
 function getDeliveryServiceText(order) {
-  if (isClickCollect(order)) return "Click & Collect";
-
-  const label = order.fulfilment?.deliveryServiceLabel || "Standard Delivery";
-  const cutoff = order.fulfilment?.deliveryService === "next_day"
-    ? ` Order before ${order.fulfilment?.deliveryCutoff || "4:30pm"} applies.`
-    : "";
-
-  return `${label}${cutoff}`;
+  if (isClickCollect(order)) return "Pay and Collect — Edgware Road";
+  return order.fulfilment?.deliveryServiceLabel || "Hand Delivery (within 2 miles of Edgware Road)";
 }
 
 function buildItemsText(order) {
@@ -65,16 +59,16 @@ function buildDeliveryText(order) {
   if (isClickCollect(order)) {
     return `
 Fulfilment:
-CLICK & COLLECT
+PAY AND COLLECT — EDGWARE ROAD
 
 Collection branch:
-${order.fulfilment?.collectionBranch || "Edgware Road"}
+Edgware Road
 
 Collection address:
-${order.fulfilment?.collectionAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX"}
+${order.fulfilment?.collectionAddress || order.delivery?.address || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX"}
 
 Collection note:
-This is a Click & Collect order. Please bring your order confirmation and valid ID when collecting.
+This is a Pay and Collect order from our Edgware Road shop. Please bring your order confirmation and valid ID when collecting.
 `.trim();
   }
 
@@ -99,24 +93,24 @@ async function sendCustomerOrderEmail(order) {
   const clickCollect = isClickCollect(order);
 
   const intro = clickCollect
-    ? `Thank you for your order with Snus Village. Your Click & Collect order has been confirmed.`
-    : `Thank you for your order with Snus Village. Your delivery order has been confirmed.`;
+    ? `Thank you for your order with Snus Village. Your Pay and Collect order for our Edgware Road shop has been confirmed.`
+    : `Thank you for your order with Snus Village. Your hand delivery order has been confirmed. We deliver by hand within 2 miles of Edgware Road.`;
 
-  const collectionWhere = [
-    order.fulfilment?.collectionBranch,
-    order.fulfilment?.collectionAddress,
-  ].filter(Boolean).join(" — ") || "our London shop";
+  const edgwareAddress =
+    order.fulfilment?.collectionAddress ||
+    order.delivery?.address ||
+    "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX";
 
   const fulfilmentMessage = clickCollect
     ? `
 Collection details:
-Your order is being prepared for collection at ${collectionWhere}.
+Your order is being prepared for collection at Edgware Road — ${edgwareAddress}.
 
 Please bring your order confirmation and valid ID when collecting. Products are age restricted and collection is for customers aged 18+ only.
 `.trim()
     : `
-Delivery details:
-Your order has been received and will be processed for delivery. You will be contacted if any extra information is needed.
+Hand delivery details:
+We deliver by hand within 2 miles of Edgware Road. We will contact you to arrange the drop-off.
 `.trim();
 
   const text = `
@@ -152,8 +146,8 @@ Snus Village
     to: order.customer.email,
     bcc: adminEmails.length ? adminEmails.join(",") : undefined,
     subject: clickCollect
-      ? `Click & Collect Order Confirmed #${orderNumber}`
-      : `Snus Village Order Confirmed #${orderNumber}`,
+      ? `Pay and Collect — Edgware Road #${orderNumber}`
+      : `Snus Village hand delivery order #${orderNumber}`,
     text,
   });
 
@@ -175,9 +169,9 @@ async function sendAdminOrderEmail(order) {
   const adminWarning = clickCollect
     ? `
 IMPORTANT:
-CLICK & COLLECT ORDER.
+PAY AND COLLECT — EDGWARE ROAD ONLY.
 DO NOT SEND OUT FOR DELIVERY.
-CUSTOMER COLLECTS FROM EDGWARE ROAD ONLY.
+CUSTOMER COLLECTS FROM EDGWARE ROAD.
 `.trim()
     : `
 Hand delivery order.
@@ -221,8 +215,8 @@ Paid at: ${order.sumup?.paidAt ? new Date(order.sumup.paidAt).toLocaleString("en
     replyTo: process.env.EMAIL_REPLY_TO || transporter.snusMailConfig?.emailFrom,
     to: adminEmails.join(","),
     subject: clickCollect
-      ? `CLICK & COLLECT Order #${orderNumber}`
-      : `New Delivery Order #${orderNumber}`,
+      ? `PAY AND COLLECT — Edgware Road #${orderNumber}`
+      : `New hand delivery order #${orderNumber}`,
     text,
   });
 
@@ -237,23 +231,17 @@ async function sendCustomerShippingEmail(order) {
   }
 
   const orderNumber = getOrderNumber(order);
-  const trackingNumber = order.royalMail?.trackingNumber || "";
-  const royalMailReference = order.royalMail?.orderReference || "";
-
-  const trackingText = trackingNumber
-    ? `Tracking number: ${trackingNumber}`
-    : royalMailReference
-      ? `Delivery reference: ${royalMailReference}`
-      : "Tracking information is not available yet. If tracking is added later, we will update you where possible.";
+  const clickCollect = isClickCollect(order);
+  const updateText = clickCollect
+    ? "Your Pay and Collect order is ready at our Edgware Road shop. Please bring your order confirmation and valid ID."
+    : "Your hand delivery is being arranged. We deliver within 2 miles of Edgware Road and will contact you to confirm the drop-off.";
 
   const text = `
 Hi ${order.customer.firstName || "Customer"},
 
-Your Snus Village order has been shipped.
+${updateText}
 
 Order #${orderNumber}
-
-${trackingText}
 
 Delivery service: ${getDeliveryServiceText(order)}
 
@@ -273,7 +261,9 @@ Thank you for shopping with Snus Village.
     from: getFromAddress("Snus Village"),
     replyTo: process.env.EMAIL_REPLY_TO || transporter.snusMailConfig?.emailFrom,
     to: order.customer.email,
-    subject: `Your Snus Village order has shipped #${orderNumber}`,
+    subject: clickCollect
+      ? `Your Edgware Road order is ready #${orderNumber}`
+      : `Your Snus Village hand delivery #${orderNumber}`,
     text,
   });
 

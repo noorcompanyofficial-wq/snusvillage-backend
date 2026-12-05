@@ -90,9 +90,9 @@ async function checkHandDelivery(postcode) {
 
 const HAND_DELIVERY_LABEL = "Hand Delivery (within 2 miles of Edgware Road)";
 const OUTSIDE_RADIUS_MESSAGE =
-  "Hand delivery is only available within 2 miles of our Edgware Road shop (W2 2HX). Please choose Click & Collect, or call us on +44 7777 222771 and we will try to help.";
+  "Hand delivery is only available within 2 miles of our Edgware Road shop (W2 2HX). Please choose Pay and Collect at Edgware Road, or call us on +44 7777 222771 and we will try to help.";
 const INVALID_POSTCODE_MESSAGE =
-  "That postcode could not be found. Please check it, or choose Click & Collect.";
+  "That postcode could not be found. Please check it, or choose Pay and Collect at Edgware Road.";
 
 module.exports = {
   SHOP_POSTCODE,

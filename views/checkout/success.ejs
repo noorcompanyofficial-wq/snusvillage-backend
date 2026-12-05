@@ -25,8 +25,7 @@
       const isClickCollect = order.fulfilment && order.fulfilment.method === "click_collect";
       const isHandDelivery = order.fulfilment?.deliveryService === "hand_delivery";
       const deliveryServiceLabel = order.fulfilment?.deliveryServiceLabel || "Hand Delivery (within 2 miles of Edgware Road)";
-      const deliveryCutoff = order.fulfilment?.deliveryCutoff || "4:30pm";
-      const collectionWhere = [order.fulfilment?.collectionBranch, order.fulfilment?.collectionAddress].filter(Boolean).join(" — ");
+      const collectionAddress = order.fulfilment?.collectionAddress || order.delivery?.address || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX";
     %>
 
     <% if (isFailed) { %>
@@ -45,7 +44,7 @@
       <h1>Collection Order Confirmed</h1>
 
       <p>
-        Thank you for your order. Your payment has been confirmed and your order will be prepared for collection at <%= order.fulfilment?.collectionBranch || "your chosen shop" %>.
+        Thank you for your order. Your payment has been confirmed and your order will be prepared for collection at our Edgware Road shop.
       </p>
     <% } else { %>
       <h1>Order Confirmed</h1>
@@ -72,10 +71,10 @@
 
     <% if (!isFailed && !isPaymentPending && isClickCollect) { %>
       <div class="success-collection-box">
-        <span>Pay and Collect</span>
-        <strong><%= collectionWhere || "London shop" %></strong>
+        <span>Pay and Collect — Edgware Road</span>
+        <strong>Edgware Road — <%= collectionAddress %></strong>
         <p>
-          Please bring your order confirmation and valid ID when collecting. This order will not be posted.
+          Please bring your order confirmation and valid ID when you collect from Edgware Road.
         </p>
       </div>
     <% } else if (!isFailed && !isPaymentPending && isHandDelivery) { %>
@@ -83,7 +82,7 @@
         <span><%= deliveryServiceLabel %></span>
         <strong><%= [order.delivery?.address, order.delivery?.city, order.delivery?.postcode].filter(Boolean).join(", ") || "United Kingdom" %></strong>
         <p>
-          Hand delivery within 2 miles of Edgware Road. We will contact you to arrange the drop-off. This order is not posted.
+          Hand delivery within 2 miles of Edgware Road. We will contact you to arrange the drop-off.
         </p>
       </div>
     <% } else if (!isFailed && !isPaymentPending) { %>
@@ -91,10 +90,7 @@
         <span><%= deliveryServiceLabel %></span>
         <strong><%= order.delivery?.postcode || "United Kingdom" %></strong>
         <p>
-          Your order will be processed for delivery.
-          <% if (order.fulfilment?.deliveryService === "next_day") { %>
-            Next day delivery applies for orders placed before <%= deliveryCutoff %>.
-          <% } %>
+          Hand delivery within 2 miles of Edgware Road. We will contact you to arrange the drop-off.
         </p>
       </div>
     <% } %>

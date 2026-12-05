@@ -20,9 +20,6 @@
   data-total-cans="<%= (typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.cans + (mixAndMatch.excludedCans || 0)) : 0 %>"
   data-total="<%= total.toFixed(2) %>"
   data-free-shipping-threshold="<%= typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10 %>"
-  data-standard-shipping-fee="<%= typeof standardShippingFee !== "undefined" ? standardShippingFee : 1.99 %>"
-  data-next-day-shipping-fee="<%= typeof nextDayShippingFee !== "undefined" ? nextDayShippingFee : 4.99 %>"
-  data-next-day-cutoff="<%= typeof nextDayDeliveryCutoff !== "undefined" ? nextDayDeliveryCutoff : "4:30pm" %>"
 >
   <section class="checkout-form-panel">
     <div class="ck4-eyebrow">Secure Checkout</div>
@@ -56,25 +53,15 @@
           <input type="radio" name="fulfilmentMethod" value="click_collect">
           <span>
             <strong>Pay and Collect</strong>
-            <small>Pay online and collect free from Oxford Street, Edgware Road, Camden Town, Angel or Soho.</small>
+            <small>Pay online and collect free from Edgware Road only.</small>
           </span>
         </label>
       </div>
 
       <div class="checkout-collect-notice" id="clickCollectNotice" hidden>
-        <strong>Choose a shop</strong>
-        <span>Pay and Collect is free. Bring your order confirmation and valid ID. Your order is not posted.</span>
-        <div class="checkout-shop-options" id="collectShopOptions">
-          <% (collectShops || []).forEach(function (shop) { %>
-            <label class="checkout-fulfilment-card<%= shop.id === 'edgware-road' ? ' is-active' : '' %>" data-shop-card="<%= shop.id %>">
-              <input type="radio" name="collectionShop" value="<%= shop.id %>" <%= shop.id === 'edgware-road' ? 'checked' : '' %>>
-              <span>
-                <strong><%= shop.name %></strong>
-                <small><%= shop.address %></small>
-              </span>
-            </label>
-          <% }); %>
-        </div>
+        <strong>Edgware Road</strong>
+        <span><%= checkoutSettings?.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX" %></span>
+        <small>Pay and Collect is free. Bring your order confirmation and valid ID when you collect.</small>
       </div>
 
       <div id="deliveryFields">
@@ -104,7 +91,7 @@
             <input type="radio" name="deliveryService" value="hand_delivery" checked>
             <span>
               <strong>Hand Delivery — Edgware Road</strong>
-              <small>&pound;4.99 for any order, <strong>free on 100+ cans</strong>. Only within 2 miles of W2 2HX — we check it from your postcode below. Postal delivery is no longer available.</small>
+              <small>&pound;4.99 for any order, <strong>free on 100+ cans</strong>. Only within 2 miles of W2 2HX — we check it from your postcode below.</small>
             </span>
           </label>
         </div>
@@ -279,8 +266,6 @@
     const pointsDiscount = Number(checkoutPage?.dataset.points || 0);
     const totalCans = Number(checkoutPage?.dataset.totalCans || 0);
     const handDeliveryFee = totalCans >= 100 ? 0 : 4.99;
-    const shopRadios = document.querySelectorAll('input[name="collectionShop"]');
-    const shopCards = document.querySelectorAll("[data-shop-card]");
 
     function formatMoney(value) {
       return "£" + Number(value || 0).toFixed(2);
@@ -301,7 +286,7 @@
 
       if (shippingNote) {
         if (isCollect) {
-          shippingNote.textContent = "Pay and Collect is free.";
+          shippingNote.textContent = "Pay and Collect at Edgware Road is free.";
         } else if (handDeliveryFee === 0) {
           shippingNote.textContent = "Hand Delivery is free on orders of 100+ cans.";
         } else {
@@ -337,12 +322,6 @@
         }
       });
 
-      shopRadios.forEach((radio) => {
-        radio.disabled = !isCollect;
-        if (isCollect) radio.setAttribute("required", "required");
-        else radio.removeAttribute("required");
-      });
-
       cards.forEach((card) => {
         card.classList.toggle("is-active", card.dataset.fulfilmentCard === selected);
       });
@@ -351,20 +330,8 @@
         radio.disabled = isCollect;
       });
 
-      syncShopCards();
       updateShipping(selected);
     }
-
-    function syncShopCards() {
-      const selectedShop = document.querySelector('input[name="collectionShop"]:checked')?.value || "";
-      shopCards.forEach((card) => {
-        card.classList.toggle("is-active", card.dataset.shopCard === selectedShop);
-      });
-    }
-
-    shopRadios.forEach((radio) => {
-      radio.addEventListener("change", syncShopCards);
-    });
 
     radios.forEach((radio) => {
       radio.addEventListener("change", updateFulfilment);

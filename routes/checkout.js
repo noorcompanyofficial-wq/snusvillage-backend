@@ -96,34 +96,9 @@ function getParcel2GoCheckoutLabel() {
 }
 
 function getDeliveryServiceLabel(fulfilmentMethod, deliveryService) {
-  if (fulfilmentMethod === "click_collect") return "Pay and Collect";
-  // Postal delivery was removed on 3 Dec 2026 — delivery means Hand Delivery.
+  if (fulfilmentMethod === "click_collect") return "Pay and Collect — Edgware Road";
+  // The only delivery is hand delivery within 2 miles of Edgware Road.
   return HAND_DELIVERY_LABEL;
-}
-
-// Pay and Collect is free from any of the five London shops. Edgware Road
-// keeps the address stored in shop settings; the others use the addresses
-// already published on the site. No new customer fields — this chooses
-// the collection branch the order already stores.
-const COLLECT_SHOPS = [
-  { id: "oxford-street", name: "Oxford Street", address: "Oxford Street, Central London" },
-  { id: "edgware-road", name: "Edgware Road", address: "89 Edgware Road, Tyburnia, London, W2 2HX" },
-  { id: "camden-town", name: "Camden Town", address: "Camden Town, North London" },
-  { id: "angel", name: "Angel", address: "Angel, Islington" },
-  { id: "soho", name: "Soho", address: "Soho, Central London" },
-];
-
-function collectShopsFor(settings) {
-  return COLLECT_SHOPS.map((shop) => {
-    if (shop.id !== "edgware-road") return shop;
-    const address = String(settings?.clickCollectAddress || "").trim();
-    return address ? { ...shop, address } : shop;
-  });
-}
-
-function resolveCollectShop(shopId, settings) {
-  const id = String(shopId || "").trim();
-  return collectShopsFor(settings).find((shop) => shop.id === id) || null;
 }
 
 function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryService = "standard") {
@@ -372,7 +347,7 @@ async function createExpressQuote(
   // as hand delivery.
   if (deliveryService === "standard") deliveryService = "hand_delivery";
   if (deliveryService !== "hand_delivery") {
-    throw new CheckoutError("Postal delivery is no longer available. We offer Hand Delivery within 2 miles of Edgware Road, or Click & Collect.");
+    throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
   }
 
   let cart;
@@ -704,16 +679,11 @@ async function prepareOrder(req) {
   const isClickCollect = fulfilmentMethod === "click_collect";
 
   if (!isClickCollect && !["standard", "hand_delivery"].includes(req.body.deliveryService)) {
-    throw new CheckoutError("Postal delivery is no longer available. Please choose Hand Delivery or Click & Collect.");
+    throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
   }
 
   const deliveryService = isClickCollect ? "standard" : "hand_delivery";
   const settings = await getCheckoutStoreSettings();
-  const collectShop = isClickCollect ? resolveCollectShop(req.body.collectionShop, settings) : null;
-
-  if (isClickCollect && !collectShop) {
-    throw new CheckoutError("Please choose which London shop to collect from.");
-  }
   const { subtotal, shipping, discountAmount, total, discountResult, loyalty } =
     await calculateCheckoutTotals(req, cart, fulfilmentMethod, deliveryService);
 
@@ -762,21 +732,23 @@ async function prepareOrder(req) {
     },
     delivery: {
       country: "United Kingdom",
-      address: isClickCollect ? collectShop.address : String(req.body.address).trim(),
-      city: isClickCollect
-        ? (collectShop.id === "edgware-road" ? (settings.clickCollectCity || "London") : "London")
-        : String(req.body.city).trim(),
+      address: isClickCollect
+        ? (settings.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX")
+        : String(req.body.address).trim(),
+      city: isClickCollect ? (settings.clickCollectCity || "London") : String(req.body.city).trim(),
       postcode: isClickCollect
-        ? (collectShop.id === "edgware-road" ? (settings.clickCollectPostcode || "W2 2HX") : "")
+        ? (settings.clickCollectPostcode || "W2 2HX")
         : String(req.body.postcode).trim(),
     },
     fulfilment: {
       method: fulfilmentMethod,
       deliveryService: isClickCollect ? "collection" : deliveryService,
       deliveryServiceLabel: getDeliveryServiceLabel(fulfilmentMethod, deliveryService),
-      deliveryCutoff: deliveryService === "next_day" ? getNextDayDeliveryCutoff() : "",
-      collectionBranch: isClickCollect ? collectShop.name : "",
-      collectionAddress: isClickCollect ? collectShop.address : "",
+      deliveryCutoff: "",
+      collectionBranch: isClickCollect ? "Edgware Road" : "",
+      collectionAddress: isClickCollect
+        ? (settings.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX")
+        : "",
     },
     items: orderItems,
     subtotal,
@@ -853,7 +825,6 @@ router.get("/", async (req, res, next) => {
       googlePayMerchantId: process.env.GOOGLE_PAY_MERCHANT_ID || "",
       shippingProvider: usesParcel2Go() ? "parcel2go" : "royal_mail",
       parcel2goCheckoutLabel: getParcel2GoCheckoutLabel(),
-      collectShops: collectShopsFor(settings),
     });
   } catch (error) {
     next(error);
