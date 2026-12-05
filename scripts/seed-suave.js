@@ -25,12 +25,6 @@ const RANGE = [
   ["Golden Peach", "Medium", 2, 12, "MEDIUM", "Ripe peach and mango with a cool, icy finish. Warm, golden and smooth."],
 ];
 
-const IMAGE_BY_FLAVOUR = {
-  "Icy Mint": "/images/products/suave/suave-icy-mint.webp",
-  "Exotic Berries": "/images/products/suave/suave-exotic-berries.webp",
-  "Golden Peach": "/images/products/suave/suave-golden-peach.webp",
-};
-
 function slugify(flavour, word, mg) {
   return `suave-${flavour.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${word.toLowerCase()}-${mg}mg`;
 }
@@ -57,7 +51,7 @@ function buildDoc([flavour, word, dots, mg, strength, blurb]) {
     pouchesPerCan: 20,
     price: STANDARD_CAN_PRICE,
     discountPrice: 0,
-    images: [IMAGE_BY_FLAVOUR[flavour]],
+    images: [`/images/products/suave/${slug}.webp`],
     brand: "SUAVE",
     flavour,
     category: "SUAVE",
@@ -96,7 +90,7 @@ async function main() {
     if (!existing) {
       await products.insertOne(doc);
       created++;
-      log("created:", doc.slug, "£" + doc.price);
+      log("created:", doc.slug, "£" + doc.price, doc.images[0]);
       continue;
     }
     const { stock, createdAt, ...refresh } = doc;
@@ -105,7 +99,7 @@ async function main() {
       { $set: { ...refresh, updatedAt: new Date() } }
     );
     updated++;
-    log("refreshed:", doc.slug, "(stock left at", existing.stock + ")");
+    log("refreshed:", doc.slug, doc.images[0], "(stock left at", existing.stock + ")");
   }
 
   const after = await products.countDocuments({ brand: { $regex: "^suave$", $options: "i" } });
