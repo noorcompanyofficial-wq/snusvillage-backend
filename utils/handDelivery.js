@@ -44,9 +44,15 @@ async function lookupPostcode(postcode) {
     `https://api.postcodes.io/postcodes/${encodeURIComponent(cleaned)}`,
     { headers: { Accept: "application/json" } }
   );
-  if (!response.ok) {
+  // 400/404 mean this is not a real UK postcode. Anything else (429, 5xx,
+  // a blocked lookup) is the service failing — do not cache it as "invalid"
+  // or the next attempt will keep rejecting a genuine London postcode.
+  if (response.status === 400 || response.status === 404) {
     postcodeCache.set(cleaned, null);
     return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Postcode lookup returned ${response.status}`);
   }
   const data = await response.json();
   const result = data?.result;
@@ -84,9 +90,9 @@ async function checkHandDelivery(postcode) {
 
 const HAND_DELIVERY_LABEL = "Hand Delivery (within 2 miles of Edgware Road)";
 const OUTSIDE_RADIUS_MESSAGE =
-  "Hand delivery is only available within 2 miles of our Edgware Road shop (W2 2HX). Please choose Click & Collect, or call us on +44 7777 222771 and we will try to help.";
+  "Hand delivery is only available within 2 miles of our Edgware Road shop (W2 2HX). Please choose Pay and Collect at Edgware Road, or call us on +44 7777 222771 and we will try to help.";
 const INVALID_POSTCODE_MESSAGE =
-  "That postcode could not be found. Please check it, or choose Click & Collect.";
+  "That postcode could not be found. Please check it, or choose Pay and Collect at Edgware Road.";
 
 module.exports = {
   SHOP_POSTCODE,

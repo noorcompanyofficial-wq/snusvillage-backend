@@ -143,7 +143,7 @@
           </div>
           <% if (deliveryFee > 0) { %>
             <div class="cv4-summary__shipping-note">
-              Hand Delivery is &pound;4.99 within 2 miles of Edgware Road — free on 100+ cans. Or collect free from Edgware Road.
+              Hand Delivery is &pound;4.99 within 2 miles of Edgware Road — free on 100+ cans. Or Pay and Collect free from Edgware Road.
             </div>
           <% } else { %>
             <div class="cv4-summary__shipping-note cv4-summary__shipping-note--free">
@@ -191,7 +191,7 @@
 
         <div class="cv4-summary__trust">
           <div><i class="fa-solid fa-shield-halved"></i> Age-verified checkout</div>
-          <div><i class="fa-solid fa-truck-fast"></i> Fast UK delivery</div>
+          <div><i class="fa-solid fa-truck-fast"></i> Hand delivery within 2 miles</div>
           <div><i class="fa-solid fa-rotate-left"></i> Hassle-free returns</div>
         </div>
       </aside>
@@ -217,7 +217,7 @@
       let paymentRequest;
       let walletButtons;
       let processing = false;
-      let selectedDeliveryService = "standard";
+      let selectedDeliveryService = "hand_delivery";
 
       function showError(message) {
         if (!errorArea) return;
@@ -283,8 +283,7 @@
         });
 
         request.onShippingOptionsChange(async (shippingOption) => {
-          selectedDeliveryService =
-            shippingOption?.id || shippingOption?.shippingOption || shippingOption || "standard";
+          selectedDeliveryService = "hand_delivery";
           const quote = await getQuote(selectedDeliveryService, "GB");
           return { total: quote.total, shippingOptions: quote.shippingOptions };
         });
@@ -309,12 +308,6 @@
         );
         const addressLines =
           address.addressLine || address.addressLines || address.address_line || [];
-        const selectedOption =
-          details.shippingOption?.id ||
-          details.shippingOption ||
-          details.shippingOptions?.id ||
-          details.shippingOptions?.[0]?.id ||
-          selectedDeliveryService;
 
         return {
           customer: {
@@ -333,8 +326,7 @@
               address.countryCode || address.country || address.country_code || ""
             ).toUpperCase(),
           },
-          deliveryService:
-            selectedOption === "next-day" ? "next_day" : selectedOption,
+          deliveryService: "hand_delivery",
         };
       }
 
@@ -389,7 +381,7 @@
         if (!section || !container || !publicKey || !window.SumUp?.SwiftCheckout) return;
 
         try {
-          const quote = await getQuote("standard", "GB");
+          const quote = await getQuote("hand_delivery", "GB");
           client = new window.SumUp.SwiftCheckout(publicKey);
           paymentRequest = client.paymentRequest(paymentRequestOptions(quote));
           configureShippingCallbacks(paymentRequest);

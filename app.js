@@ -368,6 +368,9 @@ app.use(async (req, res, next) => {
 
       if (user) {
         req.session.user = user;
+        // Session restore via the JWT cookie happens after the cart
+        // middleware, so claim the guest basket on this same request.
+        await cartSession.claimGuestCart(req);
       }
     }
   } catch (err) {

@@ -14,13 +14,12 @@
   data-subtotal="<%= subtotal.toFixed(2) %>"
   data-shipping="<%= shipping.toFixed(2) %>"
   data-discount="<%= discountAmount.toFixed(2) %>"
+  data-mix="<%= Number((typeof mixAndMatch !== 'undefined' && mixAndMatch && mixAndMatch.amount) || 0).toFixed(2) %>"
+  data-code="<%= Math.max(0, Number(discountAmount || 0) - Number((typeof mixAndMatch !== 'undefined' && mixAndMatch && mixAndMatch.amount) || 0)).toFixed(2) %>"
   data-points="<%= (typeof loyalty !== "undefined" && loyalty) ? Number(loyalty.pointsDiscount || 0).toFixed(2) : "0.00" %>"
   data-total-cans="<%= (typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.cans + (mixAndMatch.excludedCans || 0)) : 0 %>"
   data-total="<%= total.toFixed(2) %>"
   data-free-shipping-threshold="<%= typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10 %>"
-  data-standard-shipping-fee="<%= typeof standardShippingFee !== "undefined" ? standardShippingFee : 1.99 %>"
-  data-next-day-shipping-fee="<%= typeof nextDayShippingFee !== "undefined" ? nextDayShippingFee : 4.99 %>"
-  data-next-day-cutoff="<%= typeof nextDayDeliveryCutoff !== "undefined" ? nextDayDeliveryCutoff : "4:30pm" %>"
 >
   <section class="checkout-form-panel">
     <div class="ck4-eyebrow">Secure Checkout</div>
@@ -53,16 +52,16 @@
         <label class="checkout-fulfilment-card" data-fulfilment-card="click_collect">
           <input type="radio" name="fulfilmentMethod" value="click_collect">
           <span>
-            <strong>Click & Collect</strong>
-            <small>Pay online and collect from Edgware Road only.</small>
+            <strong>Pay and Collect</strong>
+            <small>Pay online and collect free from Edgware Road only.</small>
           </span>
         </label>
       </div>
 
       <div class="checkout-collect-notice" id="clickCollectNotice" hidden>
-        <strong>Collection Address</strong>
+        <strong>Edgware Road</strong>
         <span><%= checkoutSettings?.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX" %></span>
-        <small>Your order will not be sent to Royal Mail. Bring your order confirmation and valid ID when collecting.</small>
+        <small>Pay and Collect is free. Bring your order confirmation and valid ID when you collect.</small>
       </div>
 
       <div id="deliveryFields">
@@ -92,7 +91,7 @@
             <input type="radio" name="deliveryService" value="hand_delivery" checked>
             <span>
               <strong>Hand Delivery — Edgware Road</strong>
-              <small>&pound;4.99 for any order, <strong>free on 100+ cans</strong>. Only within 2 miles of W2 2HX — we check it from your postcode below. Postal delivery is no longer available.</small>
+              <small>&pound;4.99 for any order, <strong>free on 100+ cans</strong>. Only within 2 miles of W2 2HX — we check it from your postcode below.</small>
             </span>
           </label>
         </div>
@@ -262,7 +261,8 @@
     const grandTotal = document.getElementById("checkoutGrandTotal");
     const shippingNote = document.getElementById("checkoutShippingNote");
     const subtotal = Number(checkoutPage?.dataset.subtotal || 0);
-    let discount = Number(checkoutPage?.dataset.discount || 0);
+    const mixDiscount = Number(checkoutPage?.dataset.mix || 0);
+    let codeDiscount = Number(checkoutPage?.dataset.code || 0);
     const pointsDiscount = Number(checkoutPage?.dataset.points || 0);
     const totalCans = Number(checkoutPage?.dataset.totalCans || 0);
     const handDeliveryFee = totalCans >= 100 ? 0 : 4.99;
@@ -274,7 +274,7 @@
     function updateShipping(selected) {
       const isCollect = selected === "click_collect";
       const shipping = isCollect ? 0 : handDeliveryFee;
-      const total = Math.max(0, subtotal + shipping - discount - pointsDiscount);
+      const total = Math.max(0, subtotal + shipping - mixDiscount - codeDiscount - pointsDiscount);
 
       if (shippingAmount) {
         shippingAmount.textContent = shipping === 0 ? "Free" : formatMoney(shipping);
@@ -286,7 +286,7 @@
 
       if (shippingNote) {
         if (isCollect) {
-          shippingNote.textContent = "Click & Collect is free.";
+          shippingNote.textContent = "Pay and Collect at Edgware Road is free.";
         } else if (handDeliveryFee === 0) {
           shippingNote.textContent = "Hand Delivery is free on orders of 100+ cans.";
         } else {
@@ -312,9 +312,12 @@
       }
 
       deliveryInputs.forEach((input) => {
+        // The saved-address menu is optional. Forcing it required blocks
+        // anyone who wants to type a new address.
+        if (input.hasAttribute("data-saved-address-select")) return;
         if (isCollect) {
           input.removeAttribute("required");
-        } else {
+        } else if (input.name) {
           input.setAttribute("required", "required");
         }
       });
@@ -370,7 +373,9 @@
     }
 
     function applyDiscountUiState(applied, code, amount) {
-      discount = Number(amount || 0);
+      // amount is the code discount only. Mix & Match stays in mixDiscount
+      // so applying or removing a code does not wipe it from the total.
+      codeDiscount = Number(amount || 0);
 
       if (applied) {
         if (appliedDiscountCode) appliedDiscountCode.textContent = code;
@@ -382,11 +387,11 @@
       }
 
       if (discountRow) {
-        discountRow.hidden = !(discount > 0);
+        discountRow.hidden = !(codeDiscount > 0);
       }
 
       if (discountAmountEl) {
-        discountAmountEl.textContent = "-" + formatMoney(discount);
+        discountAmountEl.textContent = "-" + formatMoney(codeDiscount);
       }
 
       updateShipping(currentFulfilment());
