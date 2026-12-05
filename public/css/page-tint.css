@@ -1,0 +1,19 @@
+/* Page tint. The hex lives once, as --sv-tint in site-theme.css (#f7f4ee).
+   This file only reapplies it after later stylesheets. Navy shells stay navy.
+   Product cards, packshot wells, inputs and buttons are not retinted here. */
+
+html,
+body,
+main,
+.cv4-page,
+.checkout-success-page,
+.ab4-brands {
+  background-color: var(--sv-tint, #f7f4ee);
+}
+
+body.auth-shell,
+body.auth-shell main,
+body:has(.collections-page),
+body:has(.collections-page) main {
+  background-color: #0b1524;
+}

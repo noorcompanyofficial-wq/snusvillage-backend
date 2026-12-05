@@ -160,7 +160,7 @@ body > .cart .checkout-btn {
    V4 CART PAGE (.cv4-*)
    ============================================== */
 .cv4-page {
-  background: #fff;
+  background: var(--sv-tint, #f7f4ee);
   min-height: 60vh;
 }
 
