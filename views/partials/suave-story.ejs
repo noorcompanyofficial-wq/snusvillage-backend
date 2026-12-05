@@ -1,0 +1,52 @@
+<section class="suave-story" aria-label="Suave">
+  <div class="suave-story__inner">
+    <div class="suave-story__copy">
+      <p class="suave-story__eye">A Snus Village brand · Made in the UK</p>
+      <h2>Inspired by Sweden. Built in the UK.</h2>
+      <p class="suave-story__tag">Calm on the outside. Bold where it counts.</p>
+      <p>In Sweden, the pouch is a ritual: simple, discreet and well made. Suave keeps that calm and builds every can in the UK, under a navy shield and a gold crown.</p>
+      <p>Tobacco-free nicotine pouches. 12g net, about 20 pouches of 0.6g.</p>
+      <ul class="suave-story__scale">
+        <li><span class="suave-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span> Light · 1 dot · 9mg</li>
+        <li><span class="suave-dots" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i></span> Medium · 2 dots · 12mg</li>
+        <li><span class="suave-dots" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span> Strong · 3 dots · 14mg</li>
+      </ul>
+      <ul class="suave-story__flavours">
+        <li><strong>Icy Mint.</strong> A layered, clean mint: peppermint, spearmint and cornmint, lifted by a cool edge of eucalyptus. Light 9mg, Medium 12mg, Strong 14mg.</li>
+        <li><strong>Exotic Berries.</strong> Blueberry and raspberry together: deep, rounded berry character, rich rather than sweet. Medium 12mg.</li>
+        <li><strong>Golden Peach.</strong> Ripe peach and mango with a cool, icy finish. Warm, golden and smooth. Medium 12mg.</li>
+      </ul>
+      <p class="suave-story__notice"><strong>18+ only.</strong> This product contains nicotine which is a highly addictive substance.</p>
+    </div>
+    <figure class="suave-story__mark">
+      <picture>
+        <source srcset="/images/brands/suave-shield.webp" type="image/webp">
+        <img src="/images/brands/suave-shield.jpg" width="440" height="650" alt="Suave shield. A Snus Village brand, made in the UK.">
+      </picture>
+    </figure>
+  </div>
+</section>
+<style>
+.suave-story{background:#0e1a2b;color:#fff;overflow:hidden}
+.suave-story__inner{max-width:1100px;margin:0 auto;padding:32px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,240px);gap:28px;align-items:center}
+.suave-story__eye{margin:0 0 8px;color:#DBB067;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}
+.suave-story h2{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.15;color:#fff}
+.suave-story__tag{margin:10px 0 0;color:#DBB067;font-weight:700;font-size:1.05rem}
+.suave-story__copy p{margin:12px 0 0;color:#dbe4f0;line-height:1.6;max-width:62ch}
+.suave-story__scale,.suave-story__flavours{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.suave-story__scale{grid-template-columns:repeat(3,minmax(0,1fr))}
+.suave-story__scale li,.suave-story__flavours li{color:#dbe4f0;line-height:1.5}
+.suave-story__scale li{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;min-width:0}
+.suave-story__flavours strong{color:#fff}
+.suave-dots{display:inline-flex;gap:4px;flex:none}
+.suave-dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid #DBB067;background:transparent;display:block}
+.suave-dots i.is-on{background:#DBB067}
+.suave-story__notice{margin-top:18px;padding:12px 14px;border:1px solid rgba(219,176,103,.7);border-radius:12px;color:#fff;background:rgba(219,176,103,.08)}
+.suave-story__mark{margin:0}
+.suave-story__mark img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid rgba(219,176,103,.55)}
+@media (max-width:720px){
+  .suave-story__inner{grid-template-columns:minmax(0,1fr);padding:24px 16px;gap:18px}
+  .suave-story__scale{grid-template-columns:minmax(0,1fr)}
+  .suave-story__mark{max-width:220px;margin:0 auto}
+}
+</style>

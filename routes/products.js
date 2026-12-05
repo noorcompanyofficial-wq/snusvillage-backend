@@ -5,7 +5,7 @@ const Review = require("../models/Review");
 const Order = require("../models/order");
 const mongoose = require("mongoose");
 const { isAuth } = require("../middleware/authMiddleware");
-const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage, prepareCards, displayName, displayBrand } = require("../utils/mgGroups");
+const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage, prepareCards, displayName, displayBrand, suaveMark } = require("../utils/mgGroups");
 const { tierOf } = require("../utils/strength");
 
 function cleanText(value) {
@@ -99,14 +99,19 @@ router.get("/:id", async (req, res) => {
       .filter((group) => group.key === groupKey(product))
       .flatMap((group) => group.variants)
       .sort((a, b) => mgNumber(a) - mgNumber(b))
-      .map((variant) => ({
-        id: String(variant._id),
-        slug: variant.slug,
-        mg: mgNumber(variant),
-        color: bandOf(variant).color,
-        stock: Number(variant.stock || 0),
-        current: String(variant._id) === String(product._id),
-      }));
+      .map((variant) => {
+        const mark = suaveMark(variant);
+        const band = bandOf(variant);
+        return {
+          id: String(variant._id),
+          slug: variant.slug,
+          mg: mgNumber(variant),
+          color: mark ? mark.color : band.color,
+          label: mark ? mark.label : band.label,
+          stock: Number(variant.stock || 0),
+          current: String(variant._id) === String(product._id),
+        };
+      });
 
     const related = await Product.find({
       brand: product.brand,

@@ -166,7 +166,24 @@ router.get("/", async (req, res) => {
         Product.countDocuments({ isActive: { $ne: false } }),
       ]);
 
-      const brandCards = brandGroups.map((brand) => ({
+      const suaveListed = brandGroups.some((brand) => String(brand._id || "").trim().toUpperCase() === "SUAVE");
+      const suaveGroup = suaveListed
+        ? null
+        : (
+            await Product.aggregate([
+              { $match: { isActive: { $ne: false }, brand: { $regex: "^suave$", $options: "i" } } },
+              {
+                $group: {
+                  _id: "$brand",
+                  count: { $sum: 1 },
+                  image: { $first: { $arrayElemAt: ["$images", 0] } },
+                },
+              },
+            ])
+          )[0];
+      const brandsForCards = suaveGroup ? [suaveGroup, ...brandGroups] : brandGroups;
+
+      const brandCards = brandsForCards.map((brand) => ({
         key: `brand-${brand._id}`,
         title: brand._id,
         type: "brand",
@@ -188,7 +205,7 @@ router.get("/", async (req, res) => {
 
       collections =
         brandCards.length || flavourCards.length
-          ? [...brandCards, ...flavourCards].slice(0, 9)
+          ? [...brandCards, ...flavourCards].slice(0, suaveGroup ? 10 : 9)
           : fallbackCollections;
 
       featuredProducts = prepareCards(products).slice(0, 6);

@@ -8,6 +8,7 @@ const LOWER_STRENGTHS = [
   "RUSH",
   "HIT",
   "NIC NAC",
+  "SUAVE",
 ];
 
 const STRONGER_STRENGTHS = ["SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT"];

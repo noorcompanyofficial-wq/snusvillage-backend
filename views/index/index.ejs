@@ -737,7 +737,7 @@
           <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
           <%
             const normBrandName = (typeof normBrand === "function") ? normBrand : (name) => String(name || '').toUpperCase().replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
-            const lowerOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.lower) ? brandGroups.lower : ["WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC"];
+            const lowerOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.lower) ? brandGroups.lower : ["WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC", "SUAVE"];
             const strongOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.stronger) ? brandGroups.stronger : ["SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT"];
             const byBrand = {};
             brandCategories.forEach((c) => { byBrand[normBrandName(c.name)] = c; });
@@ -861,7 +861,7 @@
           <div class="sv36-grid">
             <% group.list.forEach((c) => {
               const cu = String(c.name || '').toUpperCase();
-              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414' };
+              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A' };
               const bg = colours[cu] || '#31435c';
             %>
             <a class="sv36-card" style="background:<%= bg %>" href="/shop?category=<%= encodeURIComponent(c.name) %>">
@@ -871,7 +871,7 @@
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
               <%
-                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png' };
+                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png' };
                 const logoFile = logos[cu];
                 const phMod = '';
               %>
@@ -975,6 +975,7 @@
                     { name: "RUSH", file: "rush.png" },
                     { name: "HIT", file: "hit.png", mark: true },
                     { name: "NIC NAC", file: "nic-nac.png", mark: true },
+                    { name: "SUAVE", file: "suave.png", mark: true },
                     { name: "SIBERIA", file: "siberia.png", mark: true },
                     { name: "PABLO", file: "pablo.png", mark: true },
                     { name: "CUBA", file: "cuba.png" },
@@ -1081,9 +1082,9 @@
     [/energy/i, '#2563eb'],
     [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
   ];
-  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A' };
   const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
-  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE)\s*/i, '').trim(); return (f || n).toUpperCase(); };
 %>
       <section class="v4-products sv31-mix" id="mixmatch">
         <div class="sv2-wrap">

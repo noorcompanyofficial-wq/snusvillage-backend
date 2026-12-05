@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const BRAND_RANK = [
-    "WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC",
+    "WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC", "SUAVE",
     "SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT",
   ];
 

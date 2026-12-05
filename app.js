@@ -15,6 +15,7 @@ const pageViewTracker = require("./middleware/pageViewTracker");
 const { isSecureDeployment } = require("./utils/deployEnv");
 const { BRAND_ORDER, LOWER_STRENGTHS, STRONGER_STRENGTHS, normBrand, sortBrands } = require("./utils/brandOrder");
 const { tierOf, tierById, TIERS } = require("./utils/strength");
+const { suaveMark } = require("./utils/mgGroups");
 
 require("dotenv").config();
 
@@ -449,6 +450,7 @@ app.use(async (req, res, next) => {
   res.locals.sortBrands = sortBrands;
   res.locals.tierOf = tierOf;
   res.locals.tierById = tierById;
+  res.locals.suaveMarkOf = suaveMark;
   res.locals.strengthTiers = TIERS;
   next();
 });

@@ -17,7 +17,7 @@ const CART_TINT = [
   [/energy/i, '#2563eb'],
   [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
 ];
-const CART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43' };
+const CART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A' };
 function cartTint(p) { const hay = (((p && p.flavour) || '') + ' ' + ((p && p.name) || '')); for (const [re, c] of CART_TINT) if (re.test(hay)) return c; return CART_BRAND[((p && p.brand) || '').toUpperCase()] || '#31435c'; }
 function cartThumb(p) { return (p.images && p.images.length) ? `<img src="${p.images[0]}" alt="${p.name}" />` : `<span class="sv-art__thumb" style="background:${cartTint(p)}">${(p.brand || 'S')[0].toUpperCase()}</span>`; }
 function headerBadge(n) { const b = document.getElementById("svCartCount"); if (!b) return; b.textContent = n; b.hidden = n <= 0; }

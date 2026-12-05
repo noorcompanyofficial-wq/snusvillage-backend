@@ -36,7 +36,7 @@
     <div class="fld" style="margin-bottom:0;"><label>Brand</label>
       <select name="brand" onchange="this.form.requestSubmit()">
         <option value="">All Brands</option>
-        <% ["WHITE FOX","SIBERIA","VELO","KILLA","PABLO","GARANT","ICEBERG CUBA","LOOP","CAFERO","HIT","ODEN'S"].forEach((b) => { %>
+        <% ["WHITE FOX","SIBERIA","VELO","KILLA","PABLO","GARANT","ICEBERG CUBA","LOOP","CAFERO","HIT","ODEN'S","SUAVE"].forEach((b) => { %>
           <option value="<%= b %>" <%= query.brand === b ? "selected" : "" %>><%= b %></option>
         <% }) %>
       </select>
