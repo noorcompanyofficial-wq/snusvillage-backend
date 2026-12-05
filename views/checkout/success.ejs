@@ -1,7 +1,10 @@
 <div class="checkout-success-page">
-  <% const isPaymentPending = typeof paymentPending !== "undefined" && paymentPending; %>
+  <%
+    const isFailed = order.paymentStatus === "failed";
+    const isPaymentPending = typeof paymentPending !== "undefined" && paymentPending && !isFailed;
+  %>
 
-  <% if (!isPaymentPending) { %>
+  <% if (!isPaymentPending && !isFailed && order.paymentStatus === "paid") { %>
     <!-- Event snippet for Purchase (1) conversion page -->
     <script>
       if (typeof gtag === "function") {
@@ -16,15 +19,23 @@
   <% } %>
 
   <div class="success-card">
-    <span class="success-icon">✓</span>
+    <span class="success-icon<%= isFailed ? " is-failed" : "" %><%= isPaymentPending ? " is-pending" : "" %>"><%= isFailed ? "!" : (isPaymentPending ? "…" : "✓") %></span>
 
     <%
       const isClickCollect = order.fulfilment && order.fulfilment.method === "click_collect";
-      const deliveryServiceLabel = order.fulfilment?.deliveryServiceLabel || "Standard Delivery";
+      const isHandDelivery = order.fulfilment?.deliveryService === "hand_delivery";
+      const deliveryServiceLabel = order.fulfilment?.deliveryServiceLabel || "Hand Delivery (within 2 miles of Edgware Road)";
       const deliveryCutoff = order.fulfilment?.deliveryCutoff || "4:30pm";
+      const collectionWhere = [order.fulfilment?.collectionBranch, order.fulfilment?.collectionAddress].filter(Boolean).join(" — ");
     %>
 
-    <% if (isPaymentPending) { %>
+    <% if (isFailed) { %>
+      <h1>Payment Not Completed</h1>
+
+      <p>
+        SumUp did not confirm this payment, so the order has not been placed and you have not been charged. Your basket is still saved — you can try again.
+      </p>
+    <% } else if (isPaymentPending) { %>
       <h1>Payment Pending</h1>
 
       <p>
@@ -34,13 +45,13 @@
       <h1>Collection Order Confirmed</h1>
 
       <p>
-        Thank you for your order. Your payment has been confirmed and your order will be prepared for collection at our Edgware Road branch.
+        Thank you for your order. Your payment has been confirmed and your order will be prepared for collection at <%= order.fulfilment?.collectionBranch || "your chosen shop" %>.
       </p>
     <% } else { %>
       <h1>Order Confirmed</h1>
 
       <p>
-        Thank you for your order. Your payment has been confirmed and your order is now being processed for delivery.
+        Thank you for your order. Your payment has been confirmed and your order is now being processed for hand delivery.
       </p>
     <% } %>
 
@@ -59,20 +70,28 @@
       <strong><%= order.paymentStatus || "pending" %></strong>
     </div>
 
-    <% if (isClickCollect) { %>
+    <% if (!isFailed && !isPaymentPending && isClickCollect) { %>
       <div class="success-collection-box">
-        <span>Click & Collect</span>
-        <strong>SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX</strong>
+        <span>Pay and Collect</span>
+        <strong><%= collectionWhere || "London shop" %></strong>
         <p>
-          Please bring your order confirmation and valid ID when collecting. This order will not be sent by Royal Mail.
+          Please bring your order confirmation and valid ID when collecting. This order will not be posted.
         </p>
       </div>
-    <% } else { %>
+    <% } else if (!isFailed && !isPaymentPending && isHandDelivery) { %>
+      <div class="success-collection-box">
+        <span><%= deliveryServiceLabel %></span>
+        <strong><%= [order.delivery?.address, order.delivery?.city, order.delivery?.postcode].filter(Boolean).join(", ") || "United Kingdom" %></strong>
+        <p>
+          Hand delivery within 2 miles of Edgware Road. We will contact you to arrange the drop-off. This order is not posted.
+        </p>
+      </div>
+    <% } else if (!isFailed && !isPaymentPending) { %>
       <div class="success-collection-box">
         <span><%= deliveryServiceLabel %></span>
         <strong><%= order.delivery?.postcode || "United Kingdom" %></strong>
         <p>
-          Your order will be processed for Royal Mail delivery.
+          Your order will be processed for delivery.
           <% if (order.fulfilment?.deliveryService === "next_day") { %>
             Next day delivery applies for orders placed before <%= deliveryCutoff %>.
           <% } %>
@@ -80,6 +99,16 @@
       </div>
     <% } %>
 
-    <a href="/shop">Continue Shopping</a>
+    <% const resumeUrl = String(order.sumup?.checkoutUrl || ""); %>
+    <% const canResumePayment = isPaymentPending && /^https?:\/\//i.test(resumeUrl); %>
+    <% if (isFailed) { %>
+      <a href="/checkout">Try Payment Again</a>
+      <a class="success-link-ghost" href="/cart">Back To Basket</a>
+    <% } else if (canResumePayment) { %>
+      <a href="<%= resumeUrl %>">Continue To SumUp</a>
+      <a class="success-link-ghost" href="/checkout">Back To Checkout</a>
+    <% } else { %>
+      <a href="/shop">Continue Shopping</a>
+    <% } %>
   </div>
 </div>

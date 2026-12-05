@@ -96,9 +96,34 @@ function getParcel2GoCheckoutLabel() {
 }
 
 function getDeliveryServiceLabel(fulfilmentMethod, deliveryService) {
-  if (fulfilmentMethod === "click_collect") return "Click & Collect";
+  if (fulfilmentMethod === "click_collect") return "Pay and Collect";
   // Postal delivery was removed on 3 Dec 2026 — delivery means Hand Delivery.
   return HAND_DELIVERY_LABEL;
+}
+
+// Pay and Collect is free from any of the five London shops. Edgware Road
+// keeps the address stored in shop settings; the others use the addresses
+// already published on the site. No new customer fields — this chooses
+// the collection branch the order already stores.
+const COLLECT_SHOPS = [
+  { id: "oxford-street", name: "Oxford Street", address: "Oxford Street, Central London" },
+  { id: "edgware-road", name: "Edgware Road", address: "89 Edgware Road, Tyburnia, London, W2 2HX" },
+  { id: "camden-town", name: "Camden Town", address: "Camden Town, North London" },
+  { id: "angel", name: "Angel", address: "Angel, Islington" },
+  { id: "soho", name: "Soho", address: "Soho, Central London" },
+];
+
+function collectShopsFor(settings) {
+  return COLLECT_SHOPS.map((shop) => {
+    if (shop.id !== "edgware-road") return shop;
+    const address = String(settings?.clickCollectAddress || "").trim();
+    return address ? { ...shop, address } : shop;
+  });
+}
+
+function resolveCollectShop(shopId, settings) {
+  const id = String(shopId || "").trim();
+  return collectShopsFor(settings).find((shop) => shop.id === id) || null;
 }
 
 function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryService = "standard") {
@@ -684,6 +709,11 @@ async function prepareOrder(req) {
 
   const deliveryService = isClickCollect ? "standard" : "hand_delivery";
   const settings = await getCheckoutStoreSettings();
+  const collectShop = isClickCollect ? resolveCollectShop(req.body.collectionShop, settings) : null;
+
+  if (isClickCollect && !collectShop) {
+    throw new CheckoutError("Please choose which London shop to collect from.");
+  }
   const { subtotal, shipping, discountAmount, total, discountResult, loyalty } =
     await calculateCheckoutTotals(req, cart, fulfilmentMethod, deliveryService);
 
@@ -732,17 +762,21 @@ async function prepareOrder(req) {
     },
     delivery: {
       country: "United Kingdom",
-      address: isClickCollect ? settings.clickCollectAddress : String(req.body.address).trim(),
-      city: isClickCollect ? settings.clickCollectCity : String(req.body.city).trim(),
-      postcode: isClickCollect ? settings.clickCollectPostcode : String(req.body.postcode).trim(),
+      address: isClickCollect ? collectShop.address : String(req.body.address).trim(),
+      city: isClickCollect
+        ? (collectShop.id === "edgware-road" ? (settings.clickCollectCity || "London") : "London")
+        : String(req.body.city).trim(),
+      postcode: isClickCollect
+        ? (collectShop.id === "edgware-road" ? (settings.clickCollectPostcode || "W2 2HX") : "")
+        : String(req.body.postcode).trim(),
     },
     fulfilment: {
       method: fulfilmentMethod,
       deliveryService: isClickCollect ? "collection" : deliveryService,
       deliveryServiceLabel: getDeliveryServiceLabel(fulfilmentMethod, deliveryService),
       deliveryCutoff: deliveryService === "next_day" ? getNextDayDeliveryCutoff() : "",
-      collectionBranch: isClickCollect ? settings.clickCollectBranch : "",
-      collectionAddress: isClickCollect ? settings.clickCollectAddress : "",
+      collectionBranch: isClickCollect ? collectShop.name : "",
+      collectionAddress: isClickCollect ? collectShop.address : "",
     },
     items: orderItems,
     subtotal,
@@ -819,6 +853,7 @@ router.get("/", async (req, res, next) => {
       googlePayMerchantId: process.env.GOOGLE_PAY_MERCHANT_ID || "",
       shippingProvider: usesParcel2Go() ? "parcel2go" : "royal_mail",
       parcel2goCheckoutLabel: getParcel2GoCheckoutLabel(),
+      collectShops: collectShopsFor(settings),
     });
   } catch (error) {
     next(error);
@@ -1241,9 +1276,13 @@ router.get("/payment-pending/:orderId", async (req, res, next) => {
       return res.redirect("/shop");
     }
 
+    if (order.paymentStatus === "paid" || order.sumup?.status === "PAID") {
+      return res.redirect(`/checkout/success/${order._id}`);
+    }
+
     res.render("checkout/success", {
       layout: "layouts/checkout-layout",
-      title: "Payment Pending",
+      title: order.paymentStatus === "failed" ? "Payment Not Completed" : "Payment Pending",
       order,
       paymentPending: true,
     });
@@ -1258,6 +1297,12 @@ router.get("/success/:orderId", async (req, res, next) => {
 
     if (!order) {
       return res.redirect("/shop");
+    }
+
+    // The success URL is in the SumUp return path. Never show a paid
+    // confirmation, or fire the purchase conversion, until SumUp says paid.
+    if (order.paymentStatus !== "paid") {
+      return res.redirect(`/checkout/payment-pending/${order._id}`);
     }
 
     res.render("checkout/success", {

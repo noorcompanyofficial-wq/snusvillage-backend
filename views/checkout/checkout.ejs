@@ -14,6 +14,8 @@
   data-subtotal="<%= subtotal.toFixed(2) %>"
   data-shipping="<%= shipping.toFixed(2) %>"
   data-discount="<%= discountAmount.toFixed(2) %>"
+  data-mix="<%= Number((typeof mixAndMatch !== 'undefined' && mixAndMatch && mixAndMatch.amount) || 0).toFixed(2) %>"
+  data-code="<%= Math.max(0, Number(discountAmount || 0) - Number((typeof mixAndMatch !== 'undefined' && mixAndMatch && mixAndMatch.amount) || 0)).toFixed(2) %>"
   data-points="<%= (typeof loyalty !== "undefined" && loyalty) ? Number(loyalty.pointsDiscount || 0).toFixed(2) : "0.00" %>"
   data-total-cans="<%= (typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.cans + (mixAndMatch.excludedCans || 0)) : 0 %>"
   data-total="<%= total.toFixed(2) %>"
@@ -53,16 +55,26 @@
         <label class="checkout-fulfilment-card" data-fulfilment-card="click_collect">
           <input type="radio" name="fulfilmentMethod" value="click_collect">
           <span>
-            <strong>Click & Collect</strong>
-            <small>Pay online and collect from Edgware Road only.</small>
+            <strong>Pay and Collect</strong>
+            <small>Pay online and collect free from Oxford Street, Edgware Road, Camden Town, Angel or Soho.</small>
           </span>
         </label>
       </div>
 
       <div class="checkout-collect-notice" id="clickCollectNotice" hidden>
-        <strong>Collection Address</strong>
-        <span><%= checkoutSettings?.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX" %></span>
-        <small>Your order will not be sent to Royal Mail. Bring your order confirmation and valid ID when collecting.</small>
+        <strong>Choose a shop</strong>
+        <span>Pay and Collect is free. Bring your order confirmation and valid ID. Your order is not posted.</span>
+        <div class="checkout-shop-options" id="collectShopOptions">
+          <% (collectShops || []).forEach(function (shop) { %>
+            <label class="checkout-fulfilment-card<%= shop.id === 'edgware-road' ? ' is-active' : '' %>" data-shop-card="<%= shop.id %>">
+              <input type="radio" name="collectionShop" value="<%= shop.id %>" <%= shop.id === 'edgware-road' ? 'checked' : '' %>>
+              <span>
+                <strong><%= shop.name %></strong>
+                <small><%= shop.address %></small>
+              </span>
+            </label>
+          <% }); %>
+        </div>
       </div>
 
       <div id="deliveryFields">
@@ -262,10 +274,13 @@
     const grandTotal = document.getElementById("checkoutGrandTotal");
     const shippingNote = document.getElementById("checkoutShippingNote");
     const subtotal = Number(checkoutPage?.dataset.subtotal || 0);
-    let discount = Number(checkoutPage?.dataset.discount || 0);
+    const mixDiscount = Number(checkoutPage?.dataset.mix || 0);
+    let codeDiscount = Number(checkoutPage?.dataset.code || 0);
     const pointsDiscount = Number(checkoutPage?.dataset.points || 0);
     const totalCans = Number(checkoutPage?.dataset.totalCans || 0);
     const handDeliveryFee = totalCans >= 100 ? 0 : 4.99;
+    const shopRadios = document.querySelectorAll('input[name="collectionShop"]');
+    const shopCards = document.querySelectorAll("[data-shop-card]");
 
     function formatMoney(value) {
       return "£" + Number(value || 0).toFixed(2);
@@ -274,7 +289,7 @@
     function updateShipping(selected) {
       const isCollect = selected === "click_collect";
       const shipping = isCollect ? 0 : handDeliveryFee;
-      const total = Math.max(0, subtotal + shipping - discount - pointsDiscount);
+      const total = Math.max(0, subtotal + shipping - mixDiscount - codeDiscount - pointsDiscount);
 
       if (shippingAmount) {
         shippingAmount.textContent = shipping === 0 ? "Free" : formatMoney(shipping);
@@ -286,7 +301,7 @@
 
       if (shippingNote) {
         if (isCollect) {
-          shippingNote.textContent = "Click & Collect is free.";
+          shippingNote.textContent = "Pay and Collect is free.";
         } else if (handDeliveryFee === 0) {
           shippingNote.textContent = "Hand Delivery is free on orders of 100+ cans.";
         } else {
@@ -312,11 +327,20 @@
       }
 
       deliveryInputs.forEach((input) => {
+        // The saved-address menu is optional. Forcing it required blocks
+        // anyone who wants to type a new address.
+        if (input.hasAttribute("data-saved-address-select")) return;
         if (isCollect) {
           input.removeAttribute("required");
-        } else {
+        } else if (input.name) {
           input.setAttribute("required", "required");
         }
+      });
+
+      shopRadios.forEach((radio) => {
+        radio.disabled = !isCollect;
+        if (isCollect) radio.setAttribute("required", "required");
+        else radio.removeAttribute("required");
       });
 
       cards.forEach((card) => {
@@ -327,8 +351,20 @@
         radio.disabled = isCollect;
       });
 
+      syncShopCards();
       updateShipping(selected);
     }
+
+    function syncShopCards() {
+      const selectedShop = document.querySelector('input[name="collectionShop"]:checked')?.value || "";
+      shopCards.forEach((card) => {
+        card.classList.toggle("is-active", card.dataset.shopCard === selectedShop);
+      });
+    }
+
+    shopRadios.forEach((radio) => {
+      radio.addEventListener("change", syncShopCards);
+    });
 
     radios.forEach((radio) => {
       radio.addEventListener("change", updateFulfilment);
@@ -370,7 +406,9 @@
     }
 
     function applyDiscountUiState(applied, code, amount) {
-      discount = Number(amount || 0);
+      // amount is the code discount only. Mix & Match stays in mixDiscount
+      // so applying or removing a code does not wipe it from the total.
+      codeDiscount = Number(amount || 0);
 
       if (applied) {
         if (appliedDiscountCode) appliedDiscountCode.textContent = code;
@@ -382,11 +420,11 @@
       }
 
       if (discountRow) {
-        discountRow.hidden = !(discount > 0);
+        discountRow.hidden = !(codeDiscount > 0);
       }
 
       if (discountAmountEl) {
-        discountAmountEl.textContent = "-" + formatMoney(discount);
+        discountAmountEl.textContent = "-" + formatMoney(codeDiscount);
       }
 
       updateShipping(currentFulfilment());

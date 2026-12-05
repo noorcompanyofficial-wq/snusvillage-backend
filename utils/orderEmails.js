@@ -102,10 +102,15 @@ async function sendCustomerOrderEmail(order) {
     ? `Thank you for your order with Snus Village. Your Click & Collect order has been confirmed.`
     : `Thank you for your order with Snus Village. Your delivery order has been confirmed.`;
 
+  const collectionWhere = [
+    order.fulfilment?.collectionBranch,
+    order.fulfilment?.collectionAddress,
+  ].filter(Boolean).join(" — ") || "our London shop";
+
   const fulfilmentMessage = clickCollect
     ? `
 Collection details:
-Your order is being prepared for collection at SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX.
+Your order is being prepared for collection at ${collectionWhere}.
 
 Please bring your order confirmation and valid ID when collecting. Products are age restricted and collection is for customers aged 18+ only.
 `.trim()

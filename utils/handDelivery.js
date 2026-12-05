@@ -44,9 +44,15 @@ async function lookupPostcode(postcode) {
     `https://api.postcodes.io/postcodes/${encodeURIComponent(cleaned)}`,
     { headers: { Accept: "application/json" } }
   );
-  if (!response.ok) {
+  // 400/404 mean this is not a real UK postcode. Anything else (429, 5xx,
+  // a blocked lookup) is the service failing — do not cache it as "invalid"
+  // or the next attempt will keep rejecting a genuine London postcode.
+  if (response.status === 400 || response.status === 404) {
     postcodeCache.set(cleaned, null);
     return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Postcode lookup returned ${response.status}`);
   }
   const data = await response.json();
   const result = data?.result;
