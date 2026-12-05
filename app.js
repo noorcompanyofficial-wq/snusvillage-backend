@@ -136,6 +136,11 @@ function isMaintenanceBypass(req) {
     req.path === "/health" ||
     req.path === "/health/db" ||
     req.path === "/favicon.ico" ||
+    req.path === "/sw.js" ||
+    req.path === "/manifest.webmanifest" ||
+    req.path === "/offline" ||
+    req.path === "/offline.html" ||
+    req.path.startsWith("/icons/") ||
     allowedPrefixes.some((prefix) => req.path.startsWith(prefix))
   );
 }
@@ -143,6 +148,10 @@ function isMaintenanceBypass(req) {
 
 
 // ====== Security Headers ======
+// CSP stays off so GTM, Cloudinary, SumUp, Didit and the font CDNs keep
+// working. The manifest and service worker are same-origin, so the other
+// Helmet headers do not block them. A future CSP must allow
+// manifest-src 'self' and worker-src 'self'.
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -288,6 +297,35 @@ app.get("/favicon.ico", (req, res, next) => {
   res.type("image/webp");
   res.sendFile(faviconFile);
 });
+
+const manifestFile = path.join(__dirname, "public", "manifest.webmanifest");
+const serviceWorkerFile = path.join(__dirname, "public", "sw.js");
+const offlineFile = path.join(__dirname, "public", "offline.html");
+
+app.get("/manifest.webmanifest", (req, res) => {
+  res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.sendFile(manifestFile);
+});
+
+// The service worker must not sit in the 30-day static cache.
+app.get("/sw.js", (req, res) => {
+  res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  res.setHeader("Service-Worker-Allowed", "/");
+  res.sendFile(serviceWorkerFile);
+});
+
+function sendOfflinePage(req, res) {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache");
+  res.sendFile(offlineFile);
+}
+
+app.get("/offline.html", sendOfflinePage);
+app.get("/offline", sendOfflinePage);
 
 app.use(
   express.static(path.join(__dirname, "public"), {

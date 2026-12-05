@@ -1,0 +1,196 @@
+/* Phone app chrome. Desktop (wider than 820px) is unchanged. */
+
+.sv-tabbar {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  body {
+    padding-top: 64px !important;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body:has(.sv2-mobilebar):not(.sv-bar-off) {
+    padding-bottom: calc(148px + env(safe-area-inset-bottom)) !important;
+  }
+
+  main,
+  .cv4 {
+    padding-top: 0 !important;
+    padding-bottom: 8px !important;
+  }
+
+  .header .navbar,
+  .navbar,
+  .header .nav-container,
+  .nav-container {
+    min-height: 64px !important;
+    height: 64px !important;
+  }
+
+  .header .logo,
+  .header .navbar .nav-container .logo {
+    flex: 0 0 40px !important;
+    flex-basis: 40px !important;
+    max-width: 40px !important;
+  }
+
+  .header .logo a,
+  .header .navbar .nav-container .logo a {
+    width: 40px !important;
+    min-width: 40px !important;
+    gap: 0 !important;
+  }
+
+  .header .logo span {
+    display: none !important;
+  }
+
+  .header .navbar .nav-container .logo img,
+  .header .logo img,
+  .navbar .nav-container .logo img,
+  .navbar .logo img,
+  .logo img {
+    width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    max-height: 40px !important;
+  }
+
+  .header .nav-links,
+  .header .nav-links.active,
+  .header .nav-links.is-open,
+  .nav-links.active {
+    top: 72px !important;
+    max-height: calc(100dvh - 72px - 64px - env(safe-area-inset-bottom)) !important;
+  }
+
+  .header.sv-search-open .header-search {
+    top: 72px !important;
+  }
+
+  .sv2-hero__wrap {
+    padding-top: 16px !important;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .sv-tabbar {
+    position: fixed;
+    z-index: 1400;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: calc(62px + env(safe-area-inset-bottom));
+    padding: 6px 4px env(safe-area-inset-bottom);
+    background: #0e1a2b;
+    border-top: 1px solid rgba(212, 160, 23, 0.45);
+    box-shadow: 0 -8px 24px rgba(3, 8, 16, 0.28);
+  }
+
+  .sv-tabbar a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    font-family: Montserrat, "Segoe UI", system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .sv-tabbar a i {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .sv-tabbar a.is-current {
+    color: #d4a017;
+  }
+
+  .sv-tabbar__count {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 6px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #d4a017;
+    color: #0e1a2b;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .sv-tabbar__count[hidden] {
+    display: none;
+  }
+
+  .sv-wa {
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    z-index: 1450 !important;
+  }
+
+  .sv-wa-panel {
+    bottom: calc(128px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .sv2-mobilebar {
+    bottom: calc(62px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body:has(.sv2-mobilebar):not(.sv-bar-off) .sv-wa {
+    bottom: calc(146px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .sv-install.is-on {
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body:has(.sv2-mobilebar):not(.sv-bar-off) .sv-install.is-on {
+    bottom: calc(146px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .cookie-banner {
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .pd2-sticky-bar,
+  .sv-buybar {
+    bottom: calc(62px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body:has(.sv-buybar) {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body:has(.sv-buybar) .sv-wa {
+    bottom: calc(150px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .pd2-toast {
+    bottom: calc(136px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .pd2-wrap {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (display-mode: standalone) {
+  .sv-install {
+    display: none !important;
+  }
+}
+
+.sv-standalone .sv-install {
+  display: none !important;
+}
