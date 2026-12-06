@@ -17,7 +17,7 @@
               : "";
   const accountHref = typeof user !== "undefined" && user ? "/auth/dashboard" : "/auth/login";
 %>
-<link rel="stylesheet" href="/css/pwa-app.css?v=pwa-stage3" />
+<link rel="stylesheet" href="/css/pwa-app.css?v=tabbar-tap" />
 <nav class="sv-tabbar" aria-label="Primary">
   <a href="/" class="<%= tab === "home" ? "is-current" : "" %>" <% if (tab === "home") { %>aria-current="page"<% } %>>
     <i class="fa-solid fa-house" aria-hidden="true"></i>
@@ -41,4 +41,4 @@
     <span>Account</span>
   </a>
 </nav>
-<script src="/js/pwa-tabbar.js?v=pwa-stage3" defer></script>
+<script src="/js/pwa-tabbar.js?v=tabbar-tap" defer></script>
