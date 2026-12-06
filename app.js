@@ -17,6 +17,7 @@ const { BRAND_ORDER, LOWER_STRENGTHS, STRONGER_STRENGTHS, normBrand, sortBrands 
 const { tierOf, tierById, TIERS } = require("./utils/strength");
 const { suaveMark } = require("./utils/mgGroups");
 const { ensureSuaveProducts } = require("./utils/suaveProducts");
+const { ensurePabloProducts } = require("./utils/pabloProducts");
 
 require("dotenv").config();
 
@@ -604,6 +605,12 @@ async function startServer() {
         console.log(`Suave catalog ready: ${suave.after} products (${suave.created} created, ${suave.updated} refreshed)`);
       } catch (seedErr) {
         console.error("Suave catalog seed failed:", seedErr.message);
+      }
+      try {
+        const pablo = await ensurePabloProducts(mongoose.connection);
+        console.log(`Pablo catalog ready: ${pablo.after} products (${pablo.created} created, ${pablo.skipped} already present)`);
+      } catch (seedErr) {
+        console.error("Pablo catalog seed failed:", seedErr.message);
       }
     }
 
