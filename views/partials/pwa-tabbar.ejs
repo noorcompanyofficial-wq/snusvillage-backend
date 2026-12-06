@@ -1,0 +1,44 @@
+<%
+  const tabPath = typeof currentPath !== "undefined" ? currentPath : "";
+  const tab =
+    tabPath === "/"
+      ? "home"
+      : tabPath.startsWith("/shop") ||
+          tabPath.startsWith("/collections") ||
+          tabPath.startsWith("/products") ||
+          tabPath.startsWith("/bundle")
+        ? "shop"
+        : tabPath.startsWith("/wishlist") || tabPath.startsWith("/auth/dashboard/wishlist")
+          ? "fav"
+          : tabPath.startsWith("/cart")
+            ? "cart"
+            : tabPath.startsWith("/auth")
+              ? "account"
+              : "";
+  const accountHref = typeof user !== "undefined" && user ? "/auth/dashboard" : "/auth/login";
+%>
+<link rel="stylesheet" href="/css/pwa-app.css?v=pwa-stage3" />
+<nav class="sv-tabbar" aria-label="Primary">
+  <a href="/" class="<%= tab === "home" ? "is-current" : "" %>" <% if (tab === "home") { %>aria-current="page"<% } %>>
+    <i class="fa-solid fa-house" aria-hidden="true"></i>
+    <span>Home</span>
+  </a>
+  <a href="/shop" class="<%= tab === "shop" ? "is-current" : "" %>" <% if (tab === "shop") { %>aria-current="page"<% } %>>
+    <i class="fa-solid fa-store" aria-hidden="true"></i>
+    <span>Shop</span>
+  </a>
+  <a href="/wishlist" class="<%= tab === "fav" ? "is-current" : "" %>" <% if (tab === "fav") { %>aria-current="page"<% } %>>
+    <i class="fa-solid fa-heart" aria-hidden="true"></i>
+    <span>Favourites</span>
+  </a>
+  <a href="/cart" class="<%= tab === "cart" ? "is-current" : "" %>" <% if (tab === "cart") { %>aria-current="page"<% } %>>
+    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+    <span class="sv-tabbar__count" data-sv-tab-count hidden>0</span>
+    <span>Cart</span>
+  </a>
+  <a href="<%= accountHref %>" class="<%= tab === "account" ? "is-current" : "" %>" <% if (tab === "account") { %>aria-current="page"<% } %>>
+    <i class="fa-solid fa-user" aria-hidden="true"></i>
+    <span>Account</span>
+  </a>
+</nav>
+<script src="/js/pwa-tabbar.js?v=pwa-stage3" defer></script>

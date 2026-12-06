@@ -4,7 +4,8 @@
     <meta name="csrf-token" content="<%= csrfToken %>" />
     <%- include("../partials/google-tag") %>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <%- include("../partials/pwa-head") %>
     <title>Snus Village | Premium Nicotine Pouches UK</title>
     <meta
       name="description"
@@ -1746,5 +1747,8 @@
       });
     })();
   </script>
+  <script src="/js/pwa-register.js" defer></script>
+  <%- include("../partials/pwa-install") %>
+  <%- include("../partials/pwa-tabbar") %>
 </body>
 </html>
