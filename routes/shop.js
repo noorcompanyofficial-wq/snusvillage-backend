@@ -140,7 +140,7 @@ router.get("/", async (req, res) => {
       const brandName = String(p.brand || "").trim();
       if (brandName) brandCounts.set(brandName, (brandCounts.get(brandName) || 0) + 1);
 
-      if (p.strength) strengthCounts.set(p.strength, (strengthCounts.get(p.strength) || 0) + 1);
+      if (p.strength && p.kind !== "device") strengthCounts.set(p.strength, (strengthCounts.get(p.strength) || 0) + 1);
 
       if (p.format) formatCounts.set(p.format, (formatCounts.get(p.format) || 0) + 1);
 

@@ -133,6 +133,20 @@ const productSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+
+    // "device" is a heated-tobacco unit, not a pouch can.
+    kind: {
+      type: String,
+      default: "",
+    },
+
+    specs: [
+      {
+        _id: false,
+        label: { type: String, default: "" },
+        value: { type: String, default: "" },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -18,14 +18,18 @@
   const fullStars = Math.floor(reviewStats.average);
   const hasHalfStar = reviewStats.average - fullStars >= 0.25 && reviewStats.average - fullStars < 0.75;
 
-  const highlights = [
-    product.format && `${product.format} format`,
-    product.nicotine && `${product.nicotine}mg nicotine per pouch`,
-    pouchesPerCan && `${pouchesPerCan} pouches per can`,
-    "Tobacco-free & smoke-free",
-    product.flavour && `${product.flavour} flavour`,
-    product.brand && `Made by ${product.brand}`,
-  ].filter(Boolean);
+  const isDevice = product.kind === "device";
+  const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
+  const highlights = isDevice
+    ? deviceSpecs.slice(0, 6).map((row) => `${row.label}: ${row.value}`)
+    : [
+        product.format && `${product.format} format`,
+        product.nicotine && `${product.nicotine}mg nicotine per pouch`,
+        pouchesPerCan && `${pouchesPerCan} pouches per can`,
+        "Tobacco-free & smoke-free",
+        product.flavour && `${product.flavour} flavour`,
+        product.brand && `Made by ${product.brand}`,
+      ].filter(Boolean);
   const ART_TINT = [
     [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
     [/strawberry|raspberry|cherry|berry|berries|bubblegum/i, '#c2274b'],
@@ -139,6 +143,7 @@
             <% }) %>
           </div>
         <% } %>
+        <% if (!isDevice) { %>
         <div class="pd2-str-block">
           <% if (suave) { %>
           <div class="pd2-str-head">
@@ -175,6 +180,7 @@
             <% } %>
           </div>
         </div>
+        <% } %>
 
         <% if (related && related.length) { %>
           <span class="pd2-var-label">More From <%= product.brand %></span>
@@ -196,7 +202,7 @@
         <div class="pd2-price-row">
           <span class="pd2-price">&pound;<%= activePrice.toFixed(2) %></span>
           <% if (hasSalePrice) { %><span class="pd2-price-old">&pound;<%= originalPrice.toFixed(2) %></span><% } %>
-          <span class="pd2-price-per">per can</span>
+          <% if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
         </div>
 
         <% if (suave) { %>
@@ -214,7 +220,7 @@
         <% } %>
 
         <% if (inStock) { %>
-          <% if (bundleQuantities.length > 1) { %>
+          <% if (!isDevice && bundleQuantities.length > 1) { %>
             <fieldset class="pd2-qty-options">
               <legend>Choose quantity</legend>
               <div class="pd2-qty-grid">
@@ -284,6 +290,12 @@
 
       <div class="pd2-tab-pane" id="pd2-tab-specs">
         <table class="pd2-specs-table">
+          <% if (isDevice && deviceSpecs.length) { %>
+            <% deviceSpecs.forEach((row) => { %>
+              <tr><td><%= row.label %></td><td><%= row.value %></td></tr>
+            <% }) %>
+            <tr><td>Minimum age</td><td>18+</td></tr>
+          <% } else { %>
           <tr><td>Brand</td><td><%= product.brand || "Snus Village" %></td></tr>
           <% if (product.flavour) { %><tr><td>Flavour</td><td><%= product.flavour %></td></tr><% } %>
           <% if (product.format) { %><tr><td>Format</td><td><%= product.format %></td></tr><% } %>
@@ -297,6 +309,7 @@
           <tr><td>Tobacco content</td><td>None (tobacco-free)</td></tr>
           <tr><td>Minimum age</td><td>18+</td></tr>
           <% if (product.sku) { %><tr><td>SKU</td><td><%= product.sku %></td></tr><% } %>
+          <% } %>
         </table>
       </div>
 

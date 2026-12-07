@@ -19,7 +19,12 @@ function handDeliveryFeeFor(totalCans) {
 }
 
 function totalCansInCart(cart) {
-  return (cart?.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  return (cart?.items || []).reduce((sum, item) => {
+    // Heated devices are not pouch cans, so they do not count toward
+    // the 100-can free hand-delivery offer.
+    if (item?.product?.kind === "device") return sum;
+    return sum + (Number(item.quantity) || 0);
+  }, 0);
 }
 
 function distanceMiles(lat1, lon1, lat2, lon2) {

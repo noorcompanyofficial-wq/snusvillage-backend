@@ -196,15 +196,16 @@ function variantPayload(variant, siblings) {
   const band = bandOf(variant);
   const mark = suaveMark(variant);
   const price = variantPrice(variant);
+  const device = variant && variant.kind === "device";
   return {
     id: String(variant._id),
     slug: variant.slug || "",
     mg: mgNumber(variant),
-    strength: variant.strength || "",
-    strengthKey: band.key,
-    color: mark ? mark.color : band.color,
-    label: mark ? mark.label : band.label,
-    pct: mark ? mark.pct : band.pct,
+    strength: device ? "" : (variant.strength || ""),
+    strengthKey: device ? "" : band.key,
+    color: device ? "#d4a017" : (mark ? mark.color : band.color),
+    label: device ? "" : (mark ? mark.label : band.label),
+    pct: device ? 0 : (mark ? mark.pct : band.pct),
     stock: Number(variant.stock || 0),
     image: displayImage(variant, siblings),
     name: displayName(variant.name, variant.brand),

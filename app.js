@@ -18,6 +18,7 @@ const { tierOf, tierById, TIERS } = require("./utils/strength");
 const { suaveMark } = require("./utils/mgGroups");
 const { ensureSuaveProducts } = require("./utils/suaveProducts");
 const { ensurePabloProducts } = require("./utils/pabloProducts");
+const { ensureIlumaProducts } = require("./utils/ilumaProducts");
 
 require("dotenv").config();
 
@@ -649,6 +650,12 @@ async function startServer() {
         console.log(`Pablo catalog ready: ${pablo.after} products (${pablo.created} created, ${pablo.skipped} already present)`);
       } catch (seedErr) {
         console.error("Pablo catalog seed failed:", seedErr.message);
+      }
+      try {
+        const iluma = await ensureIlumaProducts(mongoose.connection);
+        console.log(`Iluma catalog ready: ${iluma.after} products (${iluma.created} created, ${iluma.skipped} already present)`);
+      } catch (seedErr) {
+        console.error("Iluma catalog seed failed:", seedErr.message);
       }
     }
 

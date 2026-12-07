@@ -13,7 +13,7 @@ const LOWER_STRENGTHS = [
 
 const STRONGER_STRENGTHS = ["SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT"];
 
-const BRAND_ORDER = LOWER_STRENGTHS.concat(STRONGER_STRENGTHS);
+const BRAND_ORDER = LOWER_STRENGTHS.concat(STRONGER_STRENGTHS, ["ILUMA"]);
 
 function normBrand(name) {
   return String(name || "")
