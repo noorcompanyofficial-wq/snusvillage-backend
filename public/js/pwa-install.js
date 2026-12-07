@@ -5,9 +5,9 @@
   if (!card) return;
 
   var deferred = null;
-  var hint = document.getElementById("svInstallHint");
   var addBtn = document.getElementById("svInstallGo");
   var closeBtn = document.getElementById("svInstallDismiss");
+  var sheet = document.getElementById("svInstallSheet");
 
   function standalone() {
     return (
@@ -21,13 +21,12 @@
     return window.matchMedia("(max-width: 820px)").matches;
   }
 
-  function iosSafari() {
+  function iosDevice() {
     var ua = navigator.userAgent || "";
-    var iOS =
+    return (
       /iPad|iPhone|iPod/.test(ua) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome/.test(ua);
-    return iOS && safari;
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
   }
 
   function installed() {
@@ -101,15 +100,33 @@
     card.hidden = true;
   }
 
+  function closeSheet() {
+    if (!sheet) return;
+    sheet.hidden = true;
+    sheet.classList.remove("is-on");
+  }
+
+  function openSheet() {
+    if (!sheet || standalone()) return;
+    sheet.hidden = false;
+    sheet.classList.add("is-on");
+    var done = sheet.querySelector(".sv-install-sheet__done");
+    if (done) done.focus();
+  }
+
   function reveal(mode) {
-    if (hint) hint.hidden = mode !== "ios";
-    if (addBtn) addBtn.hidden = mode !== "native";
+    card.dataset.mode = mode;
+    if (addBtn) {
+      addBtn.hidden = false;
+      addBtn.setAttribute("aria-label", "Add to Home Screen");
+    }
     card.hidden = false;
     card.classList.add("is-on");
   }
 
   function consider() {
     if (standalone() || installed() || !mobile() || dismissedThisVisit()) {
+      if (standalone() || installed()) closeSheet();
       conceal();
       return;
     }
@@ -117,13 +134,13 @@
       conceal();
       return;
     }
-    if (iosSafari()) reveal("ios");
+    if (iosDevice()) reveal("ios");
     else if (deferred) reveal("native");
     else conceal();
   }
 
   window.addEventListener("beforeinstallprompt", function (event) {
-    if (!mobile() || standalone()) return;
+    if (standalone()) return;
     event.preventDefault();
     deferred = event;
     consider();
@@ -142,19 +159,46 @@
     });
   }
 
+  if (sheet) {
+    sheet.addEventListener("click", function (event) {
+      if (event.target.closest("[data-sv-install-close]")) closeSheet();
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeSheet();
+  });
+
   if (addBtn) {
     addBtn.addEventListener("click", function () {
-      if (!deferred) return;
-      var prompt = deferred;
+      if (standalone()) {
+        conceal();
+        return;
+      }
+      if (card.dataset.mode === "ios" || iosDevice()) {
+        openSheet();
+        return;
+      }
+      if (!deferred || typeof deferred.prompt !== "function") return;
+      var promptEvent = deferred;
       deferred = null;
-      prompt.prompt();
-      prompt.userChoice.then(function () {
-        rememberDismiss();
-        conceal();
-      }).catch(function () {
-        rememberDismiss();
-        conceal();
-      });
+      try {
+        Promise.resolve(promptEvent.prompt()).catch(function () {
+          deferred = promptEvent;
+        });
+      } catch (err) {
+        deferred = promptEvent;
+        return;
+      }
+      Promise.resolve(promptEvent.userChoice)
+        .then(function () {
+          rememberDismiss();
+          conceal();
+          closeSheet();
+        })
+        .catch(function () {
+          deferred = promptEvent;
+        });
     });
   }
 
