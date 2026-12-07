@@ -42,6 +42,7 @@
     ? artFlavour
     : function (item) { return (item && (item.flavour || item.name)) || ""; };
   const seq = typeof productIndex !== "undefined" ? productIndex : 0;
+  const isDevice = p.kind === "device";
 %>
 <div class="pc"
   data-id="<%= mgSelected.id %>"
@@ -73,7 +74,7 @@
           <span class="sv-art__txt"><span class="sv-art__fl"><%= flavourLabel(p) %></span><% if (p.nicotine) { %> <span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
         <% } %>
       </a>
-      <div class="pc-str-strip" style="background:<%= selectedMeta.color %>;"></div>
+      <div class="pc-str-strip" style="background:<%= isDevice ? "#d4a017" : selectedMeta.color %>;"></div>
     </div>
       <div class="pc-body">
       <div class="pc-brand"><%= shownBrand %></div>
@@ -88,17 +89,23 @@
         <script type="application/json" class="mg-data"><%- JSON.stringify(mgVariants) %></script>
       <% } %>
       </div>
+      <% if (!isDevice) { %>
       <div class="pc-str-row">
         <div class="pc-str-track"><div class="pc-str-fill" style="width:<%= selectedMeta.pct %>%;background:<%= selectedMeta.color %>;"></div></div>
         <span class="pc-str-label" style="color:<%= selectedMeta.color %>;"><%= selectedMeta.label %></span>
       </div>
+      <% } %>
       <div class="pc-foot">
         <span class="pc-price">
           <% const shown = positive(mgSelected.price) || positive(mgSelected.listPrice) || finalPrice; const list = positive(mgSelected.listPrice) || positive(p.price); %>
           <% if (list > shown) { %><small>&pound;<%= list.toFixed(2) %></small><% } %>
           &pound;<%= shown.toFixed(2) %>
         </span>
+        <% if (!isDevice) { %>
         <div class="pc-meta"><strong><%= mgSelected.nicotine || p.nicotine ? (mgSelected.nicotine || p.nicotine) + "mg" : "" %></strong>per pouch</div>
+        <% } else { %>
+        <div class="pc-meta">Heated device</div>
+        <% } %>
       </div>
     </div>
     <div class="pc-quick">

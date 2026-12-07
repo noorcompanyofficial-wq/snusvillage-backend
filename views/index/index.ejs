@@ -742,11 +742,13 @@
             const byBrand = {};
             brandCategories.forEach((c) => { byBrand[normBrandName(c.name)] = c; });
             const pickBrands = (order) => order.map((name) => byBrand[name]).filter(Boolean);
-            const groupedNames = new Set(lowerOrder.concat(strongOrder));
+            const deviceOrder = ["ILUMA"];
+            const groupedNames = new Set(lowerOrder.concat(strongOrder).concat(deviceOrder));
             const extraBrands = brandCategories.filter((c) => !groupedNames.has(normBrandName(c.name))).slice().sort((a, b) => normBrandName(a.name).localeCompare(normBrandName(b.name)));
             const homeBrandGroups = [
               { eye: 'Lower strengths', list: pickBrands(lowerOrder) },
               { eye: 'Stronger strengths', list: pickBrands(strongOrder).concat(extraBrands) },
+              { eye: 'Devices', list: pickBrands(deviceOrder) },
             ];
             const sideBanners = [
               { src: "/videos/side.mp4", poster: "/videos/side-poster.jpg", side: "left" },
@@ -861,7 +863,7 @@
           <div class="sv36-grid">
             <% group.list.forEach((c) => {
               const cu = String(c.name || '').toUpperCase();
-              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A' };
+              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'ILUMA':'#0e1a2b' };
               const bg = colours[cu] || '#31435c';
             %>
             <a class="sv36-card" style="background:<%= bg %>" href="/shop?category=<%= encodeURIComponent(c.name) %>">
