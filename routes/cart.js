@@ -76,7 +76,7 @@ router.post("/add/:productId", async (req, res, next) => {
   try {
     if (!databaseReady(res)) return;
 
-    const productId = req.params.productId;
+    const productId = String(req.params.productId || "");
     const quantity = Math.max(parseInt(req.body.quantity || "1", 10), 1);
 
     const product = await Product.findById(productId);
@@ -158,7 +158,8 @@ router.post("/update", async (req, res, next) => {
   try {
     if (!databaseReady(res)) return;
 
-    const { productId, action } = req.body;
+    const productId = typeof req.body.productId === "string" ? req.body.productId : "";
+    const action = typeof req.body.action === "string" ? req.body.action : "";
     const cart = await getCart(req);
 
     if (!cart) return res.redirect("/cart");
@@ -197,7 +198,7 @@ router.post("/remove", async (req, res, next) => {
   try {
     if (!databaseReady(res)) return;
 
-    const { productId } = req.body;
+    const productId = typeof req.body.productId === "string" ? req.body.productId : "";
     const cart = await getCart(req);
 
     if (!cart) return res.redirect("/cart");

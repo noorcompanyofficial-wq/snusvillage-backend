@@ -1,7 +1,8 @@
-// Admin order window. Orders before this instant stay in the database
+// Admin fresh start. Records before this instant stay in the database
 // but are left out of admin lists, counts, revenue and charts.
+// Orders, contact messages, wholesale applications and carts all use it.
 // London is UTC+0 on 7 Dec 2026, so midnight London is 2026-12-07T00:00:00Z.
-// Orders placed at or after the cutoff still show. Set ORDERS_FRESH_START
+// Records at or after the cutoff still show. Set ORDERS_FRESH_START
 // to move the line.
 
 const DEFAULT_FRESH_START = "2026-12-07T00:00:00Z";

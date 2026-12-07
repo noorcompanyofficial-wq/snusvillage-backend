@@ -4,6 +4,10 @@ const bcrypt = require("bcryptjs");
 const router = express.Router();
 const Trader = require("../models/Trader");
 const WholesaleApplication = require("../models/WholesaleApplication");
+const { wholesaleLimiter } = require("../middleware/rateLimit");
+const { asText, isEmail, isUkPhone, isHttpUrl, honeypotTripped } = require("../utils/publicForm");
+
+const BUSINESS_TYPES = ["Retail store", "Online retailer", "Distributor", "Other trader"];
 
 router.get("/", async (req, res) => {
   let trader = req.session.trader || null;
@@ -35,14 +39,14 @@ router.get("/register", (req, res) => {
 
 router.post("/register", async (req, res) => {
   try {
-    const { email, password, confirmPassword } = req.body;
+    const normalizedEmail = asText(req.body.email, 120).toLowerCase();
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const confirmPassword = typeof req.body.confirmPassword === "string" ? req.body.confirmPassword : "";
 
-    if (!email || !password || !confirmPassword) {
+    if (!isEmail(normalizedEmail) || !password || !confirmPassword) {
       req.flash("error", "Please complete all fields.");
       return res.redirect("/wholesale/register");
     }
-
-    const normalizedEmail = email.toLowerCase().trim();
 
     if (password !== confirmPassword) {
       req.flash("error", "Passwords do not match.");
@@ -98,14 +102,13 @@ router.get("/login", (req, res) => {
 
 router.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const normalizedEmail = asText(req.body.email, 120).toLowerCase();
+    const password = typeof req.body.password === "string" ? req.body.password : "";
 
-    if (!email || !password) {
+    if (!isEmail(normalizedEmail) || !password) {
       req.flash("error", "Please enter your trader email and password.");
       return res.redirect("/wholesale/login");
     }
-
-    const normalizedEmail = email.toLowerCase().trim();
 
     if (mongoose.connection.readyState !== 1) {
       req.flash("error", "Trader login requires MongoDB to be connected.");
@@ -144,25 +147,35 @@ router.get("/logout", (req, res) => {
   res.redirect("/wholesale");
 });
 
-router.post("/apply", async (req, res) => {
+router.post("/apply", wholesaleLimiter, async (req, res) => {
   try {
-    const {
-      businessName,
-      contactName,
-      email,
-      phone,
-      companyNumber,
-      businessType,
-      website,
-      message,
-    } = req.body;
-
-    if (!businessName || !contactName || !email || !phone || !businessType || !message) {
-      req.flash("error", "Please complete all required wholesale fields.");
+    if (honeypotTripped(req.body)) {
+      req.flash("success", "Wholesale enquiry submitted. We will review your trader details before access is approved.");
       return res.redirect("/wholesale");
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const businessName = asText(req.body.businessName, 120);
+    const contactName = asText(req.body.contactName, 80);
+    const normalizedEmail = asText(req.body.email, 120).toLowerCase();
+    const phone = asText(req.body.phone, 30);
+    const companyNumber = asText(req.body.companyNumber, 20).replace(/\s/g, "");
+    const businessType = asText(req.body.businessType, 40);
+    const website = asText(req.body.website, 200);
+    const message = asText(req.body.message, 2000);
+
+    if (
+      businessName.length < 2 ||
+      contactName.length < 2 ||
+      !isEmail(normalizedEmail) ||
+      !isUkPhone(phone) ||
+      !BUSINESS_TYPES.includes(businessType) ||
+      message.length < 2 ||
+      !isHttpUrl(website) ||
+      (companyNumber && !/^[A-Za-z0-9]{6,12}$/.test(companyNumber))
+    ) {
+      req.flash("error", "Please check the business email, UK phone number, and the other required fields.");
+      return res.redirect("/wholesale");
+    }
 
     const applicationData = {
       businessName,

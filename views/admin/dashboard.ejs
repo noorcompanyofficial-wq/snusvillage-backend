@@ -4,7 +4,7 @@
   <div>
     <div class="ph-eye">Operations</div>
     <h1>Dashboard</h1>
-    <p>Live sales and orders from <%= (typeof freshStart !== "undefined" && freshStart) ? new Date(freshStart).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) : "7 December 2026" %> onwards. <a href="/admin/orders?archived=1" style="color:var(--mu);text-decoration:underline;">Archived orders</a> stay out of these totals.</p>
+    <p>Live sales, messages, applications and carts from <%= (typeof freshStart !== "undefined" && freshStart) ? new Date(freshStart).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) : "7 December 2026" %> onwards. <a href="/admin/orders?archived=1" style="color:var(--mu);text-decoration:underline;">Archived orders</a> stay out of these totals.</p>
   </div>
   <div class="ph-right">
     <a class="btn btn-red" href="/admin/products/add"><i class="fa-solid fa-plus"></i> Add Product</a>
@@ -28,10 +28,9 @@
   <div class="stats" style="padding:16px;margin-bottom:0;">
     <a class="stat stat-amb" href="/admin/products?stock=low"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-arrow-trend-down"></i></div></div><div class="stat-lbl">Low Stock</div><div class="stat-val"><%= dashboardAlerts.lowStockProducts.length %></div><div class="stat-sub">5 or less remaining</div></a>
     <a class="stat stat-red" href="/admin/products?stock=out"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-box-open"></i></div></div><div class="stat-lbl">Out Of Stock</div><div class="stat-val"><%= dashboardAlerts.outOfStockProducts.length %></div><div class="stat-sub">Currently unavailable</div></a>
-    <a class="stat stat-red" href="/admin/orders"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-credit-card"></i></div></div><div class="stat-lbl">Failed Payments</div><div class="stat-val"><%= dashboardAlerts.failedPaymentOrders.length %></div><div class="stat-sub">Needs payment review</div></a>
-    <a class="stat stat-amb" href="/admin/orders"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-truck-fast"></i></div></div><div class="stat-lbl">Royal Mail Failed</div><div class="stat-val"><%= dashboardAlerts.royalMailFailedOrders.length %></div><div class="stat-sub">Fulfilment needs attention</div></a>
-    <a class="stat stat-blue" href="/admin/messages?status=unread"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-envelope"></i></div></div><div class="stat-lbl">Unread Messages</div><div class="stat-val"><%= dashboardAlerts.unreadContactMessages.length %></div><div class="stat-sub">Customer contact messages</div></a>
-    <a class="stat stat-amb" href="/admin/wholesale"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-id-card"></i></div></div><div class="stat-lbl">Pending Wholesale</div><div class="stat-val"><%= dashboardAlerts.pendingWholesaleApplications.length %></div><div class="stat-sub">Trader applications waiting</div></a>
+    <a class="stat stat-red" href="/admin/orders"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-credit-card"></i></div></div><div class="stat-lbl">Failed Payments</div><div class="stat-val"><%= stats.failedPayments || 0 %></div><div class="stat-sub">Needs payment review</div></a>
+    <a class="stat stat-blue" href="/admin/messages?status=unread"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-envelope"></i></div></div><div class="stat-lbl">Unread Messages</div><div class="stat-val"><%= stats.unreadMessages || 0 %></div><div class="stat-sub">Customer contact messages</div></a>
+    <a class="stat stat-amb" href="/admin/wholesale"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-id-card"></i></div></div><div class="stat-lbl">Pending Wholesale</div><div class="stat-val"><%= stats.pendingWholesale || 0 %></div><div class="stat-sub">Trader applications waiting</div></a>
   </div>
 </div>
 

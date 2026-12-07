@@ -21,11 +21,30 @@ exports.authLimiter = rateLimit({
   },
 });
 
-// Just For Contact
+// Contact form and the website chat panel. A person correcting a typo
+// stays well under this. A scanner posting hundreds of probes does not.
 exports.contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
-  message: "Too many requests. Try again later.",
+  max: 8,
+  handler: (req, res) => {
+    if (req.path === "/direct" || req.is("application/json")) {
+      return res.status(429).json({
+        ok: false,
+        message: "Too many messages. Please wait a few minutes and try again.",
+      });
+    }
+
+    return res.redirect("/contact?error=limited");
+  },
+});
+
+exports.wholesaleLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  handler: (req, res) => {
+    req.flash("error", "Too many applications from this connection. Please wait a few minutes and try again.");
+    return res.redirect("/wholesale");
+  },
 });
 
 exports.newsletterLimiter = rateLimit({

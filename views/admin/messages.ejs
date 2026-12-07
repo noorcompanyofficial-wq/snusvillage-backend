@@ -1,18 +1,44 @@
+<%
+  const viewingArchive = typeof archived !== "undefined" && archived;
+  const freshLabel = (typeof freshStart !== "undefined" && freshStart)
+    ? new Date(freshStart).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })
+    : "7 December 2026";
+  function messagesHref(extra) {
+    const params = new URLSearchParams();
+    if (viewingArchive) params.set("archived", "1");
+    Object.entries(extra || {}).forEach(([key, value]) => {
+      if (value) params.set(key, String(value));
+    });
+    const qs = params.toString();
+    return qs ? "/admin/messages?" + qs : "/admin/messages";
+  }
+%>
 <%- include("../partials/admin-flash") %>
 
 <div class="ph">
   <div>
     <div class="ph-eye">Customers</div>
-    <h1>Contact Messages</h1>
-    <p>Read customer contact form submissions, track unread enquiries, and reply quickly.</p>
+    <h1><%= viewingArchive ? "Archived messages" : "Contact Messages" %></h1>
+    <% if (viewingArchive) { %>
+      <p>Messages sent before <%= freshLabel %> (London). They stay in the database and are left out of live unread counts.</p>
+    <% } else { %>
+      <p>Contact form messages from <%= freshLabel %> onwards. Unread counts match the dashboard and the sidebar.</p>
+    <% } %>
   </div>
-  <div class="ph-right"><a class="btn btn-red" href="/contact" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Contact Page</a></div>
+  <div class="ph-right">
+    <% if (viewingArchive) { %>
+      <a class="btn btn-ghost" href="/admin/messages"><i class="fa-solid fa-inbox"></i> Live messages</a>
+    <% } else { %>
+      <a class="btn btn-ghost" href="/admin/messages?archived=1"><i class="fa-solid fa-box-archive"></i> Archived messages</a>
+    <% } %>
+    <a class="btn btn-red" href="/contact" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Contact Page</a>
+  </div>
 </div>
 
 <div class="stats">
-  <a class="stat stat-blue" href="/admin/messages"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-envelope"></i></div></div><div class="stat-lbl">Total Messages</div><div class="stat-val"><%= totalMessages %></div></a>
-  <a class="stat stat-red" href="/admin/messages?status=unread"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-envelope-open-text"></i></div></div><div class="stat-lbl">Unread</div><div class="stat-val"><%= unreadMessages %></div></a>
-  <a class="stat stat-grn" href="/admin/messages?status=read"><div class="stat-top"><div class="stat-icon si-g"><i class="fa-solid fa-circle-check"></i></div></div><div class="stat-lbl">Read</div><div class="stat-val"><%= readMessages %></div></a>
+  <a class="stat stat-blue" href="<%= messagesHref() %>"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-envelope"></i></div></div><div class="stat-lbl">Total Messages</div><div class="stat-val"><%= totalMessages %></div></a>
+  <a class="stat stat-red" href="<%= messagesHref({ status: 'unread' }) %>"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-envelope-open-text"></i></div></div><div class="stat-lbl">Unread</div><div class="stat-val"><%= unreadMessages %></div></a>
+  <a class="stat stat-grn" href="<%= messagesHref({ status: 'read' }) %>"><div class="stat-top"><div class="stat-icon si-g"><i class="fa-solid fa-circle-check"></i></div></div><div class="stat-lbl">Read</div><div class="stat-val"><%= readMessages %></div></a>
   <a class="stat stat-amb" href="mailto:info@snusvillage.co.uk" data-no-spa><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-reply"></i></div></div><div class="stat-lbl">Reply Email</div><div class="stat-val" style="font-size:16px;">Open</div></a>
 </div>
 
@@ -20,14 +46,14 @@
   <div class="sec-head">
     <h2><% if (query.status === "unread") { %>Unread Messages<% } else if (query.status === "read") { %>Read Messages<% } else { %>All Messages<% } %></h2>
     <div class="tabs" style="border:none;padding:0;">
-      <a class="tab <%= !query.status ? 'active' : '' %>" href="/admin/messages">All</a>
-      <a class="tab <%= query.status === 'unread' ? 'active' : '' %>" href="/admin/messages?status=unread">Unread</a>
-      <a class="tab <%= query.status === 'read' ? 'active' : '' %>" href="/admin/messages?status=read">Read</a>
+      <a class="tab <%= !query.status ? 'active' : '' %>" href="<%= messagesHref() %>">All</a>
+      <a class="tab <%= query.status === 'unread' ? 'active' : '' %>" href="<%= messagesHref({ status: 'unread' }) %>">Unread</a>
+      <a class="tab <%= query.status === 'read' ? 'active' : '' %>" href="<%= messagesHref({ status: 'read' }) %>">Read</a>
     </div>
   </div>
 
   <% if (!messages || messages.length === 0) { %>
-    <div class="admin-empty-state"><h2>No Messages Found</h2><p>Customer contact messages will appear here when submitted from the contact page.</p></div>
+    <div class="admin-empty-state"><h2>No Messages Found</h2><p><%= viewingArchive ? "No archived messages match this filter." : "Messages from " + freshLabel + " onwards will appear here." %></p></div>
   <% } else { %>
     <div class="msg-list-pane" style="max-height:none;">
       <% messages.forEach((message) => { %>

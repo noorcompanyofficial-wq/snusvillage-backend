@@ -85,6 +85,9 @@
 
       <form class="wholesale-form" method="post" action="/wholesale/apply">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+        <label>Company url<input type="text" name="company_url" tabindex="-1" autocomplete="off" value=""></label>
+      </div>
         <label>
           Business name
           <input type="text" name="businessName" required />

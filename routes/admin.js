@@ -79,10 +79,10 @@ async function getAdminGlance() {
 
     const [pendingOrders, unreadMessages, lowStock, pendingWholesale, activeCarts] = await Promise.all([
       Order.countDocuments(withOrderWindow({ orderStatus: { $in: ["new", "processing"] } })),
-      Contact.countDocuments({ isRead: false }),
+      Contact.countDocuments(withOrderWindow({ isRead: false })),
       Product.countDocuments({ isActive: { $ne: false }, stock: { $gt: 0, $lte: 5 } }),
-      WholesaleApplication.countDocuments({ status: "pending" }),
-      Cart.countDocuments({ updatedAt: { $gte: staleCutoff }, "items.0": { $exists: true } }),
+      WholesaleApplication.countDocuments(withOrderWindow({ status: "pending" })),
+      Cart.countDocuments(withOrderWindow({ updatedAt: { $gte: staleCutoff }, "items.0": { $exists: true } })),
     ]);
 
     return { pendingOrders, unreadMessages, lowStock, pendingWholesale, activeCarts };
@@ -282,22 +282,22 @@ async function getAdminStats() {
     Product.countDocuments({ stock: { $gt: 0, $lte: 5 } }),
     User.countDocuments(),
     Trader.countDocuments({ status: "approved" }),
-    WholesaleApplication.countDocuments({ status: "pending" }),
-    Contact.countDocuments({ isRead: false }),
+    WholesaleApplication.countDocuments(withOrderWindow({ status: "pending" })),
+    Contact.countDocuments(withOrderWindow({ isRead: false })),
 
     Order.countDocuments(withOrderWindow({ createdAt: { $gte: todayStart } })),
     Order.countDocuments(withOrderWindow({ orderStatus: { $in: ["new", "processing", "packed"] } })),
     Order.countDocuments(withOrderWindow({ paymentStatus: "failed" })),
 
-    Cart.countDocuments({
+    Cart.countDocuments(withOrderWindow({
       "items.0": { $exists: true },
       updatedAt: { $gte: cartStaleCutoff },
-    }),
+    })),
 
-    Cart.countDocuments({
+    Cart.countDocuments(withOrderWindow({
       "items.0": { $exists: true },
       updatedAt: { $lt: cartStaleCutoff },
-    }),
+    })),
 
     Order.aggregate([
       {
@@ -316,10 +316,10 @@ async function getAdminStats() {
 
     Cart.aggregate([
       {
-        $match: {
+        $match: withOrderWindow({
           "items.0": { $exists: true },
           updatedAt: { $lt: cartStaleCutoff },
-        },
+        }),
       },
       { $unwind: "$items" },
       {
@@ -1314,7 +1314,6 @@ router.get("/dashboard", isAdmin, async (req, res) => {
     lowStockProducts,
     outOfStockProducts,
     failedPaymentOrders,
-    royalMailFailedOrders,
     unreadContactMessages,
     pendingWholesaleApplications,
   ] =
@@ -1322,10 +1321,10 @@ router.get("/dashboard", isAdmin, async (req, res) => {
       ? await Promise.all([
           Product.find().sort({ createdAt: -1 }).limit(5).lean(),
           Order.find(withOrderWindow()).sort({ createdAt: -1 }).limit(5).lean(),
-          Cart.find({
+          Cart.find(withOrderWindow({
             "items.0": { $exists: true },
             updatedAt: { $lt: cartStaleCutoff },
-          })
+          }))
             .populate("items.product")
             .sort({ updatedAt: -1 })
             .limit(5)
@@ -1333,11 +1332,10 @@ router.get("/dashboard", isAdmin, async (req, res) => {
           Product.find({ stock: { $gt: 0, $lte: 5 } }).sort({ stock: 1 }).limit(5).lean(),
           Product.find({ stock: 0 }).sort({ updatedAt: -1 }).limit(5).lean(),
           Order.find(withOrderWindow({ paymentStatus: "failed" })).sort({ updatedAt: -1 }).limit(5).lean(),
-          Order.find(withOrderWindow({ "royalMail.syncStatus": "failed" })).sort({ updatedAt: -1 }).limit(5).lean(),
-          Contact.find({ isRead: false }).sort({ createdAt: -1 }).limit(5).lean(),
-          WholesaleApplication.find({ status: "pending" }).sort({ createdAt: -1 }).limit(5).lean(),
+          Contact.find(withOrderWindow({ isRead: false })).sort({ createdAt: -1 }).limit(5).lean(),
+          WholesaleApplication.find(withOrderWindow({ status: "pending" })).sort({ createdAt: -1 }).limit(5).lean(),
         ])
-      : [[], [], [], [], [], [], [], [], []];
+      : [[], [], [], [], [], [], [], []];
 
   res.render("admin/dashboard", {
     layout: adminLayout(req),
@@ -1350,7 +1348,6 @@ router.get("/dashboard", isAdmin, async (req, res) => {
       lowStockProducts,
       outOfStockProducts,
       failedPaymentOrders,
-      royalMailFailedOrders,
       unreadContactMessages,
       pendingWholesaleApplications,
     },
@@ -1361,6 +1358,7 @@ router.get("/carts", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req, 
   try {
     const cartStaleCutoff = new Date(Date.now() - 60 * 60 * 1000);
     const status = String(req.query.status || "all").toLowerCase();
+    const archived = req.query.archived === "1";
 
     const filter = { "items.0": { $exists: true } };
 
@@ -1374,7 +1372,7 @@ router.get("/carts", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req, 
 
     const carts =
       mongoose.connection.readyState === 1
-        ? await Cart.find(filter)
+        ? await Cart.find(withOrderWindow(filter, archived))
             .populate("user", "firstName lastName email phone")
             .populate("items.product")
             .sort({ updatedAt: -1 })
@@ -1387,6 +1385,8 @@ router.get("/carts", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req, 
       carts,
       cartStaleCutoff,
       status,
+      archived,
+      freshStart: ordersFreshStart(),
     });
   } catch (err) {
     console.log(err);
@@ -1476,7 +1476,8 @@ router.get("/orders/export/csv", isAdmin, requireAdminRole(PERMISSIONS.orders), 
 
 router.get("/messages", isAdmin, requireAdminRole(PERMISSIONS.support), async (req, res) => {
   try {
-    const filter = {};
+    const archived = req.query.archived === "1";
+    const filter = withOrderWindow({}, archived);
 
     if (req.query.status === "unread") {
       filter.isRead = false;
@@ -1494,9 +1495,9 @@ router.get("/messages", isAdmin, requireAdminRole(PERMISSIONS.support), async (r
     const [totalMessages, unreadMessages, readMessages] =
       mongoose.connection.readyState === 1
         ? await Promise.all([
-            Contact.countDocuments(),
-            Contact.countDocuments({ isRead: false }),
-            Contact.countDocuments({ isRead: true }),
+            Contact.countDocuments(withOrderWindow({}, archived)),
+            Contact.countDocuments(withOrderWindow({ isRead: false }, archived)),
+            Contact.countDocuments(withOrderWindow({ isRead: true }, archived)),
           ])
         : [0, 0, 0];
 
@@ -1506,6 +1507,8 @@ router.get("/messages", isAdmin, requireAdminRole(PERMISSIONS.support), async (r
       totalMessages,
       unreadMessages,
       readMessages,
+      archived,
+      freshStart: ordersFreshStart(),
       query: req.query,
     });
   } catch (err) {
@@ -1532,6 +1535,7 @@ router.get("/messages/:id", isAdmin, requireAdminRole(PERMISSIONS.support), asyn
     res.render("admin/message-detail", {
       layout: adminLayout(req),
       message,
+      archivedMessage: orderIsArchived(message),
     });
   } catch (err) {
     console.log(err);
@@ -1632,7 +1636,7 @@ router.post("/messages/:id/delete", isAdmin, requireAdminRole(PERMISSIONS.suppor
   try {
     await Contact.findByIdAndDelete(req.params.id);
     req.flash("success", "Message deleted");
-    res.redirect("/admin/messages");
+    res.redirect(req.get("Referrer") || "/admin/messages");
   } catch (err) {
     console.log(err);
     req.flash("error", "Unable to delete message");
@@ -2241,7 +2245,7 @@ router.get("/users/:id", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), asyn
         .limit(50)
         .lean(),
 
-      Cart.find({ user: user._id })
+      Cart.find(withOrderWindow({ user: user._id }))
         .populate("items.product")
         .sort({ updatedAt: -1 })
         .limit(10)
@@ -2493,11 +2497,22 @@ router.get("/wholesale", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), asyn
       return res.redirect("/admin/dashboard");
     }
 
-    const applications = await WholesaleApplication.find().sort({ createdAt: -1 }).lean();
+    const archived = req.query.archived === "1";
+    const [applications, pendingCount, approvedCount, rejectedCount] = await Promise.all([
+      WholesaleApplication.find(withOrderWindow({}, archived)).sort({ createdAt: -1 }).lean(),
+      WholesaleApplication.countDocuments(withOrderWindow({ status: "pending" }, archived)),
+      WholesaleApplication.countDocuments(withOrderWindow({ status: "approved" }, archived)),
+      WholesaleApplication.countDocuments(withOrderWindow({ status: "rejected" }, archived)),
+    ]);
 
     res.render("admin/wholesale-applications", {
       layout: adminLayout(req),
       applications,
+      archived,
+      freshStart: ordersFreshStart(),
+      pendingCount,
+      approvedCount,
+      rejectedCount,
     });
   } catch (err) {
     console.log(err);
@@ -2538,7 +2553,7 @@ router.post("/wholesale/:id/approve", isAdmin, requireAdminRole(PERMISSIONS.owne
     );
 
     req.flash("success", "Trader approved. They can now create their wholesale login.");
-    res.redirect("/admin/wholesale");
+    res.redirect(req.get("Referrer") || "/admin/wholesale");
   } catch (err) {
     console.log(err);
     req.flash("error", "Unable to approve trader");
@@ -2570,7 +2585,7 @@ router.post("/wholesale/:id/reject", isAdmin, requireAdminRole(PERMISSIONS.owner
     await Trader.findOneAndUpdate({ email: application.email }, { status: "suspended" });
 
     req.flash("success", "Trader application rejected");
-    res.redirect("/admin/wholesale");
+    res.redirect(req.get("Referrer") || "/admin/wholesale");
   } catch (err) {
     console.log(err);
     req.flash("error", "Unable to reject trader");

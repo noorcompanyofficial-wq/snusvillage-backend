@@ -643,9 +643,13 @@ class CheckoutError extends Error {
 }
 
 function requireCheckoutField(value, message) {
-  if (!String(value || "").trim()) {
+  if (typeof value !== "string" || !value.trim()) {
     throw new CheckoutError(message);
   }
+}
+
+function isCheckoutEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 120;
 }
 
 async function prepareOrder(req) {
@@ -663,6 +667,9 @@ async function prepareOrder(req) {
   requireCheckoutField(req.body.firstName, "Please enter your first name.");
   requireCheckoutField(req.body.lastName, "Please enter your last name.");
   requireCheckoutField(req.body.phone, "Please enter your phone number.");
+  if (!isCheckoutEmail(req.body.email.trim())) {
+    throw new CheckoutError("Please enter a valid email address.");
+  }
 
   for (const item of cart.items) {
     if (!item.product || !item.product._id) {
@@ -964,6 +971,9 @@ router.post("/express/create-order", async (req, res) => {
     const countryCode = String(delivery.countryCode || "").toUpperCase();
 
     requireCheckoutField(customer.email, "Your wallet did not provide an email address.");
+    if (!isCheckoutEmail(customer.email.trim())) {
+      throw new CheckoutError("Your wallet did not provide a valid email address.");
+    }
     requireCheckoutField(customer.firstName, "Your wallet did not provide a first name.");
     requireCheckoutField(customer.lastName, "Your wallet did not provide a last name.");
     requireCheckoutField(customer.phone, "Your wallet did not provide a telephone number.");
