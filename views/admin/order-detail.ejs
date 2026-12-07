@@ -11,11 +11,15 @@
   <div>
     <div class="ph-eye">Order Detail</div>
     <h1>Order #<%= shortId %></h1>
-    <p>Customer, payment, discount, fulfilment, Royal Mail, and internal admin notes.</p>
+    <% if (typeof archivedOrder !== "undefined" && archivedOrder) { %>
+      <p>Archived order, placed before 7 December 2026. It is stored as usual and left out of live totals.</p>
+    <% } else { %>
+      <p>Customer, payment, discount, fulfilment, Royal Mail, and internal admin notes.</p>
+    <% } %>
   </div>
   <div class="ph-right">
-    <a class="btn btn-ghost" href="/admin/orders/export/csv" data-no-spa><i class="fa-solid fa-file-export"></i> Export CSV</a>
-    <a class="btn btn-red" href="/admin/orders"><i class="fa-solid fa-arrow-left"></i> Back To Orders</a>
+    <a class="btn btn-ghost" href="/admin/orders/export/csv<%= (typeof archivedOrder !== "undefined" && archivedOrder) ? "?archived=1" : "" %>" data-no-spa><i class="fa-solid fa-file-export"></i> Export CSV</a>
+    <a class="btn btn-red" href="/admin/orders<%= (typeof archivedOrder !== "undefined" && archivedOrder) ? "?archived=1" : "" %>"><i class="fa-solid fa-arrow-left"></i> Back To Orders</a>
   </div>
 </div>
 

@@ -26,6 +26,7 @@ const { verifyCsrfToken } = require("../middleware/csrf");
 const transporter = require("../config/mailer");
 const { sendOrderEmails, sendCustomerShippingEmail } = require("../utils/orderEmails");
 const { refundCheckout } = require("../utils/sumup");
+const { withOrderWindow, orderIsArchived, ordersFreshStart } = require("../utils/orderWindow");
 const { storeProductImages } = require("../utils/productImages");
 const { storeHomepageVideo, storeHomepageImage } = require("../utils/homepageMedia");
 
@@ -77,7 +78,7 @@ async function getAdminGlance() {
     const staleCutoff = new Date(Date.now() - 60 * 60 * 1000);
 
     const [pendingOrders, unreadMessages, lowStock, pendingWholesale, activeCarts] = await Promise.all([
-      Order.countDocuments({ orderStatus: { $in: ["new", "processing"] } }),
+      Order.countDocuments(withOrderWindow({ orderStatus: { $in: ["new", "processing"] } })),
       Contact.countDocuments({ isRead: false }),
       Product.countDocuments({ isActive: { $ne: false }, stock: { $gt: 0, $lte: 5 } }),
       WholesaleApplication.countDocuments({ status: "pending" }),
@@ -284,9 +285,9 @@ async function getAdminStats() {
     WholesaleApplication.countDocuments({ status: "pending" }),
     Contact.countDocuments({ isRead: false }),
 
-    Order.countDocuments({ createdAt: { $gte: todayStart } }),
-    Order.countDocuments({ orderStatus: { $in: ["new", "processing", "packed"] } }),
-    Order.countDocuments({ paymentStatus: "failed" }),
+    Order.countDocuments(withOrderWindow({ createdAt: { $gte: todayStart } })),
+    Order.countDocuments(withOrderWindow({ orderStatus: { $in: ["new", "processing", "packed"] } })),
+    Order.countDocuments(withOrderWindow({ paymentStatus: "failed" })),
 
     Cart.countDocuments({
       "items.0": { $exists: true },
@@ -300,16 +301,16 @@ async function getAdminStats() {
 
     Order.aggregate([
       {
-        $match: {
+        $match: withOrderWindow({
           createdAt: { $gte: todayStart },
           paymentStatus: "paid",
-        },
+        }),
       },
       { $group: { _id: null, total: { $sum: "$total" } } },
     ]),
 
     Order.aggregate([
-      { $match: { paymentStatus: "paid" } },
+      { $match: withOrderWindow({ paymentStatus: "paid" }) },
       { $group: { _id: null, total: { $sum: "$total" } } },
     ]),
 
@@ -1094,12 +1095,12 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
       bestBrands,
       recentPaidOrders,
     ] = await Promise.all([
-      Order.countDocuments(),
-      Order.countDocuments({ paymentStatus: "paid" }),
-      Order.countDocuments({ paymentStatus: "failed" }),
+      Order.countDocuments(withOrderWindow()),
+      Order.countDocuments(withOrderWindow({ paymentStatus: "paid" })),
+      Order.countDocuments(withOrderWindow({ paymentStatus: "failed" })),
 
       Order.aggregate([
-        { $match: { paymentStatus: "paid" } },
+        { $match: withOrderWindow({ paymentStatus: "paid" }) },
         {
           $group: {
             _id: null,
@@ -1111,10 +1112,10 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
 
       Order.aggregate([
         {
-          $match: {
+          $match: withOrderWindow({
             paymentStatus: "paid",
             createdAt: { $gte: todayStart },
-          },
+          }),
         },
         {
           $group: {
@@ -1126,10 +1127,10 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
 
       Order.aggregate([
         {
-          $match: {
+          $match: withOrderWindow({
             paymentStatus: "paid",
             createdAt: { $gte: sevenDaysAgo },
-          },
+          }),
         },
         {
           $group: {
@@ -1222,7 +1223,7 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
       }).then((visitors) => visitors.filter(Boolean).length),
 
       Order.aggregate([
-        { $match: { paymentStatus: "paid" } },
+        { $match: withOrderWindow({ paymentStatus: "paid" }) },
         { $unwind: "$items" },
         {
           $group: {
@@ -1241,7 +1242,7 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
       ]),
 
       Order.aggregate([
-        { $match: { paymentStatus: "paid" } },
+        { $match: withOrderWindow({ paymentStatus: "paid" }) },
         { $unwind: "$items" },
         {
           $group: {
@@ -1260,7 +1261,7 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
         { $limit: 10 },
       ]),
 
-      Order.find({ paymentStatus: "paid" })
+      Order.find(withOrderWindow({ paymentStatus: "paid" }))
         .sort({ createdAt: -1 })
         .limit(8)
         .lean(),
@@ -1272,6 +1273,7 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
 
     res.render("admin/analytics", {
       layout: adminLayout(req),
+      freshStart: ordersFreshStart(),
       stats: {
         totalRevenue,
         todayRevenue,
@@ -1319,7 +1321,7 @@ router.get("/dashboard", isAdmin, async (req, res) => {
     mongoose.connection.readyState === 1
       ? await Promise.all([
           Product.find().sort({ createdAt: -1 }).limit(5).lean(),
-          Order.find().sort({ createdAt: -1 }).limit(5).lean(),
+          Order.find(withOrderWindow()).sort({ createdAt: -1 }).limit(5).lean(),
           Cart.find({
             "items.0": { $exists: true },
             updatedAt: { $lt: cartStaleCutoff },
@@ -1330,8 +1332,8 @@ router.get("/dashboard", isAdmin, async (req, res) => {
             .lean(),
           Product.find({ stock: { $gt: 0, $lte: 5 } }).sort({ stock: 1 }).limit(5).lean(),
           Product.find({ stock: 0 }).sort({ updatedAt: -1 }).limit(5).lean(),
-          Order.find({ paymentStatus: "failed" }).sort({ updatedAt: -1 }).limit(5).lean(),
-          Order.find({ "royalMail.syncStatus": "failed" }).sort({ updatedAt: -1 }).limit(5).lean(),
+          Order.find(withOrderWindow({ paymentStatus: "failed" })).sort({ updatedAt: -1 }).limit(5).lean(),
+          Order.find(withOrderWindow({ "royalMail.syncStatus": "failed" })).sort({ updatedAt: -1 }).limit(5).lean(),
           Contact.find({ isRead: false }).sort({ createdAt: -1 }).limit(5).lean(),
           WholesaleApplication.find({ status: "pending" }).sort({ createdAt: -1 }).limit(5).lean(),
         ])
@@ -1339,6 +1341,7 @@ router.get("/dashboard", isAdmin, async (req, res) => {
 
   res.render("admin/dashboard", {
     layout: adminLayout(req),
+    freshStart: ordersFreshStart(),
     stats,
     recentProducts,
     recentOrders,
@@ -1406,8 +1409,11 @@ router.post("/carts/:id/delete", isAdmin, requireAdminRole(PERMISSIONS.orders), 
 
 router.get("/orders/export/csv", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req, res) => {
   try {
+    const archived = req.query.archived === "1";
     const orders =
-      mongoose.connection.readyState === 1 ? await Order.find().sort({ createdAt: -1 }).lean() : [];
+      mongoose.connection.readyState === 1
+        ? await Order.find(withOrderWindow({}, archived)).sort({ createdAt: -1 }).lean()
+        : [];
 
     const headers = [
       "Order ID",
@@ -1858,8 +1864,9 @@ router.get("/orders", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req,
     const fulfilmentMethod = String(req.query.fulfilmentMethod || "").trim();
     const royalMailStatus = String(req.query.royalMailStatus || "").trim();
     const sort = String(req.query.sort || "newest").trim();
+    const archived = req.query.archived === "1";
 
-    const filter = {};
+    const filter = withOrderWindow({}, archived);
 
     if (search) {
       const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1906,12 +1913,12 @@ router.get("/orders", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req,
             Order.find(filter).sort(sortOption).skip(skip).limit(limit).lean(),
             Order.countDocuments(filter),
             Promise.all([
-              Order.countDocuments(),
-              Order.countDocuments({ paymentStatus: "paid" }),
-              Order.countDocuments({ paymentStatus: "pending" }),
-              Order.countDocuments({ orderStatus: { $in: ["new", "processing", "packed"] } }),
-              Order.countDocuments({ "fulfilment.method": "click_collect" }),
-              Order.countDocuments({ "royalMail.syncStatus": "failed" }),
+              Order.countDocuments(withOrderWindow({}, archived)),
+              Order.countDocuments(withOrderWindow({ paymentStatus: "paid" }, archived)),
+              Order.countDocuments(withOrderWindow({ paymentStatus: "pending" }, archived)),
+              Order.countDocuments(withOrderWindow({ orderStatus: { $in: ["new", "processing", "packed"] } }, archived)),
+              Order.countDocuments(withOrderWindow({ "fulfilment.method": "click_collect" }, archived)),
+              Order.countDocuments(withOrderWindow({ "royalMail.syncStatus": "failed" }, archived)),
             ]),
           ])
         : [[], 0, [0, 0, 0, 0, 0, 0]];
@@ -1921,6 +1928,8 @@ router.get("/orders", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req,
     res.render("admin/orders", {
       layout: adminLayout(req),
       orders,
+      archived,
+      freshStart: ordersFreshStart(),
       query: req.query,
       pagination: {
         page,
@@ -2157,9 +2166,9 @@ router.get("/users", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), async (r
       const orderStats = userEmails.length
         ? await Order.aggregate([
             {
-              $match: {
+              $match: withOrderWindow({
                 "customer.email": { $in: userEmails },
-              },
+              }),
             },
             {
               $group: {
@@ -2222,12 +2231,12 @@ router.get("/users/:id", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), asyn
     }
 
     const [orders, carts, trader] = await Promise.all([
-      Order.find({
+      Order.find(withOrderWindow({
         $or: [
           { user: user._id },
           { "customer.email": user.email },
         ],
-      })
+      }))
         .sort({ createdAt: -1 })
         .limit(50)
         .lean(),
@@ -3774,6 +3783,7 @@ router.get("/orders/:id", isAdmin, requireAdminRole(PERMISSIONS.orders), async (
     res.render("admin/order-detail", {
       layout: adminLayout(req),
       order,
+      archivedOrder: orderIsArchived(order),
       parcel2goQuotes,
       parcel2goQuoteError,
     });
