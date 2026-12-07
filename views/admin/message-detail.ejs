@@ -4,10 +4,14 @@
   <div>
     <div class="ph-eye">Customer Message</div>
     <h1><%= message.subject %></h1>
-    <p>Submitted by <%= message.name %> on <%= new Date(message.createdAt).toLocaleString("en-GB") %>.</p>
+    <% if (typeof archivedMessage !== "undefined" && archivedMessage) { %>
+      <p>Archived message from <%= message.name %>, sent <%= new Date(message.createdAt).toLocaleString("en-GB") %>. It is left out of live unread counts.</p>
+    <% } else { %>
+      <p>Submitted by <%= message.name %> on <%= new Date(message.createdAt).toLocaleString("en-GB") %>.</p>
+    <% } %>
   </div>
   <div class="ph-right">
-    <a class="btn btn-ghost" href="/admin/messages"><i class="fa-solid fa-arrow-left"></i> Back To Messages</a>
+    <a class="btn btn-ghost" href="/admin/messages<%= (typeof archivedMessage !== "undefined" && archivedMessage) ? "?archived=1" : "" %>"><i class="fa-solid fa-arrow-left"></i> Back To Messages</a>
     <a class="btn btn-red" href="mailto:<%= message.email %>?subject=Re: <%= encodeURIComponent(message.subject) %>" data-no-spa><i class="fa-solid fa-reply"></i> Reply By Email</a>
   </div>
 </div>

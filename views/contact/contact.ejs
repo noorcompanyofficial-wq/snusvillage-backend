@@ -47,6 +47,9 @@
   <div class="contact-grid">
     <form class="contact-form-panel" action="/contact" method="POST">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+        <label>Company url<input type="text" name="company_url" tabindex="-1" autocomplete="off" value=""></label>
+      </div>
       <div class="contact-form-head">
         <span class="contact-pill">Message</span>
         <h2>Send an enquiry</h2>

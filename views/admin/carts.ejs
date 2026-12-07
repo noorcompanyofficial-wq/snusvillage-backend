@@ -1,18 +1,42 @@
+<%
+  const viewingArchive = typeof archived !== "undefined" && archived;
+  const freshLabel = (typeof freshStart !== "undefined" && freshStart)
+    ? new Date(freshStart).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })
+    : "7 December 2026";
+  function cartsHref(nextStatus) {
+    const params = new URLSearchParams();
+    if (viewingArchive) params.set("archived", "1");
+    if (nextStatus && nextStatus !== "all") params.set("status", nextStatus);
+    const qs = params.toString();
+    return qs ? "/admin/carts?" + qs : "/admin/carts";
+  }
+%>
 <%- include("../partials/admin-flash") %>
 
 <div class="ph">
   <div>
     <div class="ph-eye">Commerce</div>
-    <h1>Unfinished Customer Carts</h1>
-    <p>Track active and abandoned carts so you can understand missed orders, product interest, and checkout drop-off.</p>
+    <h1><%= viewingArchive ? "Archived carts" : "Unfinished Customer Carts" %></h1>
+    <% if (viewingArchive) { %>
+      <p>Carts started before <%= freshLabel %> (London). They stay stored and are left out of active and abandoned totals.</p>
+    <% } else { %>
+      <p>Carts started from <%= freshLabel %> onwards. Active means updated in the last hour.</p>
+    <% } %>
   </div>
-  <div class="ph-right"><a class="btn btn-red" href="/admin/dashboard"><i class="fa-solid fa-chart-line"></i> Back To Dashboard</a></div>
+  <div class="ph-right">
+    <% if (viewingArchive) { %>
+      <a class="btn btn-ghost" href="/admin/carts"><i class="fa-solid fa-cart-shopping"></i> Live carts</a>
+    <% } else { %>
+      <a class="btn btn-ghost" href="/admin/carts?archived=1"><i class="fa-solid fa-box-archive"></i> Archived carts</a>
+    <% } %>
+    <a class="btn btn-red" href="/admin/dashboard"><i class="fa-solid fa-chart-line"></i> Back To Dashboard</a>
+  </div>
 </div>
 
 <div class="tabs" style="background:var(--card);border:1px solid var(--bdr);border-radius:var(--r) var(--r) 0 0;border-bottom:none;">
-  <a class="tab <%= status === 'all' ? 'active' : '' %>" href="/admin/carts">All Carts</a>
-  <a class="tab <%= status === 'active' ? 'active' : '' %>" href="/admin/carts?status=active">Active</a>
-  <a class="tab <%= status === 'abandoned' ? 'active' : '' %>" href="/admin/carts?status=abandoned">Abandoned</a>
+  <a class="tab <%= status === 'all' ? 'active' : '' %>" href="<%= cartsHref('all') %>">All Carts</a>
+  <a class="tab <%= status === 'active' ? 'active' : '' %>" href="<%= cartsHref('active') %>">Active</a>
+  <a class="tab <%= status === 'abandoned' ? 'active' : '' %>" href="<%= cartsHref('abandoned') %>">Abandoned</a>
 </div>
 
 <% if (!carts || carts.length === 0) { %>

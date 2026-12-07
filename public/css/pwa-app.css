@@ -173,7 +173,7 @@
 
   .sv-install.is-on {
     pointer-events: auto !important;
-    z-index: 2500;
+    z-index: 3400;
     bottom: calc(78px + env(safe-area-inset-bottom)) !important;
   }
 

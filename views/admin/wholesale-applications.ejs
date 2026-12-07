@@ -1,15 +1,38 @@
+<%
+  const viewingArchive = typeof archived !== "undefined" && archived;
+  const freshLabel = (typeof freshStart !== "undefined" && freshStart)
+    ? new Date(freshStart).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })
+    : "7 December 2026";
+%>
 <%- include("../partials/admin-flash") %>
 
 <div class="ph">
   <div>
     <div class="ph-eye">Customers</div>
-    <h1>Wholesale Applications</h1>
-    <p>Review trader requests before enabling wholesale access.</p>
+    <h1><%= viewingArchive ? "Archived applications" : "Wholesale Applications" %></h1>
+    <% if (viewingArchive) { %>
+      <p>Trader applications submitted before <%= freshLabel %> (London). They stay stored and are left out of the pending count.</p>
+    <% } else { %>
+      <p>Trader applications from <%= freshLabel %> onwards. The pending count matches the dashboard and the sidebar.</p>
+    <% } %>
+  </div>
+  <div class="ph-right">
+    <% if (viewingArchive) { %>
+      <a class="btn btn-ghost" href="/admin/wholesale"><i class="fa-solid fa-id-card"></i> Live applications</a>
+    <% } else { %>
+      <a class="btn btn-ghost" href="/admin/wholesale?archived=1"><i class="fa-solid fa-box-archive"></i> Archived applications</a>
+    <% } %>
   </div>
 </div>
 
+<div class="stats">
+  <div class="stat stat-amb"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-hourglass-half"></i></div></div><div class="stat-lbl">Pending</div><div class="stat-val"><%= pendingCount || 0 %></div></div>
+  <div class="stat stat-grn"><div class="stat-top"><div class="stat-icon si-g"><i class="fa-solid fa-check"></i></div></div><div class="stat-lbl">Approved</div><div class="stat-val"><%= approvedCount || 0 %></div></div>
+  <div class="stat stat-red"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-xmark"></i></div></div><div class="stat-lbl">Rejected</div><div class="stat-val"><%= rejectedCount || 0 %></div></div>
+</div>
+
 <% if (!applications || applications.length === 0) { %>
-  <div class="sec"><div class="admin-empty-state"><h2>No Applications Yet</h2><p>Wholesale applications will appear here once submitted.</p></div></div>
+  <div class="sec"><div class="admin-empty-state"><h2>No Applications Yet</h2><p><%= viewingArchive ? "No archived trader applications." : "Applications from " + freshLabel + " onwards will appear here." %></p></div></div>
 <% } else { %>
   <% applications.forEach((application) => { %>
     <div class="ws-card <%= application.status === 'pending' ? 'ws-pend' : application.status === 'rejected' ? 'ws-rej' : 'ws-appr' %>">

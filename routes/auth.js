@@ -184,9 +184,8 @@ function calculateAge(birthDate) {
 }
 
 function normalizeEmail(email) {
-  return String(email || "")
-    .toLowerCase()
-    .trim();
+  if (typeof email !== "string") return "";
+  return email.toLowerCase().trim().slice(0, 120);
 }
 
 function getClientIp(req) {
@@ -223,7 +222,10 @@ function isTrustedLoginEmail(email) {
 // ================= REGISTER =================
 router.post("/register", authLimiter, async (req, res, next) => {
   try {
-    const { firstName, lastName, birthDate, password } = req.body;
+    const firstName = typeof req.body.firstName === "string" ? req.body.firstName.trim().slice(0, 60) : "";
+    const lastName = typeof req.body.lastName === "string" ? req.body.lastName.trim().slice(0, 60) : "";
+    const birthDate = typeof req.body.birthDate === "string" ? req.body.birthDate.trim().slice(0, 20) : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
     const normalizedEmail = normalizeEmail(req.body.email);
 
     if (!firstName || !lastName || !birthDate || !normalizedEmail || !password) {
@@ -269,8 +271,8 @@ router.post("/register", authLimiter, async (req, res, next) => {
         : null;
 
     await User.create({
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
+      firstName,
+      lastName,
       birthDate,
       email: normalizedEmail,
       password: hashed,
@@ -435,7 +437,8 @@ router.post("/verify", authLimiter, async (req, res) => {
 // ================= LOGIN =================
 router.post("/login", authLimiter, async (req, res, next) => {
   try {
-    const { password, remember } = req.body;
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const { remember } = req.body;
     const email = normalizeEmail(req.body.email);
 
     const user = await User.findOne({ email });

@@ -8,17 +8,16 @@ const mongoose = require("mongoose");
 const { contactLimiter } = require("../middleware/rateLimit");
 const { sendEmail } = require("../utils/mailer");
 const transporter = require("../config/mailer");
+const { asText, isEmail, isUkPhone, honeypotTripped } = require("../utils/publicForm");
 
 const captchaEnabled = () => Boolean(process.env.RECAPTCHA_SITE && process.env.RECAPTCHA_SECRET);
 
-// validation
 const schema = Joi.object({
-  name: Joi.string().required(),
-  email: Joi.string().email().required(),
-  phone: Joi.string().allow(""),
-  subject: Joi.string().required(),
-  message: Joi.string().required(),
-  token: Joi.string().allow(""),
+  name: Joi.string().trim().min(1).max(80).required(),
+  email: Joi.string().trim().email().max(120).required(),
+  phone: Joi.string().trim().max(30).allow(""),
+  subject: Joi.string().trim().min(1).max(120).required(),
+  message: Joi.string().trim().min(1).max(4000).required(),
 });
 
 // GET
@@ -37,9 +36,22 @@ router.get("/", (req, res) => {
 // POST
 router.post("/", contactLimiter, async (req, res) => {
   try {
-    // validation
-    const { error } = schema.validate(req.body);
-    if (error) return res.redirect("/contact?error=validation");
+    if (honeypotTripped(req.body)) {
+      return res.redirect("/contact?success=1");
+    }
+
+    const payload = {
+      name: asText(req.body.name, 80),
+      email: asText(req.body.email, 120).toLowerCase(),
+      phone: asText(req.body.phone, 30),
+      subject: asText(req.body.subject, 120),
+      message: asText(req.body.message, 4000),
+    };
+
+    const { error, value } = schema.validate(payload);
+    if (error || (value.phone && !isUkPhone(value.phone)) || !isEmail(value.email)) {
+      return res.redirect("/contact?error=validation");
+    }
 
     // recaptcha
     if (captchaEnabled()) {
@@ -63,8 +75,7 @@ router.post("/", contactLimiter, async (req, res) => {
       return res.redirect("/contact?error=database");
     }
 
-    // save DB
-    const newMessage = await Contact.create(req.body);
+    const newMessage = await Contact.create(value);
 
     // send email
     try {
@@ -84,12 +95,12 @@ router.post("/", contactLimiter, async (req, res) => {
 // Customer leaves their phone number; the shop replies on WhatsApp.
 router.post("/direct", contactLimiter, async (req, res) => {
   try {
-    const name = String(req.body.name || "").trim().slice(0, 80);
-    const phone = String(req.body.phone || "").trim().slice(0, 30);
-    const message = String(req.body.message || "").trim().slice(0, 2000);
+    const name = asText(req.body.name, 80);
+    const phone = asText(req.body.phone, 30);
+    const message = asText(req.body.message, 2000);
 
-    if (!phone || phone.replace(/\D/g, "").length < 7 || !message) {
-      return res.status(400).json({ ok: false, message: "Please add your phone number and a message." });
+    if (!isUkPhone(phone) || message.length < 1) {
+      return res.status(400).json({ ok: false, message: "Please add a UK phone number and a message." });
     }
 
     const doc = {
