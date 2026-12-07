@@ -74,13 +74,19 @@
     padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
   }
 
+  .sv-slider__dots {
+    bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+  }
+
   .sv-tabbar {
     position: fixed;
-    z-index: 1400;
+    z-index: 3200;
     left: 0;
     right: 0;
     bottom: 0;
     display: grid;
+    pointer-events: auto;
+    touch-action: manipulation;
     grid-template-columns: repeat(5, 1fr);
     height: calc(62px + env(safe-area-inset-bottom));
     padding: 6px 4px env(safe-area-inset-bottom);
@@ -91,6 +97,7 @@
 
   .sv-tabbar a {
     position: relative;
+    touch-action: manipulation;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -151,8 +158,15 @@
     bottom: calc(146px + env(safe-area-inset-bottom)) !important;
   }
 
+  .sv-install {
+    pointer-events: none !important;
+    z-index: 2500;
+  }
+
   .sv-install.is-on {
-    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+    pointer-events: auto !important;
+    z-index: 2500;
+    bottom: calc(78px + env(safe-area-inset-bottom)) !important;
   }
 
   body:has(.sv2-mobilebar):not(.sv-bar-off) .sv-install.is-on {
@@ -182,6 +196,26 @@
 
   .pd2-wrap {
     padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Closed off-canvas panels stay translated away, but iOS Safari still
+     hit-tests that box and swallows taps on the tab bar. */
+  .sv-drawer:not(.is-open),
+  body > .cart:not(.active),
+  .cart-overlay:not(.active),
+  .filter-panel:not(.open),
+  .shop-v2 .filter-panel:not(.open),
+  .shop-hybrid .filter-panel:not(.open) {
+    pointer-events: none !important;
+  }
+
+  .sv-drawer.is-open,
+  body > .cart.active,
+  .cart-overlay.active,
+  .filter-panel.open,
+  .shop-v2 .filter-panel.open,
+  .shop-hybrid .filter-panel.open {
+    pointer-events: auto !important;
   }
 }
 

@@ -1,6 +1,6 @@
 (function () {
-  var KEY = "sv_pwa_install_dismissed";
-  var DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
+  var DISMISS_KEY = "sv_pwa_install_dismissed";
+  var INSTALLED_KEY = "sv_pwa_installed";
   var card = document.getElementById("svInstall");
   if (!card) return;
 
@@ -30,10 +30,17 @@
     return iOS && safari;
   }
 
-  function dismissed() {
+  function installed() {
     try {
-      var at = Number(localStorage.getItem(KEY) || 0);
-      return at > 0 && Date.now() - at < DISMISS_MS;
+      return localStorage.getItem(INSTALLED_KEY) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function dismissedThisVisit() {
+    try {
+      return sessionStorage.getItem(DISMISS_KEY) === "1";
     } catch (err) {
       return false;
     }
@@ -73,9 +80,17 @@
     return false;
   }
 
-  function remember() {
+  function rememberDismiss() {
     try {
-      localStorage.setItem(KEY, String(Date.now()));
+      sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch (err) {
+      /* private mode */
+    }
+  }
+
+  function rememberInstalled() {
+    try {
+      localStorage.setItem(INSTALLED_KEY, "1");
     } catch (err) {
       /* private mode */
     }
@@ -94,7 +109,7 @@
   }
 
   function consider() {
-    if (standalone() || !mobile() || dismissed()) {
+    if (standalone() || installed() || !mobile() || dismissedThisVisit()) {
       conceal();
       return;
     }
@@ -116,13 +131,13 @@
 
   window.addEventListener("appinstalled", function () {
     deferred = null;
-    remember();
+    rememberInstalled();
     conceal();
   });
 
   if (closeBtn) {
     closeBtn.addEventListener("click", function () {
-      remember();
+      rememberDismiss();
       conceal();
     });
   }
@@ -134,10 +149,10 @@
       deferred = null;
       prompt.prompt();
       prompt.userChoice.then(function () {
-        remember();
+        rememberDismiss();
         conceal();
       }).catch(function () {
-        remember();
+        rememberDismiss();
         conceal();
       });
     });
