@@ -1,11 +1,51 @@
-<link rel="stylesheet" href="/css/pwa-install.css?v=tabbar-ios" />
+<link rel="stylesheet" href="/css/pwa-install.css?v=ios-guide" />
 <aside class="sv-install" id="svInstall" hidden aria-label="Add Snus Village to your home screen">
-  <img class="sv-install__logo" src="/images/logo/snus-village-logo.webp" alt="" width="40" height="40" />
-  <div class="sv-install__copy">
-    <p class="sv-install__title">Add Snus Village to your home screen</p>
-    <p class="sv-install__hint" id="svInstallHint" hidden>Tap Share, then Add to Home Screen.</p>
-  </div>
-  <button class="sv-install__add" id="svInstallGo" type="button" hidden>Add</button>
+  <button class="sv-install__main" id="svInstallMain" type="button">
+    <img class="sv-install__logo" src="/images/logo/snus-village-logo.webp" alt="" width="40" height="40" />
+    <span class="sv-install__copy">
+      <span class="sv-install__title" id="svInstallTitle">Add Snus Village to your home screen</span>
+      <span class="sv-install__hint" id="svInstallHint" hidden>We’ll show you the three taps in Safari.</span>
+    </span>
+  </button>
+  <button class="sv-install__add" id="svInstallGo" type="button" hidden>Show me</button>
   <button class="sv-install__close" id="svInstallDismiss" type="button" aria-label="Not now">&times;</button>
 </aside>
-<script src="/js/pwa-install.js?v=tabbar-ios" defer></script>
+<div class="sv-guide" id="svInstallGuide" hidden>
+  <button class="sv-guide__backdrop" id="svInstallGuideBackdrop" type="button" aria-label="Close guide"></button>
+  <div class="sv-guide__sheet" role="dialog" aria-modal="true" aria-labelledby="svInstallGuideTitle">
+    <button class="sv-guide__close" id="svInstallGuideClose" type="button" aria-label="Close">&times;</button>
+    <p class="sv-guide__kicker">How to add</p>
+    <h2 id="svInstallGuideTitle">Add Snus Village</h2>
+    <ol class="sv-guide__steps">
+      <li>
+        <span class="sv-guide__n">1</span>
+        <svg class="sv-guide__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.5v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M8.2 7.2 12 3.4l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M6.5 10.5H5.2A1.8 1.8 0 0 0 3.4 12.3v6.4A1.8 1.8 0 0 0 5.2 20.5h13.6a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8h-1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <p>Tap the <strong>Share</strong> button in Safari’s toolbar. On newer iOS it can also sit under the <strong>…</strong> menu.</p>
+      </li>
+      <li>
+        <span class="sv-guide__n">2</span>
+        <svg class="sv-guide__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <p>Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+      </li>
+      <li>
+        <span class="sv-guide__n">3</span>
+        <img class="sv-guide__lion" src="/images/logo/snus-village-logo.webp" alt="" width="36" height="36" />
+        <p>Tap <strong>Add</strong>. Snus Village appears on your home screen with the lion icon.</p>
+      </li>
+    </ol>
+  </div>
+  <div class="sv-guide__arrow" aria-hidden="true">
+    <svg viewBox="0 0 48 72">
+      <path d="M24 4v46" fill="none" stroke="#d4a017" stroke-width="4" stroke-linecap="round" />
+      <path d="M8 38l16 22 16-22" fill="none" stroke="#d4a017" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+</div>
+<script src="/js/pwa-install.js?v=ios-guide" defer></script>

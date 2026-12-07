@@ -52,7 +52,7 @@
     var gate = document.getElementById("ageModal");
     if (gate && gate.classList.contains("is-visible")) return true;
     if (document.body.classList.contains("age-modal-open")) return true;
-    if (document.querySelector(".sv-drawer.is-open, .cart.active, .filter-panel.open")) return true;
+    if (document.querySelector(".sv-drawer.is-open, .cart.active, .filter-panel.open, .sv-guide.is-on")) return true;
     return false;
   }
 

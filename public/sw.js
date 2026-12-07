@@ -2,7 +2,7 @@
    Caches static assets and the offline page only.
    Never intercepts cart, checkout, account, auth, API, Didit, SumUp, or any other origin. */
 
-const CACHE_NAME = "snusvillage-static-v2";
+const CACHE_NAME = "snusvillage-static-v3";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE_URLS = [
