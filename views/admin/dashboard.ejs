@@ -4,7 +4,7 @@
   <div>
     <div class="ph-eye">Operations</div>
     <h1>Dashboard</h1>
-    <p>Track sales, orders, products, customers, carts, wholesale reviews, and key operating signals.</p>
+    <p>Live sales and orders from <%= (typeof freshStart !== "undefined" && freshStart) ? new Date(freshStart).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) : "7 December 2026" %> onwards. <a href="/admin/orders?archived=1" style="color:var(--mu);text-decoration:underline;">Archived orders</a> stay out of these totals.</p>
   </div>
   <div class="ph-right">
     <a class="btn btn-red" href="/admin/products/add"><i class="fa-solid fa-plus"></i> Add Product</a>

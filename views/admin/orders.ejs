@@ -1,29 +1,52 @@
 <%
   function money(value) { return "£" + Number(value || 0).toFixed(2); }
   function orderShortId(order) { return order._id.toString().slice(-6).toUpperCase(); }
+  const viewingArchive = typeof archived !== "undefined" && archived;
+  const freshLabel = (typeof freshStart !== "undefined" && freshStart)
+    ? new Date(freshStart).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })
+    : "7 December 2026";
+  function ordersHref(extra) {
+    const params = new URLSearchParams();
+    if (viewingArchive) params.set("archived", "1");
+    Object.entries(extra || {}).forEach(([key, value]) => {
+      if (value) params.set(key, String(value));
+    });
+    const qs = params.toString();
+    return qs ? "/admin/orders?" + qs : "/admin/orders";
+  }
 %>
 <%- include("../partials/admin-flash") %>
 
 <div class="ph">
   <div>
     <div class="ph-eye">Commerce</div>
-    <h1>Orders</h1>
-    <p>Search, filter, and manage checkout orders, fulfilment, payment status, and Royal Mail sync.</p>
+    <h1><%= viewingArchive ? "Archived orders" : "Orders" %></h1>
+    <% if (viewingArchive) { %>
+      <p>Orders placed before <%= freshLabel %> (London). They stay in the database and are left out of live totals.</p>
+    <% } else { %>
+      <p>Orders from <%= freshLabel %> onwards. Search, filter, and manage fulfilment, payment, and Royal Mail sync.</p>
+    <% } %>
   </div>
   <div class="ph-right">
-    <a class="btn btn-ghost" href="/admin/orders/export/csv" data-no-spa><i class="fa-solid fa-file-export"></i> Export CSV</a>
+    <% if (viewingArchive) { %>
+      <a class="btn btn-ghost" href="/admin/orders"><i class="fa-solid fa-receipt"></i> Live orders</a>
+    <% } else { %>
+      <a class="btn btn-ghost" href="/admin/orders?archived=1"><i class="fa-solid fa-box-archive"></i> Archived orders</a>
+    <% } %>
+    <a class="btn btn-ghost" href="/admin/orders/export/csv<%= viewingArchive ? '?archived=1' : '' %>" data-no-spa><i class="fa-solid fa-file-export"></i> Export CSV</a>
   </div>
 </div>
 
 <div class="stats">
-  <a class="stat stat-blue" href="/admin/orders"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-receipt"></i></div></div><div class="stat-lbl">Total Orders</div><div class="stat-val"><%= stats.total %></div></a>
-  <a class="stat stat-grn" href="/admin/orders?paymentStatus=paid"><div class="stat-top"><div class="stat-icon si-g"><i class="fa-solid fa-circle-check"></i></div></div><div class="stat-lbl">Paid</div><div class="stat-val"><%= stats.paid %></div></a>
-  <a class="stat stat-amb" href="/admin/orders?orderStatus=processing"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-box-open"></i></div></div><div class="stat-lbl">Active Orders</div><div class="stat-val"><%= stats.active %></div></a>
-  <a class="stat stat-red" href="/admin/orders?royalMailStatus=failed"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-triangle-exclamation"></i></div></div><div class="stat-lbl">Royal Mail Failed</div><div class="stat-val"><%= stats.royalMailFailed %></div></a>
+  <a class="stat stat-blue" href="<%= ordersHref() %>"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-receipt"></i></div></div><div class="stat-lbl">Total Orders</div><div class="stat-val"><%= stats.total %></div></a>
+  <a class="stat stat-grn" href="<%= ordersHref({ paymentStatus: 'paid' }) %>"><div class="stat-top"><div class="stat-icon si-g"><i class="fa-solid fa-circle-check"></i></div></div><div class="stat-lbl">Paid</div><div class="stat-val"><%= stats.paid %></div></a>
+  <a class="stat stat-amb" href="<%= ordersHref({ orderStatus: 'processing' }) %>"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-box-open"></i></div></div><div class="stat-lbl">Active Orders</div><div class="stat-val"><%= stats.active %></div></a>
+  <a class="stat stat-red" href="<%= ordersHref({ royalMailStatus: 'failed' }) %>"><div class="stat-top"><div class="stat-icon si-r"><i class="fa-solid fa-triangle-exclamation"></i></div></div><div class="stat-lbl">Royal Mail Failed</div><div class="stat-val"><%= stats.royalMailFailed %></div></a>
 </div>
 
 <div class="sec">
   <form class="toolbar" method="GET" action="/admin/orders">
+    <% if (viewingArchive) { %><input type="hidden" name="archived" value="1"><% } %>
     <div class="t-search"><i class="fa-solid fa-magnifying-glass" style="color:var(--mu);font-size:10px;flex-shrink:0;"></i><input type="search" name="search" value="<%= query.search || '' %>" placeholder="Email, phone, name, order ID, SumUp reference"></div>
     <select class="f-sel" name="paymentStatus" onchange="this.form.requestSubmit()">
       <option value="">All Payments</option>
@@ -59,11 +82,11 @@
       <option value="total-low" <%= query.sort === "total-low" ? "selected" : "" %>>Total Low</option>
     </select>
     <button type="submit" class="btn btn-sm btn-red">Apply</button>
-    <a href="/admin/orders" class="btn btn-sm btn-ghost">Clear</a>
+    <a href="<%= ordersHref() %>" class="btn btn-sm btn-ghost">Clear</a>
   </form>
 
   <% if (!orders || orders.length === 0) { %>
-    <div class="admin-empty-state"><h2>No Orders Found</h2><p>No orders match your current filters.</p></div>
+    <div class="admin-empty-state"><h2>No Orders Found</h2><p><%= viewingArchive ? "No archived orders match your current filters." : "No orders from " + freshLabel + " onwards match your current filters." %></p></div>
   <% } else { %>
     <div class="tbl-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Order</th><th>Royal Mail</th><th>Date</th><th>Actions</th></tr></thead><tbody>
       <% orders.forEach(order => { %>
@@ -71,7 +94,7 @@
         <tr>
           <td><span class="t-mono">#<%= orderShortId(order) %></span></td>
           <td><span class="t-name"><%= [order.customer?.firstName, order.customer?.lastName].filter(Boolean).join(" ") || "Customer" %></span><span class="t-sub"><%= order.customer?.email || "No email" %></span></td>
-          <td class="t-sub"><%= (order.items || []).length %> item<%= (order.items || []).length === 1 ? "" : "s" %> &middot; <%= isClickCollect ? "Click &amp; Collect" : "Delivery" %></td>
+          <td class="t-sub"><%= (order.items || []).length %> item<%= (order.items || []).length === 1 ? "" : "s" %> &middot; <%= isClickCollect ? "Click & Collect" : "Delivery" %></td>
           <td><span class="t-amt"><%= money(order.total) %></span></td>
           <td><span class="pill p-<%= order.paymentStatus || 'pending' %>"><%= order.paymentStatus || "pending" %></span></td>
           <td><span class="pill p-<%= order.orderStatus || 'new' %>"><%= order.orderStatus || "new" %></span></td>

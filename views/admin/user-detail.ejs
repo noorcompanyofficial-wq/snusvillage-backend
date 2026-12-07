@@ -134,6 +134,7 @@
 
 <div class="sec">
   <div class="sec-head"><h2>Order History</h2><span class="panel-lk" onclick="location.href='/admin/orders'">View all orders &rarr;</span></div>
+  <p style="padding:0 16px 8px;color:var(--mu);font-size:12px;">Spend and orders here start on 7 December 2026. Earlier orders are in <a href="/admin/orders?archived=1" style="color:var(--mu);text-decoration:underline;">Archived orders</a>.</p>
   <% if (orders && orders.length) { %>
     <div class="tbl-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Payment</th><th>Status</th><th>Total</th><th>Action</th></tr></thead><tbody>
       <% orders.forEach((order) => { %>
