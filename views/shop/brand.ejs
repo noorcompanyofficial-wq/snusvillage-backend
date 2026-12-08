@@ -1,0 +1,37 @@
+<div class="shop-v2">
+  <div class="shop-hero">
+    <div class="shop-hero-inner">
+      <div class="ch-copy">
+        <div class="ch-eye">Brand</div>
+        <h1 class="ch-title"><%= brandName %></h1>
+        <p class="ch-sub" style="color:#31435c;"><%= intro %></p>
+      </div>
+    </div>
+  </div>
+  <p class="shop-nicotine-warning">This product contains nicotine, which is addictive.</p>
+  <div class="breadcrumb">
+    <div class="breadcrumb-inner">
+      <a href="/">Home</a>
+      <i class="fa-solid fa-chevron-right"></i>
+      <a href="/shop">Shop</a>
+      <i class="fa-solid fa-chevron-right"></i>
+      <span><%= brandName %></span>
+    </div>
+  </div>
+  <div class="shop-main" style="display:block;padding:24px 20px 48px;">
+    <% if (!products || !products.length) { %>
+      <div class="empty visible"><h3>No products found</h3></div>
+    <% } else { %>
+      <div class="prod-grid-v2" id="prodGrid">
+        <% products.forEach((p, productIndex) => { %>
+          <%- include("../partials/shop-card", { p, productIndex, isWishlisted: wishlistIds.includes(String(p._id)) }) %>
+        <% }) %>
+      </div>
+      <div class="shop-load-more" id="loadMoreWrap">
+        <button type="button" id="loadMoreBtn"><i class="fa-solid fa-arrow-down"></i> Load more products</button>
+        <div class="load-more-info" id="loadMoreInfo"></div>
+      </div>
+      <%- include("../partials/page-links") %>
+    <% } %>
+  </div>
+</div>

@@ -8,6 +8,8 @@ const { isAuth } = require("../middleware/authMiddleware");
 const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialImage, prepareCards, displayName, displayBrand, suaveMark } = require("../utils/mgGroups");
 const { isHiddenProduct, hiddenRedirect, notHiddenFilter } = require("../utils/hiddenProducts");
 const { tierOf } = require("../utils/strength");
+const { buildProductTitle, buildProductMetaDescription } = require("../utils/catalogSeo");
+const { HAND_DELIVERY_FEE, HAND_DELIVERY_FREE_CANS } = require("../utils/handDelivery");
 
 function cleanText(value) {
   return String(value || "")
@@ -43,27 +45,8 @@ function truncateSentence(value, maxLength = 155) {
 }
 
 function buildProductSeo(product) {
-  const name = cleanText(product.name);
-  const brand = cleanText(product.brand || "Snus Village");
-  const flavour = cleanText(product.flavour);
-  const strength = cleanText(tierOf(product).label);
-  const nicotine = cleanText(product.nicotine);
-  const category = cleanText(product.category || "nicotine pouch");
-
-  const title = cleanText(product.seoTitle) || `${name} | ${brand} | Snus Village`;
-
-  const details = [
-    brand && `brand ${brand}`,
-    flavour && `${flavour} flavour`,
-    strength && `${strength} strength`,
-    nicotine && `${nicotine}mg nicotine`,
-  ].filter(Boolean);
-
-  const fallbackDescription =
-    `Shop ${name} from Snus Village. ${details.length ? "Features " + details.join(", ") + ". " : ""}` +
-    `Premium ${category} for adult customers with age verification and UK delivery options.`;
-
-  const description = truncateSentence(product.seoDescription || fallbackDescription);
+  const title = buildProductTitle(product);
+  const description = truncateSentence(buildProductMetaDescription(product));
   const canonical = `https://www.snusvillage.com${productUrl(product)}`;
 
   return { title, description, canonical };
@@ -85,6 +68,14 @@ router.get("/:id", async (req, res) => {
 
     if (isHiddenProduct(product)) {
       return res.redirect(301, hiddenRedirect(product));
+    }
+
+    const nameSlug = buildProductSlug(product.name);
+    if (nameSlug && product.slug !== nameSlug) {
+      const named = await Product.findOne({ slug: nameSlug, isActive: { $ne: false } }).select("_id slug name brand flavour");
+      if (named && String(named._id) !== String(product._id) && !isHiddenProduct(named)) {
+        return res.redirect(301, productUrl(named));
+      }
     }
 
     if (product.slug && req.params.id !== product.slug) {
@@ -181,7 +172,20 @@ router.get("/:id", async (req, res) => {
         'price': Number(displayPrice).toFixed(2),
         'availability': (product.stock > 0 || product.isActive !== false)
           ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock'
+          : 'https://schema.org/OutOfStock',
+        'shippingDetails': {
+          '@type': 'OfferShippingDetails',
+          'shippingLabel': `Hand delivery within 2 miles of Edgware Road. No postal delivery. Free on orders of ${HAND_DELIVERY_FREE_CANS}+ cans.`,
+          'shippingRate': {
+            '@type': 'MonetaryAmount',
+            'value': Number(HAND_DELIVERY_FEE).toFixed(2),
+            'currency': 'GBP'
+          },
+          'shippingDestination': {
+            '@type': 'DefinedRegion',
+            'addressCountry': 'GB'
+          }
+        }
       },
       ...(reviewStats.count ? {
         'aggregateRating': {

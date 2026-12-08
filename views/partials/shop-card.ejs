@@ -83,7 +83,7 @@
       <% if (mgVariants.length > 1) { %>
         <div class="mg-pills<%= mgVariants.length >= 5 ? ' is-scroll' : '' %>" role="group" aria-label="Strength">
           <% mgVariants.forEach((v) => { const on = String(v.id) === String(mgSelected.id); const out = Number(v.stock) <= 0; %>
-            <button type="button" class="mg-pill<%= on ? ' is-on' : '' %><%= out ? ' is-out' : '' %>" style="--mg:<%= v.color %>" data-mg="<%= v.mg %>" <%= out ? "disabled" : "" %>><%= v.mg %></button>
+            <a class="mg-pill<%= on ? ' is-on' : '' %><%= out ? ' is-out' : '' %>" href="/products/<%= v.slug || v.id %>" style="--mg:<%= v.color %>" data-mg="<%= v.mg %>" <%= out ? "aria-disabled=\"true\"" : "" %>><%= v.mg %></a>
           <% }) %>
         </div>
         <script type="application/json" class="mg-data"><%- JSON.stringify(mgVariants) %></script>

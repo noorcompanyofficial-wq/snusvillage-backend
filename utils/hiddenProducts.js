@@ -5,7 +5,7 @@ const HIDDEN_PRODUCTS = [
   {
     brand: "white fox",
     match: "spearmint",
-    redirect: "/shop?brand=WHITE%20FOX",
+    redirect: "/brand/white-fox",
   },
 ];
 

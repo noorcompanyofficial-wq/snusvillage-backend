@@ -38,9 +38,9 @@
                   const orderedNavBrands = (typeof sortBrands === "function") ? sortBrands(navBrandLinks, (b) => b.name) : navBrandLinks;
                 %>
                 <% orderedNavBrands.forEach((b) => { %>
-                  <a href="/shop?brand=<%= encodeURIComponent(b.name) %>"><%= b.label %> <small><%= b.count %> cans</small></a>
+                  <a href="<%= brandPath(b.name) %>"><%= b.label %> <small><%= b.count %> cans</small></a>
                 <% }) %>
-                <a href="/shop?brand=ILUMA">Iluma <small>Devices</small></a>
+                <a href="<%= brandPath('ILUMA') %>">Iluma <small>Devices</small></a>
               </div>
             </div>
           </div>
@@ -59,26 +59,26 @@
               </div>
 
               <div class="nav-mega__grid">
-                <a href="/shop?flavour=mint">Mint</a>
-                <a href="/shop?flavour=ice">Ice Mint</a>
-                <a href="/shop?flavour=blueberry">Blueberry</a>
-                <a href="/shop?flavour=berry">Berry</a>
-                <a href="/shop?flavour=cola">Cola</a>
-                <a href="/shop?flavour=lemon">Lemon</a>
-                <a href="/shop?flavour=pineapple">Pineapple</a>
-                <a href="/shop?flavour=mango">Mango</a>
-                <a href="/shop?flavour=watermelon">Watermelon</a>
-                <a href="/shop?flavour=grape">Grape</a>
-                <a href="/shop?flavour=cherry">Cherry</a>
-                <a href="/shop?flavour=tropical">Tropical</a>
-                <a href="/shop?flavour=fruit">Fruit</a>
+                <a href="/shop">Mint</a>
+                <a href="/shop">Ice Mint</a>
+                <a href="/shop">Blueberry</a>
+                <a href="/shop">Berry</a>
+                <a href="/shop">Cola</a>
+                <a href="/shop">Lemon</a>
+                <a href="/shop">Pineapple</a>
+                <a href="/shop">Mango</a>
+                <a href="/shop">Watermelon</a>
+                <a href="/shop">Grape</a>
+                <a href="/shop">Cherry</a>
+                <a href="/shop">Tropical</a>
+                <a href="/shop">Fruit</a>
               </div>
             </div>
           </div>
         </li>
 
         <li class="nav-mega-item">
-          <a href="/shop?strength=strong">Strength</a>
+          <a href="/strength-guide">Strength</a>
 
           <div class="nav-mega nav-mega--strength">
             <div class="nav-mega__inner">
@@ -90,22 +90,22 @@
               </div>
 
               <div class="nav-mega__grid nav-mega__grid--strength">
-                <a href="/shop?strength=light">
+                <a href="/strength-guide">
                   <strong>Light</strong>
                   <small>Up to 6mg</small>
                 </a>
 
-                <a href="/shop?strength=normal">
+                <a href="/strength-guide">
                   <strong>Normal</strong>
                   <small>Over 6mg and under 12mg</small>
                 </a>
 
-                <a href="/shop?strength=strong">
+                <a href="/strength-guide">
                   <strong>Strong</strong>
                   <small>12–20mg</small>
                 </a>
 
-                <a href="/shop?strength=extra">
+                <a href="/strength-guide">
                   <strong>Extra strong</strong>
                   <small>Over 20mg</small>
                 </a>
