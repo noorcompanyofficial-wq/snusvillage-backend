@@ -80,7 +80,11 @@ function buildProductMetaDescription(product) {
   const strength = cleanText(tierOf(product).label);
   const format = cleanText(product.format);
   const pouches = Number(product.pouchesPerCan) > 0 ? `${product.pouchesPerCan} pouches per can` : "";
-  const kind = product.kind === "device" ? "heated device" : format || "nicotine pouches";
+  const name = cleanText(product.name);
+  const mini = /\bmini\b/i.test(name) ? "mini" : "";
+  const dotMatch = name.match(/\b(\d+)\s*dots?\b/i);
+  const dots = dotMatch ? `${dotMatch[1]}-dot` : "";
+  const kind = product.kind === "device" ? "heated device" : [mini, dots, format].filter(Boolean).join(" ") || "nicotine pouches";
   const lead = [brand, flavour].filter(Boolean).join(" ");
   const facts = [mg ? `${mg}mg` : "", strength ? `${strength} strength` : "", kind, pouches].filter(Boolean);
   return truncate(

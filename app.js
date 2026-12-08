@@ -20,6 +20,7 @@ const { brandPath } = require("./utils/catalogSeo");
 const { ensureSuaveProducts } = require("./utils/suaveProducts");
 const { ensurePabloProducts } = require("./utils/pabloProducts");
 const { ensureIlumaProducts } = require("./utils/ilumaProducts");
+const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
 
 require("dotenv").config();
 
@@ -698,6 +699,14 @@ async function startServer() {
             console.log(`Iluma catalog ready: ${iluma.after} products (${iluma.created} created, ${iluma.skipped} already present)`);
           } catch (seedErr) {
             console.error("Iluma catalog seed failed:", seedErr.message);
+          }
+          try {
+            const copy = await ensureTemplatedDescriptions(mongoose.connection);
+            console.log(
+              `Templated descriptions: ${copy.updated} rewritten, ${copy.skipped} already set, ${copy.missing} not in the catalogue (${copy.targets} targets)`
+            );
+          } catch (seedErr) {
+            console.error("Templated description update failed:", seedErr.message);
           }
         })
         .catch((err) => {
