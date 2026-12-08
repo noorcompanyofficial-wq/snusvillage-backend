@@ -6,6 +6,12 @@ const { notHiddenFilter } = require("../utils/hiddenProducts");
 const { TIERS } = require("../utils/strength");
 const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, cleanText } = require("../utils/catalogSeo");
 
+function brandTitle(name) {
+  return cleanText(name)
+    .toLowerCase()
+    .replace(/\b[a-z0-9]/g, (letter) => letter.toUpperCase());
+}
+
 const router = express.Router();
 
 function escapeRegex(value) {
@@ -57,7 +63,7 @@ router.get("/:slug", async (req, res) => {
     const intro = brandIntro(cleanText(brand), products);
 
     res.render("shop/brand", {
-      title: `${cleanText(brand)} Nicotine Pouches | Snus Village`,
+      title: `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
       description: intro,
       canonical: `https://www.snusvillage.com${path}`,
       robots: "index, follow",
