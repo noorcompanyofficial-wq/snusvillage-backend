@@ -51,26 +51,27 @@ function titleCase(value) {
     .replace(/\b[a-z0-9]/g, (letter) => letter.toUpperCase());
 }
 
+function flavourLead(product) {
+  const brand = cleanText(product.brand);
+  const name = cleanText(product.name);
+  let lead = name;
+  if (brand) {
+    const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    lead = name.replace(new RegExp("^" + escaped + "\\s*[-–—:]?\\s*", "i"), "");
+  }
+  return titleCase(lead || product.flavour || brand || "Nicotine pouch");
+}
+
 function buildProductTitle(product) {
   const brand = titleCase(product.brand);
-  const flavour = titleCase(product.flavour);
   const mg = cleanText(product.nicotine).replace(/mg/i, "");
-  const format = cleanText(product.format);
-  const name = cleanText(product.name);
-  const parts = [];
-  if (brand) parts.push(brand);
-  if (flavour && flavour.toLowerCase() !== brand.toLowerCase()) parts.push(flavour);
+  let lead = flavourLead(product);
+  if (mg) lead = lead.replace(new RegExp("\\s+" + mg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*mg$", "i"), "");
+  const head = product.kind === "device" ? lead : `${lead} Nicotine Pouches`;
+  const parts = [head];
+  if (brand && !head.toLowerCase().includes(brand.toLowerCase())) parts.push(brand);
   if (mg) parts.push(`${mg}mg`);
-  if (format) parts.push(format);
-  if (product.kind === "device") parts.push("Device");
-
-  const marker = name.match(/\b(mini|\d+\s*dots?)\b/i);
-  if (marker && !parts.join(" ").toLowerCase().includes(marker[1].toLowerCase())) {
-    parts.push(titleCase(marker[1]));
-  }
-
-  const core = parts.filter(Boolean).join(" ") || name || "Nicotine pouch";
-  return truncate(`${core} | Snus Village`, 70);
+  return truncate(parts.join(" | "), 70);
 }
 
 function buildProductMetaDescription(product) {
