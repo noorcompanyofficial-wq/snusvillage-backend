@@ -6,6 +6,20 @@ const { sortBrands, mongoBrandKey, mongoBrandRank } = require("../utils/brandOrd
 const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 const { notHiddenFilter } = require("../utils/hiddenProducts");
 const { TIERS } = require("../utils/strength");
+const { PAGE_SIZE, pageNumber, isFacetedQuery } = require("../utils/catalogSeo");
+
+function shopPagePath(page, query, faceted) {
+  const params = new URLSearchParams();
+  if (faceted) {
+    Object.entries(query || {}).forEach(([key, value]) => {
+      if (key === "page" || value === undefined || value === null || String(value).trim() === "") return;
+      params.set(key, String(value));
+    });
+  }
+  if (page > 1) params.set("page", String(page));
+  const qs = params.toString();
+  return qs ? `/shop?${qs}` : "/shop";
+}
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -85,6 +99,8 @@ router.get("/", async (req, res) => {
         wishlistIds: [],
         flavourPills: FLAVOUR_PILLS,
         query: req.query,
+        pagination: { page: 1, pageCount: 1, total: 0, prev: "", next: "" },
+        robots: "index, follow",
       });
     }
 
@@ -211,29 +227,28 @@ router.get("/", async (req, res) => {
       return res.json({ products: viewProducts, totalProducts: viewProducts.length, facets });
     }
 
-    let metaTitle = "Shop Nicotine Pouches UK | Snus Village";
-    let metaDesc = "Shop premium nicotine pouches in the UK from Snus Village. Browse trusted brands, mint and fruit flavours, strengths and UK delivery options.";
-    let metaCanonical = "https://www.snusvillage.com/shop";
-
-    if (brand) {
-      metaTitle = brand + " Nicotine Pouches UK | Snus Village";
-      metaDesc = "Buy " + brand + " nicotine pouches in the UK. Fast UK delivery from Snus Village London.";
-      metaCanonical = "https://www.snusvillage.com/shop?brand=" + encodeURIComponent(brand);
-    } else if (strength) {
-      metaTitle = strength + " Nicotine Pouches UK | Snus Village";
-      metaDesc = "Shop " + strength.toLowerCase() + " strength nicotine pouches at Snus Village London. Fast UK delivery.";
-      metaCanonical = "https://www.snusvillage.com/shop?strength=" + encodeURIComponent(strength);
-    } else if (flavour) {
-      metaTitle = flavour + " Flavour Nicotine Pouches UK | Snus Village";
-      metaDesc = "Buy " + flavour + " flavour nicotine pouches in the UK from Snus Village.";
-      metaCanonical = "https://www.snusvillage.com/shop?flavour=" + encodeURIComponent(flavour);
-    }
+    const faceted = isFacetedQuery(req.query);
+    const pageCount = Math.max(1, Math.ceil(viewProducts.length / PAGE_SIZE));
+    const safePage = Math.min(pageNumber(req.query.page), pageCount);
+    const pageProducts = viewProducts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+    const canonicalPath = faceted ? "/shop" : shopPagePath(safePage, req.query, false);
 
     res.render("shop/shop", {
-      title: metaTitle,
-      description: metaDesc,
-      canonical: metaCanonical,
-      products: viewProducts,
+      title: "Shop Nicotine Pouches UK | Snus Village",
+      description:
+        "Shop premium nicotine pouches in the UK from Snus Village. Browse trusted brands, mint and fruit flavours, strengths and UK delivery options.",
+      canonical: "https://www.snusvillage.com" + canonicalPath,
+      robots: faceted ? "noindex, follow" : "index, follow",
+      prevUrl: safePage > 1 ? "https://www.snusvillage.com" + shopPagePath(safePage - 1, req.query, faceted) : "",
+      nextUrl: safePage < pageCount ? "https://www.snusvillage.com" + shopPagePath(safePage + 1, req.query, faceted) : "",
+      pagination: {
+        page: safePage,
+        pageCount,
+        total: viewProducts.length,
+        prev: safePage > 1 ? shopPagePath(safePage - 1, req.query, faceted) : "",
+        next: safePage < pageCount ? shopPagePath(safePage + 1, req.query, faceted) : "",
+      },
+      products: pageProducts,
       totalProducts: viewProducts.length,
       catalogueTotals: {
         products: catalogueProductCount,

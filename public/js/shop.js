@@ -504,7 +504,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const key = normBrand(raw);
     const link = Array.from(document.querySelectorAll(".nav-mega__grid--brands a")).find((anchor) => {
       try {
-        return normBrand(new URL(anchor.href, location.origin).searchParams.get("brand")) === key;
+        const url = new URL(anchor.href, location.origin);
+        const fromQuery = url.searchParams.get("brand");
+        if (fromQuery) return normBrand(fromQuery) === key;
+        const slug = url.pathname.split("/").filter(Boolean)[1] || "";
+        return normBrand(slug.replace(/-/g, " ")) === key;
       } catch (err) {
         return false;
       }
@@ -524,7 +528,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".nav-mega__grid--brands a").forEach((anchor) => {
       let match = false;
       try {
-        match = !!key && normBrand(new URL(anchor.href, location.origin).searchParams.get("brand")) === key;
+        const url = new URL(anchor.href, location.origin);
+        const fromQuery = url.searchParams.get("brand");
+        const slug = url.pathname.split("/").filter(Boolean)[1] || "";
+        match = !!key && normBrand(fromQuery || slug.replace(/-/g, " ")) === key;
       } catch (err) {
         match = false;
       }

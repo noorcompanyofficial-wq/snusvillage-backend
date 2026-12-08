@@ -16,6 +16,7 @@ const { isSecureDeployment } = require("./utils/deployEnv");
 const { BRAND_ORDER, LOWER_STRENGTHS, STRONGER_STRENGTHS, normBrand, sortBrands } = require("./utils/brandOrder");
 const { tierOf, tierById, TIERS } = require("./utils/strength");
 const { suaveMark } = require("./utils/mgGroups");
+const { brandPath } = require("./utils/catalogSeo");
 const { ensureSuaveProducts } = require("./utils/suaveProducts");
 const { ensurePabloProducts } = require("./utils/pabloProducts");
 const { ensureIlumaProducts } = require("./utils/ilumaProducts");
@@ -196,6 +197,18 @@ if (isSecureDeployment()) {
   app.set("trust proxy", 1);
 }
 
+// snusvillage.co.uk is the same shop. Send every host on that domain to the
+// canonical www host, keeping the path and query. This only runs once the
+// request reaches this app.
+app.use((req, res, next) => {
+  const raw = req.headers["x-forwarded-host"] || req.headers.host || "";
+  const host = String(raw).split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
+  if (host === "snusvillage.co.uk" || host.endsWith(".snusvillage.co.uk")) {
+    return res.redirect(301, `https://www.snusvillage.com${req.originalUrl}`);
+  }
+  next();
+});
+
 // ====== Compression ======
 app.use(compression());
 
@@ -204,8 +217,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const faviconFile = path.join(__dirname, "public", "images", "logo", "snus-village-logo.webp");
-// Stable across requests. This file's mtime changes on deploy, not on each sitemap fetch.
-const SITEMAP_STATIC_LASTMOD = fs.statSync(__filename).mtime.toISOString();
 
 function escapeXml(value) {
   return String(value || "")
@@ -236,24 +247,46 @@ app.get("/sitemap.xml", async (req, res) => {
     let products = [];
     if (mongoose.connection.readyState === 1) {
       products = await Product.find({ isActive: true, ...require("./utils/hiddenProducts").notHiddenFilter() })
-        .select("_id slug updatedAt createdAt")
+        .select("_id slug brand updatedAt createdAt")
         .sort({ updatedAt: -1 })
         .lean();
     }
 
+    const { brandSlug } = require("./utils/catalogSeo");
+    const brandLastmod = new Map();
+    products.forEach((product) => {
+      const slug = brandSlug(product.brand);
+      if (!slug) return;
+      const stamp = new Date(product.updatedAt || product.createdAt || 0).getTime();
+      brandLastmod.set(slug, Math.max(brandLastmod.get(slug) || 0, stamp));
+    });
+
+    const productDate = (product) => {
+      const date = product.updatedAt || product.createdAt;
+      return date ? new Date(date).toISOString() : "";
+    };
+
     const urls = [
       ...staticUrls.map((page) => ({
         loc: `${baseUrl}${page.loc}`,
-        lastmod: SITEMAP_STATIC_LASTMOD,
+        lastmod: "",
         changefreq: page.loc === "/" || page.loc === "/shop" ? "daily" : "monthly",
         priority: page.priority,
       })),
-      ...products.map((product) => ({
-        loc: `${baseUrl}/products/${product.slug || product._id}`,
-        lastmod: new Date(product.updatedAt || product.createdAt || SITEMAP_STATIC_LASTMOD).toISOString(),
+      ...Array.from(brandLastmod.entries()).map(([slug, stamp]) => ({
+        loc: `${baseUrl}/brand/${slug}`,
+        lastmod: stamp ? new Date(stamp).toISOString() : "",
         changefreq: "weekly",
-        priority: "0.8",
+        priority: "0.7",
       })),
+      ...products
+        .filter((product) => product.slug)
+        .map((product) => ({
+          loc: `${baseUrl}/products/${product.slug}`,
+          lastmod: productDate(product),
+          changefreq: "weekly",
+          priority: "0.8",
+        })),
     ];
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -262,7 +295,7 @@ ${urls
   .map(
     (url) => `  <url>
     <loc>${escapeXml(url.loc)}</loc>
-    <lastmod>${escapeXml(url.lastmod)}</lastmod>
+    ${url.lastmod ? `<lastmod>${escapeXml(url.lastmod)}</lastmod>` : ""}
     <changefreq>${escapeXml(url.changefreq)}</changefreq>
     <priority>${escapeXml(url.priority)}</priority>
   </url>`
@@ -275,7 +308,8 @@ ${urls
   } catch (error) {
     console.log("Sitemap error:", error.message);
     res.type("application/xml");
-    return res.status(500).send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`);
+    const baseUrl = (process.env.APP_URL || "https://www.snusvillage.com").replace(/\/$/, "");
+    return res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${escapeXml(baseUrl)}/</loc></url><url><loc>${escapeXml(baseUrl)}/shop</loc></url></urlset>`);
   }
 });
 
@@ -495,6 +529,7 @@ app.use(async (req, res, next) => {
   res.locals.tierOf = tierOf;
   res.locals.tierById = tierById;
   res.locals.suaveMarkOf = suaveMark;
+  res.locals.brandPath = brandPath;
   res.locals.strengthTiers = TIERS;
   next();
 });
@@ -593,6 +628,7 @@ app.use("/about", aboutRoutes);
 app.use("/contact", contactRouter);
 
 app.use("/shop", shopRoutes);
+app.use("/brand", require("./routes/brand"));
 app.use("/bundle", bundleRoutes);
 app.use("/collections", collectionsRoutes);
 app.use("/products", productsRoutes);
@@ -634,36 +670,42 @@ async function startServer() {
       console.warn(`WARNING: Apple Pay association file is missing: ${applePayAssociationFile}`);
     }
 
-    if (!process.env.MONGO_URI) {
-      console.warn("MONGO_URI is missing. Database-backed features will not save.");
-    } else {
-      await mongoose.connect(process.env.MONGO_URI);
-      console.log("MongoDB connected");
-      try {
-        const suave = await ensureSuaveProducts(mongoose.connection);
-        console.log(`Suave catalog ready: ${suave.after} products (${suave.created} created, ${suave.updated} refreshed)`);
-      } catch (seedErr) {
-        console.error("Suave catalog seed failed:", seedErr.message);
-      }
-      try {
-        const pablo = await ensurePabloProducts(mongoose.connection);
-        console.log(`Pablo catalog ready: ${pablo.after} products (${pablo.created} created, ${pablo.skipped} already present)`);
-      } catch (seedErr) {
-        console.error("Pablo catalog seed failed:", seedErr.message);
-      }
-      try {
-        const iluma = await ensureIlumaProducts(mongoose.connection);
-        console.log(`Iluma catalog ready: ${iluma.after} products (${iluma.created} created, ${iluma.skipped} already present)`);
-      } catch (seedErr) {
-        console.error("Iluma catalog seed failed:", seedErr.message);
-      }
-    }
-
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
+
+    if (!process.env.MONGO_URI) {
+      console.warn("MONGO_URI is missing. Database-backed features will not save.");
+    } else {
+      mongoose
+        .connect(process.env.MONGO_URI)
+        .then(async () => {
+          console.log("MongoDB connected");
+          try {
+            const suave = await ensureSuaveProducts(mongoose.connection);
+            console.log(`Suave catalog ready: ${suave.after} products (${suave.created} created, ${suave.updated} refreshed)`);
+          } catch (seedErr) {
+            console.error("Suave catalog seed failed:", seedErr.message);
+          }
+          try {
+            const pablo = await ensurePabloProducts(mongoose.connection);
+            console.log(`Pablo catalog ready: ${pablo.after} products (${pablo.created} created, ${pablo.skipped} already present)`);
+          } catch (seedErr) {
+            console.error("Pablo catalog seed failed:", seedErr.message);
+          }
+          try {
+            const iluma = await ensureIlumaProducts(mongoose.connection);
+            console.log(`Iluma catalog ready: ${iluma.after} products (${iluma.created} created, ${iluma.skipped} already present)`);
+          } catch (seedErr) {
+            console.error("Iluma catalog seed failed:", seedErr.message);
+          }
+        })
+        .catch((err) => {
+          console.error("MongoDB connection failed:", err.message);
+        });
+    }
   } catch (err) {
-    console.error("MongoDB connection failed:", err.message);
+    console.error("Server start failed:", err.message);
   }
 }
 

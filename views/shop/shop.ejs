@@ -108,7 +108,7 @@
         <div class="brand-list">
           <% const orderedBrands = (typeof sortBrands === "function") ? sortBrands(facets.brands, (b) => b.name) : facets.brands; %>
           <% orderedBrands.forEach((b) => { %>
-            <div class="cb-item <%= activeBrandLower === b.name.toLowerCase() ? 'checked' : '' %>" data-brand="<%= b.name.toLowerCase() %>"><div class="cb-box"></div><%= b.name %><span class="cb-count"><%= b.count %></span></div>
+            <a class="cb-item <%= activeBrandLower === b.name.toLowerCase() ? 'checked' : '' %>" data-brand="<%= b.name.toLowerCase() %>" href="<%= brandPath(b.name) %>"><div class="cb-box"></div><%= b.name %><span class="cb-count"><%= b.count %></span></a>
           <% }) %>
         </div>
       </div>
@@ -192,6 +192,8 @@
           <h3>No products found</h3>
           <p>Try adjusting your filters or search term.</p>
         </div>
+
+        <%- include("../partials/page-links") %>
 
         <div class="shop-load-more" id="loadMoreWrap">
           <button type="button" id="loadMoreBtn"><i class="fa-solid fa-arrow-down"></i> Load more products</button>

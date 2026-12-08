@@ -341,10 +341,10 @@
         const svCollectionCards = svCollections.cards && svCollections.cards.length
           ? svCollections.cards
           : [
-              { number:"01", title:"Mint & Ice Flavours",   text:"Clean, cool and reliable. The most popular flavour category across all brands.", linkText:"Shop Mint",    linkUrl:"/shop?flavour=mint",             imageSrc:"/images/social/s-1.jpeg"  },
-              { number:"02", title:"Strong Selections",     text:"",                                                                                linkText:"Shop Strong", linkUrl:"/shop?strength=STRONG",          imageSrc:"/images/social/s-6.jpeg"  },
+              { number:"01", title:"Mint & Ice Flavours",   text:"Clean, cool and reliable. The most popular flavour category across all brands.", linkText:"Shop Mint",    linkUrl:"/shop",             imageSrc:"/images/social/s-1.jpeg"  },
+              { number:"02", title:"Strong Selections",     text:"",                                                                                linkText:"Shop Strong", linkUrl:"/shop",          imageSrc:"/images/social/s-6.jpeg"  },
               { number:"03", title:"Fruity Flavours",       text:"",                                                                                linkText:"Shop Fruit",  linkUrl:"/shop",                          imageSrc:"/images/social/s-10.jpeg" },
-              { number:"04", title:"Tobacco-Free Pouches",  text:"",                                                                                linkText:"Shop Pouches",linkUrl:"/shop?category=Nicotine%20Pouches",imageSrc:"/images/social/s-4.jpeg" },
+              { number:"04", title:"Tobacco-Free Pouches",  text:"",                                                                                linkText:"Shop Pouches",linkUrl:"/shop",imageSrc:"/images/social/s-4.jpeg" },
             ];
 
         /* Remove vapes from collection cards */
@@ -697,7 +697,7 @@
             <div class="sv2-hero__rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 5.0 on Google — Oxford Street shop</div>
             <div class="sv2-hero__chips">
               <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="coverage">Hand delivery today — 2 miles</button>
-              <a class="sv2-chip sv2-chip--tap" href="/shop?mix=1" style="text-decoration:none">Click &amp; Collect — free</a>
+              <a class="sv2-chip sv2-chip--tap" href="/shop" style="text-decoration:none">Click &amp; Collect — free</a>
               <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="shops">5 London shops</button>
             </div>
           </div>
@@ -866,7 +866,7 @@
               const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'ILUMA':'#0e1a2b' };
               const bg = colours[cu] || '#31435c';
             %>
-            <a class="sv36-card" style="background:<%= bg %>" href="/shop?category=<%= encodeURIComponent(c.name) %>">
+            <a class="sv36-card" style="background:<%= bg %>" href="<%= brandPath(c.name) %>">
               <span class="sv36-card__txt">
                 <span class="sv36-card__name"><%= c.name %></span>
                 <span class="sv36-card__sub"><%= c.count %> varieties</span>
@@ -991,7 +991,7 @@
                       <ul class="sv-marq__list">
                         <% svMarqBrands.forEach((brand) => { %>
                           <li>
-                            <a href="/shop?brand=<%= encodeURIComponent(brand.name) %>">
+                            <a href="<%= brandPath(brand.name) %>">
                               <img src="/images/brands/marquee/<%= brand.file %>" alt="<%= copy ? '' : brand.name %>"<%- brand.mark ? ' class="is-mark"' : '' %> loading="lazy" decoding="async">
                             </a>
                           </li>
@@ -1093,7 +1093,7 @@
           <div class="sv2-eyebrow">Mix &amp; Match Collection</div>
           <h2 class="sv2-h2">Mix by strength</h2>
           <p style="margin:14px auto 0;color:#5a6a82;max-width:640px;text-align:center;line-height:1.65">Take 6mg? Every 6mg can from every brand sits together below — mix across brands and the bundle price still applies: 2 for &pound;9, 3 for &pound;12, 5 for &pound;20, 10 for &pound;38, 50 for &pound;180, 100 for &pound;350.</p>
-          <div class="sv-watch__more"><a href="/shop?mix=1">Build your mix</a></div>
+          <div class="sv-watch__more"><a href="/shop">Build your mix</a></div>
           <%
             const sv33Groups = {};
             (typeof mixProducts !== 'undefined' ? mixProducts : []).forEach((p) => {
@@ -1121,7 +1121,7 @@
           </div>
           <% sv33Keys.forEach((k) => { %>
           <div class="sv33-row" id="mg-<%= k.replace('.', '-') %>" data-mg="<%= k %>" hidden>
-            <div class="sv33-row__head"><span class="sv33-row__mg"><%= k %><small>mg</small></span><span class="sv33-row__sub">per pouch &middot; all brands</span><a class="sv33-row__all" href="/shop?mix=1">Shop all &rarr;</a></div>
+            <div class="sv33-row__head"><span class="sv33-row__mg"><%= k %><small>mg</small></span><span class="sv33-row__sub">per pouch &middot; all brands</span><a class="sv33-row__all" href="/shop">Shop all &rarr;</a></div>
             <div class="sv36-grid">
               <% sv33Groups[k].forEach((p) => { %>
                 <%
@@ -1185,7 +1185,7 @@
               </div>
             <% }) %>
           </div>
-          <a class="sv7-nordic__cta" href="/shop?category=NORDIC%20SPIRIT">Shop all <%= typeof nordicTotal === "number" && nordicTotal ? nordicTotal : nordicProducts.length %> Nordic Spirit cans <i class="fa-solid fa-arrow-right"></i></a>
+          <a class="sv7-nordic__cta" href="<%= brandPath('NORDIC SPIRIT') %>">Shop all <%= typeof nordicTotal === "number" && nordicTotal ? nordicTotal : nordicProducts.length %> Nordic Spirit cans <i class="fa-solid fa-arrow-right"></i></a>
         </div>
       </section>
       <% } %>
@@ -1209,7 +1209,7 @@
               </div>
             <% }) %>
           </div>
-          <a class="sv8-cuba__cta" href="/shop?category=CUBA">Shop all <%= typeof cubaTotal === "number" && cubaTotal ? cubaTotal : cubaProducts.length %> Cuba cans <i class="fa-solid fa-arrow-right"></i></a>
+          <a class="sv8-cuba__cta" href="<%= brandPath('CUBA') %>">Shop all <%= typeof cubaTotal === "number" && cubaTotal ? cubaTotal : cubaProducts.length %> Cuba cans <i class="fa-solid fa-arrow-right"></i></a>
         </div>
       </section>
       <% } %>

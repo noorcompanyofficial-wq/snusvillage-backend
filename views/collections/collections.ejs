@@ -60,7 +60,7 @@
           <div class="collection-tile__footer">
             <strong><%= collection.count || "Live" %></strong>
             <a
-              href="/shop?<%= collection.type === 'sort' ? 'sort' : collection.type %>=<%= encodeURIComponent(collection.value) %>"
+              href="<%= collection.type === 'brand' ? brandPath(collection.value) : '/shop' %>"
             >
               Open
             </a>

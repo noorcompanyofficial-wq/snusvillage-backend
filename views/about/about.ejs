@@ -174,7 +174,7 @@
     <div class="ab4-eyebrow ab4-eyebrow--dark">Brands We Stock</div>
     <div class="ab4-brand-grid">
       <% brands.forEach(function(b) { %>
-        <a href="/shop?brand=<%= encodeURIComponent(b) %>" class="ab4-brand-chip"><%= b %></a>
+        <a href="<%= brandPath(b) %>" class="ab4-brand-chip"><%= b %></a>
       <% }) %>
     </div>
     <p class="ab4-brands__note">All products are age-restricted nicotine items for adult customers only.</p>

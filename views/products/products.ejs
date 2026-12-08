@@ -58,7 +58,7 @@
       <a href="/shop">Shop All</a>
       <% if (product.brand) { %>
         <i class="fa-solid fa-chevron-right"></i>
-        <a href="/shop?brand=<%= encodeURIComponent(product.brand) %>"><%= product.brand %></a>
+        <a href="<%= brandPath(product.brand) %>"><%= product.brand %></a>
       <% } %>
       <i class="fa-solid fa-chevron-right"></i>
       <span><%= product.name %></span>
@@ -113,7 +113,7 @@
 
       <!-- Buy box -->
       <div class="pd2-buybox">
-        <a class="pd2-brand" href="/shop?brand=<%= encodeURIComponent(product.brand || '') %>"><%= product.brand || "Snus Village" %></a>
+        <a class="pd2-brand" href="<%= brandPath(product.brand || '') %>"><%= product.brand || "Snus Village" %></a>
         <h1 class="pd2-name"><%= product.name %></h1>
 
         <div class="pd2-stars-row">
@@ -415,7 +415,7 @@
       <div class="pd2-related">
         <div class="pd2-related-head">
           <h2>You Might Also Like</h2>
-          <a href="/shop?brand=<%= encodeURIComponent(product.brand || '') %>">View All</a>
+          <a href="<%= brandPath(product.brand || '') %>">View All</a>
         </div>
         <div class="pd2-related-shell">
           <button class="pd2-related-nav pd2-related-nav--prev" type="button" aria-label="Scroll previous"><i class="fa-solid fa-chevron-left"></i></button>
