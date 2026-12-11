@@ -1651,7 +1651,7 @@
   <script>
     (function(){var track=document.getElementById("svRevTrack");if(!track)return;var slides=track.children.length;var dotsWrap=document.getElementById("svRevDots");var idx=0,timer=null;function visible(){return window.innerWidth<=820?1:3;}function maxIdx(){return slides-visible();}function pages(){return maxIdx()+1;}function buildDots(){dotsWrap.innerHTML="";for(var n=0;n<pages();n++){var d=document.createElement("button");d.type="button";d.className="sv-revc__dot"+(n===idx?" is-active":"");d.setAttribute("aria-label","Reviews page "+(n+1));(function(k){d.addEventListener("click",function(){go(k);restart();});})(n);dotsWrap.appendChild(d);}}function go(n){idx=Math.max(0,Math.min(n,maxIdx()));track.style.transform="translateX(-"+(idx*(100/visible()))+"%)";var dots=dotsWrap.children;for(var k=0;k<dots.length;k++){dots[k].classList.toggle("is-active",k===idx);}}function restart(){if(timer)clearInterval(timer);timer=setInterval(function(){go(idx>=maxIdx()?0:idx+1);},4500);}var prev=document.getElementById("svRevPrev"),next=document.getElementById("svRevNext");if(prev)prev.addEventListener("click",function(){go(idx-1);restart();});if(next)next.addEventListener("click",function(){go(idx+1);restart();});var x0=null;track.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;if(timer)clearInterval(timer);},{passive:true});track.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>42)go(idx+(dx<0?1:-1));x0=null;restart();},{passive:true});window.addEventListener("resize",function(){buildDots();go(idx);});buildDots();go(0);restart();})();
   </script>
-  <div class="sv-drawer" id="svDrawer" aria-hidden="true" role="dialog" aria-labelledby="svDrawerTitle">
+  <div class="sv-drawer" id="svDrawer" inert aria-hidden="true" role="dialog" aria-labelledby="svDrawerTitle">
     <div class="sv-drawer__head">
       <h2 id="svDrawerTitle">Your cart</h2>
       <button type="button" class="sv-drawer__x" id="svDrawerClose" aria-label="Close cart">&times;</button>
@@ -1679,6 +1679,7 @@
       }
       function openDrawer() {
         if (!drawer) return;
+        drawer.inert = false;
         drawer.classList.add("is-open");
         drawer.setAttribute("aria-hidden", "false");
       }
@@ -1686,6 +1687,7 @@
         if (!drawer) return;
         drawer.classList.remove("is-open");
         drawer.setAttribute("aria-hidden", "true");
+        drawer.inert = true;
       }
       function paint(items) {
         var list = items || [];
@@ -1717,6 +1719,13 @@
         document.getElementById("svDrawerClose").addEventListener("click", closeDrawer);
         document.getElementById("svDrawerShop").addEventListener("click", closeDrawer);
         document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+        document.querySelectorAll("a.header-cart").forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            if (window.innerWidth > 900) return;
+            event.preventDefault();
+            loadDrawer().then(openDrawer).catch(openDrawer);
+          });
+        });
       }
       loadDrawer().catch(function () {});
       document.addEventListener("click", function (e) {
@@ -1751,5 +1760,6 @@
   <script src="/js/pwa-register.js" defer></script>
   <%- include("../partials/pwa-install") %>
   <%- include("../partials/pwa-tabbar") %>
+  <link rel="stylesheet" href="/css/layout-fixes.css?v=layout-20261211" />
 </body>
 </html>

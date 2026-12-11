@@ -1,4 +1,5 @@
-// REVEAL
+// Scoped so it does not clash with the same names in main.js.
+(function () {
 const reveals = document.querySelectorAll(".reveal");
 
 const observer = new IntersectionObserver((entries) => {
@@ -34,3 +35,4 @@ function animateCounters(el) {
     update();
   });
 }
+})();

@@ -16,7 +16,7 @@
 .sv-drawer__btn--ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
 @media (prefers-reduced-motion:reduce){.sv-drawer{transition:none}}
 </style>
-<div class="sv-drawer" id="svDrawer" aria-hidden="true" role="dialog" aria-labelledby="svDrawerTitle">
+<div class="sv-drawer" id="svDrawer" inert aria-hidden="true" role="dialog" aria-labelledby="svDrawerTitle">
   <div class="sv-drawer__head">
     <h2 id="svDrawerTitle">Your cart</h2>
     <button type="button" class="sv-drawer__x" id="svDrawerClose" aria-label="Close cart">&times;</button>
@@ -46,6 +46,7 @@
     }
     function openDrawer() {
       if (!drawer) return;
+      drawer.inert = false;
       drawer.classList.add("is-open");
       drawer.setAttribute("aria-hidden", "false");
     }
@@ -53,6 +54,7 @@
       if (!drawer) return;
       drawer.classList.remove("is-open");
       drawer.setAttribute("aria-hidden", "true");
+      drawer.inert = true;
     }
     function paint(items) {
       var list = items || [];
@@ -84,6 +86,13 @@
       document.getElementById("svDrawerClose").addEventListener("click", closeDrawer);
       document.getElementById("svDrawerShop").addEventListener("click", closeDrawer);
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+      document.querySelectorAll("a.header-cart").forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          if (window.innerWidth > 900) return;
+          event.preventDefault();
+          loadDrawer().then(openDrawer).catch(openDrawer);
+        });
+      });
     }
     loadDrawer().catch(function () {});
     document.addEventListener("click", function (e) {

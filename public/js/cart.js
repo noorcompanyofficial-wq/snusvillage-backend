@@ -22,6 +22,18 @@ function cartTint(p) { const hay = (((p && p.flavour) || '') + ' ' + ((p && p.na
 function cartThumb(p) { return (p.images && p.images.length) ? `<img src="${p.images[0]}" alt="${p.name}" />` : `<span class="sv-art__thumb" style="background:${cartTint(p)}">${(p.brand || 'S')[0].toUpperCase()}</span>`; }
 function headerBadge(n) { const b = document.getElementById("svCartCount"); if (!b) return; b.textContent = n; b.hidden = n <= 0; }
 
+function setBagOpen(open) {
+  if (!cart) return;
+  cart.classList.toggle("active", open);
+  overlay?.classList.toggle("active", open);
+  cart.inert = !open;
+  cart.setAttribute("aria-hidden", open ? "false" : "true");
+  if (overlay) {
+    overlay.inert = !open;
+    overlay.setAttribute("aria-hidden", open ? "false" : "true");
+  }
+}
+
 
 function getFinalPrice(p) {
   return p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
@@ -83,8 +95,7 @@ document.addEventListener("click", async (e) => {
 
     if (res.ok) {
       headerBadge((parseInt((document.getElementById("svCartCount") || {}).textContent || "0", 10) || 0) + quantity);
-      cart?.classList.add("active");
-      overlay?.classList.add("active");
+      setBagOpen(true);
       loadCart();
     }
   } catch (err) {
@@ -99,8 +110,7 @@ document.addEventListener("click", async (e) => {
 // NAVBAR CART BUTTON
 // ========================
 cartNavbar?.addEventListener("click", () => {
-  cart?.classList.add("active");
-  overlay?.classList.add("active");
+  setBagOpen(true);
 });
 
 // ========================
@@ -237,13 +247,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeBtn = document.querySelector(".close-cart");
 
   closeBtn?.addEventListener("click", () => {
-    cart?.classList.remove("active");
-    overlay?.classList.remove("active");
+    setBagOpen(false);
   });
 
   overlay?.addEventListener("click", () => {
-    cart?.classList.remove("active");
-    overlay?.classList.remove("active");
+    setBagOpen(false);
   });
 
   cartClearBtn?.addEventListener("click", clearCart);
