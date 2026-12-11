@@ -201,6 +201,7 @@
       .sv36-card:hover .sv36-card__ph{transform:scale(1.06)}
       .sv36-card__ph--dark{background:#0e1a2b}
       .sv36-card__ph--black{background:#000}
+      .sv36-card__ph--on-dark{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.62)}
 .sv-art__txt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:10px}
 .sv-art__fl{color:#fff;font-weight:900;font-size:15px;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.25)}
 .sv-art__mg{color:rgba(255,255,255,.88);font-weight:800;font-size:11px;letter-spacing:.14em}
@@ -225,6 +226,7 @@
         .sv31-cats .sv36-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
         .sv31-cats .sv36-card{grid-column:span 2;aspect-ratio:1;flex-direction:column-reverse;align-items:center;justify-content:center;gap:5px;padding:8px 6px 6px;border-radius:12px;text-align:center}
         .sv31-cats .sv36-card__ph,.sv31-cats .sv36-card__ph--dark,.sv31-cats .sv36-card__ph--black{width:78%;height:52%;aspect-ratio:auto;padding:6px;border-radius:10px;background:#fff}
+        .sv36-card__ph--on-dark,.sv31-cats .sv36-card__ph--on-dark{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.62)}
         .sv31-cats .sv36-card__img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
         .sv31-cats .sv36-card__txt{align-items:center;width:100%;gap:0}
         .sv31-cats .sv36-card__name{font-size:.62rem;letter-spacing:0;line-height:1.05;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -874,10 +876,11 @@
               </span>
               <%
                 const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png?v=2', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png' };
+                const lightOnDark = { 'NORDIC SPIRIT':1, 'HIT':1, 'VELO':1, 'CUBA':1, 'GARANT':1 };
                 const logoFile = logos[cu];
-                const phMod = '';
+                const onDark = !!lightOnDark[cu];
               %>
-              <% if (logoFile) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="/images/brands/chips/<%= logoFile %>" alt="<%= c.name %> logo" loading="lazy" decoding="async" /></span><% } else if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
+              <% if (logoFile) { %><span class="sv36-card__ph<%= onDark ? ' sv36-card__ph--on-dark' : '' %>"><img class="sv36-card__img" src="/images/brands/<%= onDark ? 'marquee' : 'chips' %>/<%= logoFile %>" alt="<%= c.name %> logo" loading="lazy" decoding="async" /></span><% } else if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
             </a>
             <% }); %>
           </div>

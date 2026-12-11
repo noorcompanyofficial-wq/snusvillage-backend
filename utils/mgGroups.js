@@ -56,9 +56,6 @@ const NORDIC_PACKSHOT_SLUGS = [
   "nordic-spirit-watermelon-3-dot",
 ];
 
-// 6mg Übbs Menthol art is a text graphic. Show a sibling can instead.
-const SIBLING_IMAGE_SLUGS = ["ubbs-menthol-6mg"];
-
 const { tierOf } = require("./strength");
 const { isHiddenProduct } = require("./hiddenProducts");
 
@@ -182,13 +179,8 @@ function applyOfficialImage(product) {
   return product;
 }
 
-function displayImage(product, siblings) {
+function displayImage(product) {
   applyOfficialImage(product);
-  const slug = String((product && product.slug) || "").toLowerCase();
-  if (SIBLING_IMAGE_SLUGS.includes(slug)) {
-    const sibling = (siblings || []).find((item) => item !== product && item.images && item.images[0] && !SIBLING_IMAGE_SLUGS.includes(String(item.slug || "").toLowerCase()));
-    if (sibling) return sibling.images[0];
-  }
   return (product && product.images && product.images[0]) || "";
 }
 
@@ -207,7 +199,7 @@ function variantPayload(variant, siblings) {
     label: device ? "" : (mark ? mark.label : band.label),
     pct: device ? 0 : (mark ? mark.pct : band.pct),
     stock: Number(variant.stock || 0),
-    image: displayImage(variant, siblings),
+    image: displayImage(variant),
     name: displayName(variant.name, variant.brand),
     price,
     listPrice: Number(variant.price || 0),
@@ -250,7 +242,6 @@ module.exports = {
   EXCLUDE_SLUGS,
   NEVER_GROUP_SLUGS,
   SPLIT_RULES,
-  SIBLING_IMAGE_SLUGS,
   NORDIC_PACKSHOT_SLUGS,
   normBrand,
   applyOfficialImage,
