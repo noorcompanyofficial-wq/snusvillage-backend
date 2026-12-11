@@ -84,6 +84,7 @@
     <% 
       const pathNow = typeof currentPath !== "undefined" ? currentPath : "";
       const isShopPage = pathNow.startsWith("/shop");
+      const isBrandPage = pathNow.startsWith("/brand");
       const isProductPage = pathNow.startsWith("/products");
       const isCollectionPage = pathNow.startsWith("/collections");
       const isCartPage = pathNow.startsWith("/cart");
@@ -109,7 +110,7 @@
       />
     <% } %>
 
-    <% if (isShopPage || isCollectionPage || isWishlistPage || isProductPage) { %>
+    <% if (isShopPage || isBrandPage || isCollectionPage || isWishlistPage || isProductPage) { %>
       <link rel="stylesheet" href="/css/shop.css?v=seo-pages" />
       <link rel="stylesheet" href="/css/collection-theme.css?v=consistency-20261204" />
       <link rel="stylesheet" href="/css/brands.css" />
@@ -234,17 +235,17 @@
     <% if (typeof currentPath === "undefined" || currentPath !== "/cart") { %>
       <%- include("../partials/cart") %>
     <% } %>
-    <% if (isProductPage || isWishlistPage || isCollectionPage) { %>
+    <% if (isProductPage || isWishlistPage || isCollectionPage || isShopPage || isBrandPage) { %>
       <%- include("../partials/side-cart") %>
     <% } %>
 
     <script src="/js/main.js?v=mobile-audit-20261204" defer></script>
     <script src="/js/mobile-audit.js?v=20261204" defer></script>
 
-    <% if (isShopPage || isCollectionPage || isWishlistPage) { %>
+    <% if (isShopPage || isBrandPage || isCollectionPage || isWishlistPage) { %>
       <script src="/js/shop.js?v=consistency-20261204" defer></script>
     <% } %>
-    <% if (isShopPage || isProductPage || isWishlistPage || isCollectionPage) { %>
+    <% if (isShopPage || isBrandPage || isProductPage || isWishlistPage || isCollectionPage) { %>
       <script src="/js/mg-picker.js?v=consistency-20261204" defer></script>
     <% } %>
 
@@ -326,5 +327,6 @@
   <script src="/js/pwa-register.js" defer></script>
   <%- include("../partials/pwa-install") %>
   <%- include("../partials/pwa-tabbar") %>
+  <link rel="stylesheet" href="/css/layout-fixes.css?v=layout-20261211" />
 </body>
 </html>

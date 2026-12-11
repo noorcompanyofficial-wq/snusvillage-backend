@@ -135,7 +135,7 @@
 
 /* ── Hero ── */
 .ab4-hero {
-  background: linear-gradient(180deg, #ffffff 0%, var(--ab-grey) 100%);
+  background: var(--sv-tint, #f7f4ee);
   padding: 80px 0;
 }
 .ab4-hero__inner {
