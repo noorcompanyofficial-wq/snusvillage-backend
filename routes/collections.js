@@ -183,17 +183,37 @@ router.get("/", async (req, res) => {
               },
             ])
           )[0];
-      const brandsForCards = suaveGroup ? [suaveGroup, ...brandGroups] : brandGroups;
+      const kiListed = brandGroups.some((brand) => String(brand._id || "").trim().toUpperCase() === "KI");
+      const kiGroup = kiListed
+        ? null
+        : (
+            await Product.aggregate([
+              { $match: { isActive: { $ne: false }, brand: { $regex: "^ki$", $options: "i" } } },
+              {
+                $group: {
+                  _id: "$brand",
+                  count: { $sum: 1 },
+                  image: { $first: { $arrayElemAt: ["$images", 0] } },
+                },
+              },
+            ])
+          )[0];
+      let brandsForCards = brandGroups;
+      if (suaveGroup) brandsForCards = [suaveGroup, ...brandsForCards];
+      if (kiGroup) brandsForCards = [kiGroup, ...brandsForCards];
 
-      const brandCards = brandsForCards.map((brand) => ({
-        key: `brand-${brand._id}`,
-        title: brand._id,
-        type: "brand",
-        value: brand._id,
-        count: brand.count,
-        image: brand.image || fallbackCollections[1].image,
-        description: `Browse ${brand._id} stock, prices, and availability.`,
-      }));
+      const brandCards = brandsForCards.map((brand) => {
+        const title = String(brand._id || "").trim().toUpperCase() === "KI" ? "KI Village" : brand._id;
+        return {
+          key: `brand-${brand._id}`,
+          title,
+          type: "brand",
+          value: brand._id,
+          count: brand.count,
+          image: brand.image || fallbackCollections[1].image,
+          description: `Browse ${title} stock, prices, and availability.`,
+        };
+      });
 
       const flavourCards = flavourGroups.map((flavour) => ({
         key: `flavour-${flavour._id}`,
@@ -207,7 +227,7 @@ router.get("/", async (req, res) => {
 
       collections =
         brandCards.length || flavourCards.length
-          ? [...brandCards, ...flavourCards].slice(0, suaveGroup ? 10 : 9)
+          ? [...brandCards, ...flavourCards].slice(0, (suaveGroup || kiGroup) ? 10 : 9)
           : fallbackCollections;
 
       featuredProducts = prepareCards(products).slice(0, 6);

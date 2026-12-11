@@ -1,10 +1,17 @@
 <div class="shop-v2">
+  <style>
+    /* Brand pages share the shop card grid, but not the photo shop hero. */
+    .shop-v2 .shop-hero{background:transparent !important;min-height:0 !important;box-shadow:none !important;padding:28px 8px 8px !important;border-radius:0 !important}
+    .shop-v2 .shop-hero::after{display:none !important}
+    .shop-v2 .shop-hero h1{color:#0e1a2b !important;font-size:48px !important;line-height:1 !important;letter-spacing:-0.03em !important;text-transform:none !important;font-weight:900 !important}
+    .shop-v2 .shop-hero p{color:#31435c !important;max-width:760px !important;font-size:15px !important}
+  </style>
   <div class="shop-hero">
     <div class="shop-hero-inner">
       <div class="ch-copy">
         <div class="ch-eye">Brand</div>
         <h1 class="ch-title"><%= brandName %></h1>
-        <p class="ch-sub" style="color:#31435c;"><%= intro %></p>
+        <p class="ch-sub"><%= intro %></p>
       </div>
     </div>
   </div>
