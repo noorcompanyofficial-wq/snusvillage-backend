@@ -16,10 +16,11 @@ const { isSecureDeployment } = require("./utils/deployEnv");
 const { BRAND_ORDER, LOWER_STRENGTHS, STRONGER_STRENGTHS, normBrand, sortBrands } = require("./utils/brandOrder");
 const { tierOf, tierById, TIERS } = require("./utils/strength");
 const { suaveMark } = require("./utils/mgGroups");
-const { brandPath } = require("./utils/catalogSeo");
+const { brandPath, categoryLabel } = require("./utils/catalogSeo");
 const { ensureSuaveProducts } = require("./utils/suaveProducts");
 const { ensurePabloProducts } = require("./utils/pabloProducts");
 const { ensureIlumaProducts } = require("./utils/ilumaProducts");
+const { ensureKiProducts } = require("./utils/kiProducts");
 const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
 
 require("dotenv").config();
@@ -531,6 +532,7 @@ app.use(async (req, res, next) => {
   res.locals.tierById = tierById;
   res.locals.suaveMarkOf = suaveMark;
   res.locals.brandPath = brandPath;
+  res.locals.categoryLabel = categoryLabel;
   res.locals.strengthTiers = TIERS;
   next();
 });
@@ -699,6 +701,12 @@ async function startServer() {
             console.log(`Iluma catalog ready: ${iluma.after} products (${iluma.created} created, ${iluma.skipped} already present)`);
           } catch (seedErr) {
             console.error("Iluma catalog seed failed:", seedErr.message);
+          }
+          try {
+            const ki = await ensureKiProducts(mongoose.connection);
+            console.log(`KI Village catalog ready: ${ki.after} products (${ki.created} created, ${ki.updated} refreshed)`);
+          } catch (seedErr) {
+            console.error("KI Village catalog seed failed:", seedErr.message);
           }
           try {
             const copy = await ensureTemplatedDescriptions(mongoose.connection);

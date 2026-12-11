@@ -529,6 +529,7 @@
         .sv-marq__list a{display:flex;align-items:center;justify-content:center;height:72px}
         .sv-marq__list img{display:block;width:auto;height:auto;max-height:46px;max-width:156px;object-fit:contain;filter:grayscale(1) brightness(0) invert(1);opacity:.6;transition:filter .2s ease,opacity .2s ease}
         .sv-marq__list img.is-mark{max-height:74px;max-width:120px}
+        .sv-marq__list img.is-color{filter:none;opacity:.95;max-height:64px;max-width:64px}
         .sv-marq__list a:hover img,.sv-marq__list a:focus-visible img{filter:none;opacity:1}
         @keyframes sv-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @media (max-width:820px){
@@ -536,6 +537,7 @@
           .sv-marq__list a{height:56px}
           .sv-marq__list a{height:48px}
           .sv-marq__list img,.sv-marq__list img.is-mark{max-height:30px;max-width:96px}
+          .sv-marq__list img.is-color{max-height:40px;max-width:40px}
         }
         @media (prefers-reduced-motion:reduce){
           .sv-marq{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
@@ -737,7 +739,7 @@
           <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
           <%
             const normBrandName = (typeof normBrand === "function") ? normBrand : (name) => String(name || '').toUpperCase().replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
-            const lowerOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.lower) ? brandGroups.lower : ["WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC", "SUAVE"];
+            const lowerOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.lower) ? brandGroups.lower : ["WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC", "SUAVE", "KI"];
             const strongOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.stronger) ? brandGroups.stronger : ["SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT"];
             const byBrand = {};
             brandCategories.forEach((c) => { byBrand[normBrandName(c.name)] = c; });
@@ -863,21 +865,21 @@
           <div class="sv36-grid">
             <% group.list.forEach((c) => {
               const cu = String(c.name || '').toUpperCase();
-              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'ILUMA':'#0e1a2b' };
+              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'ILUMA':'#0e1a2b', 'KI':'#1a120c' };
               const bg = colours[cu] || '#31435c';
             %>
             <a class="sv36-card" style="background:<%= bg %>" href="<%= brandPath(c.name) %>">
               <span class="sv36-card__txt">
-                <span class="sv36-card__name"><%= c.name %></span>
+                <span class="sv36-card__name"><%= (typeof categoryLabel === 'function') ? categoryLabel(c.name) : c.name %></span>
                 <span class="sv36-card__sub"><%= c.count %> varieties</span>
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
               <%
-                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png?v=2', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png' };
+                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png?v=2', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png', 'KI':'ki.png' };
                 const logoFile = logos[cu];
                 const phMod = '';
               %>
-              <% if (logoFile) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="/images/brands/chips/<%= logoFile %>" alt="<%= c.name %> logo" loading="lazy" decoding="async" /></span><% } else if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
+              <% if (logoFile) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="/images/brands/chips/<%= logoFile %>" alt="<%= ((typeof categoryLabel === 'function') ? categoryLabel(c.name) : c.name) %> logo" loading="lazy" decoding="async" /></span><% } else if (c.img) { %><span class="sv36-card__ph"><img class="sv36-card__img" src="<%= optimiseImageUrl(c.img, { width: 300 }) %>" alt="<%= c.name %> can" loading="lazy" decoding="async" /></span><% } %>
             </a>
             <% }); %>
           </div>
@@ -978,6 +980,7 @@
                     { name: "HIT", file: "hit.png", mark: true },
                     { name: "NIC NAC", file: "nic-nac.png", mark: true },
                     { name: "SUAVE", file: "suave.png", mark: true },
+                    { name: "KI Village", file: "ki.png", color: true },
                     { name: "SIBERIA", file: "siberia.png", mark: true },
                     { name: "PABLO", file: "pablo.png", mark: true },
                     { name: "CUBA", file: "cuba.png" },
@@ -992,7 +995,7 @@
                         <% svMarqBrands.forEach((brand) => { %>
                           <li>
                             <a href="<%= brandPath(brand.name) %>">
-                              <img src="/images/brands/marquee/<%= brand.file %>" alt="<%= copy ? '' : brand.name %>"<%- brand.mark ? ' class="is-mark"' : '' %> loading="lazy" decoding="async">
+                              <img src="/images/brands/marquee/<%= brand.file %>" alt="<%= copy ? '' : brand.name %>"<%- brand.color ? ' class="is-color"' : (brand.mark ? ' class="is-mark"' : '') %> loading="lazy" decoding="async">
                             </a>
                           </li>
                         <% }) %>
@@ -1084,9 +1087,9 @@
     [/energy/i, '#2563eb'],
     [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
   ];
-  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A' };
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A', 'KI':'#1a120c' };
   const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
-  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE|KI)\s*/i, '').trim(); return (f || n).toUpperCase(); };
 %>
       <section class="v4-products sv31-mix" id="mixmatch">
         <div class="sv2-wrap">

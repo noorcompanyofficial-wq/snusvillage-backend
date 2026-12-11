@@ -8,7 +8,8 @@
     ? tierOf(p)
     : { id: "normal", label: "Normal", color: "#3b82f6", pct: 50 };
   const shownName = (value, brand) => String(value || "").replace(/\bgrant\b/gi, "Garant");
-  const shownBrand = String(p.brand || "").replace(/\bgrant\b/gi, "Garant");
+  const rawBrand = String(p.brand || "").replace(/\bgrant\b/gi, "Garant");
+  const shownBrand = (typeof categoryLabel === "function") ? categoryLabel(rawBrand) : rawBrand;
   const looseShot = (src, item) => /blackberry|nic-?nac|lozenge/i.test([src, item && item.slug, item && item.name].filter(Boolean).join(" "));
   const mgVariants = (p.mgVariants && p.mgVariants.length)
     ? p.mgVariants

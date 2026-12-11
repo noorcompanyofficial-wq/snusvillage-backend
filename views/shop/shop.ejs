@@ -13,9 +13,9 @@
     [/energy/i, '#2563eb'],
     [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
   ];
-  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A' };
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A', 'KI':'#1a120c' };
   const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
-  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE|KI)\s*/i, '').trim(); return (f || n).toUpperCase(); };
 
   // Note: the ?flavour= deep-link param uses a broader server-side fuzzy
   // keyword match (see routes/shop.js) than the curated sidebar flavour
@@ -38,7 +38,7 @@
     <div class="ch-inner">
       <div class="ch-text">
         <div class="ch-eye">Collection</div>
-        <h1 class="ch-title"><%= query?.mix ? "Mix & Match — All Pouches" : (suaveStory ? "Suave" : (query?.brand || query?.category || "All Nicotine Pouches")) %></h1>
+        <h1 class="ch-title"><%= query?.mix ? "Mix & Match — All Pouches" : (suaveStory ? "Suave" : ((query?.brand || query?.category) ? ((typeof categoryLabel === "function") ? categoryLabel(query.brand || query.category) : (query.brand || query.category)) : "All Nicotine Pouches")) %></h1>
         <p class="ch-sub">The UK&rsquo;s best selection of nicotine pouches in every strength. Tobacco-free, smoke-free &mdash; hand-delivered in London or collect in-store.</p>
         <div class="ch-stats">
           <div class="ch-stat"><strong><%= catalogueTotals.products %></strong><span>Products</span></div>
@@ -108,7 +108,7 @@
         <div class="brand-list">
           <% const orderedBrands = (typeof sortBrands === "function") ? sortBrands(facets.brands, (b) => b.name) : facets.brands; %>
           <% orderedBrands.forEach((b) => { %>
-            <a class="cb-item <%= activeBrandLower === b.name.toLowerCase() ? 'checked' : '' %>" data-brand="<%= b.name.toLowerCase() %>" href="<%= brandPath(b.name) %>"><div class="cb-box"></div><%= b.name %><span class="cb-count"><%= b.count %></span></a>
+            <a class="cb-item <%= activeBrandLower === b.name.toLowerCase() ? 'checked' : '' %>" data-brand="<%= b.name.toLowerCase() %>" href="<%= brandPath(b.name) %>"><div class="cb-box"></div><%= (typeof categoryLabel === "function") ? categoryLabel(b.name) : b.name %><span class="cb-count"><%= b.count %></span></a>
           <% }) %>
         </div>
       </div>

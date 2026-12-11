@@ -19,6 +19,7 @@
   const hasHalfStar = reviewStats.average - fullStars >= 0.25 && reviewStats.average - fullStars < 0.75;
 
   const isDevice = product.kind === "device";
+  const publicBrand = (typeof categoryLabel === "function") ? categoryLabel(product.brand) : (product.brand || "");
   const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
   const highlights = isDevice
     ? deviceSpecs.slice(0, 6).map((row) => `${row.label}: ${row.value}`)
@@ -28,7 +29,7 @@
         pouchesPerCan && `${pouchesPerCan} pouches per can`,
         "Tobacco-free & smoke-free",
         product.flavour && `${product.flavour} flavour`,
-        product.brand && `Made by ${product.brand}`,
+        publicBrand && `Made by ${publicBrand}`,
       ].filter(Boolean);
   const ART_TINT = [
     [/blueberry/i, '#2f4b9f'], [/citrus|lemon|lime|orange|grapefruit/i, '#d97c2b'], [/grape(?!fruit)/i, '#5b2a86'],
@@ -40,9 +41,9 @@
     [/energy/i, '#2563eb'],
     [/mint|spearmint|menthol|ice|cool|frost|polar/i, '#1f7a8c'],
   ];
-  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A' };
+  const ART_BRAND = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'SUAVE':'#10233A', 'KI':'#1a120c' };
   const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
-  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE)\s*/i, '').trim(); return (f || n).toUpperCase(); };
+  const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE|KI)\s*/i, '').trim(); return (f || n).toUpperCase(); };
   const descriptionHasNicotineWarning = /this product contains nicotine,?\s*which is addictive/i.test(String(product.description || ""));
 %>
 
@@ -58,7 +59,7 @@
       <a href="/shop">Shop All</a>
       <% if (product.brand) { %>
         <i class="fa-solid fa-chevron-right"></i>
-        <a href="<%= brandPath(product.brand) %>"><%= product.brand %></a>
+        <a href="<%= brandPath(product.brand) %>"><%= publicBrand %></a>
       <% } %>
       <i class="fa-solid fa-chevron-right"></i>
       <span><%= product.name %></span>
@@ -113,7 +114,7 @@
 
       <!-- Buy box -->
       <div class="pd2-buybox">
-        <a class="pd2-brand" href="<%= brandPath(product.brand || '') %>"><%= product.brand || "Snus Village" %></a>
+        <a class="pd2-brand" href="<%= brandPath(product.brand || '') %>"><%= publicBrand || "Snus Village" %></a>
         <h1 class="pd2-name"><%= product.name %></h1>
 
         <div class="pd2-stars-row">
@@ -183,7 +184,7 @@
         <% } %>
 
         <% if (related && related.length) { %>
-          <span class="pd2-var-label">More From <%= product.brand %></span>
+          <span class="pd2-var-label">More From <%= publicBrand %></span>
           <div class="pd2-variants">
             <a class="pd2-variant is-active" href="/products/<%= product.slug || product._id %>"><%= product.name %></a>
             <% related.slice(0, 5).forEach((item) => { %>
@@ -296,7 +297,7 @@
             <% }) %>
             <tr><td>Minimum age</td><td>18+</td></tr>
           <% } else { %>
-          <tr><td>Brand</td><td><%= product.brand || "Snus Village" %></td></tr>
+          <tr><td>Brand</td><td><%= publicBrand || "Snus Village" %></td></tr>
           <% if (product.flavour) { %><tr><td>Flavour</td><td><%= product.flavour %></td></tr><% } %>
           <% if (product.format) { %><tr><td>Format</td><td><%= product.format %></td></tr><% } %>
           <tr><td>Strength</td><td><%= suave ? suave.word + " · " + suave.dots + (suave.dots === 1 ? " dot" : " dots") : product.strength %></td></tr>

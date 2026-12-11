@@ -8,7 +8,25 @@ function cleanText(value) {
     .trim();
 }
 
+function brandKey(name) {
+  return cleanText(name)
+    .toUpperCase()
+    .replace(/&/g, " AND ")
+    .replace(/[^A-Z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function categoryLabel(name) {
+  const text = cleanText(name);
+  const key = brandKey(text);
+  if (key === "KI" || key === "KI VILLAGE") return "KI Village";
+  return text;
+}
+
 function brandSlug(name) {
+  const key = brandKey(name);
+  if (key === "KI" || key === "KI VILLAGE") return "ki-village";
   return cleanText(name)
     .toLowerCase()
     .replace(/&/g, " and ")
@@ -51,6 +69,11 @@ function titleCase(value) {
     .replace(/\b[a-z0-9]/g, (letter) => letter.toUpperCase());
 }
 
+function seoBrand(brand) {
+  if (brandKey(brand) === "KI") return "KI";
+  return titleCase(brand);
+}
+
 function flavourLead(product) {
   const brand = cleanText(product.brand);
   const name = cleanText(product.name);
@@ -63,7 +86,7 @@ function flavourLead(product) {
 }
 
 function buildProductTitle(product) {
-  const brand = titleCase(product.brand);
+  const brand = seoBrand(product.brand);
   const mg = cleanText(product.nicotine).replace(/mg/i, "");
   let lead = flavourLead(product);
   if (mg) lead = lead.replace(new RegExp("\\s+" + mg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*mg$", "i"), "");
@@ -75,7 +98,7 @@ function buildProductTitle(product) {
 }
 
 function buildProductMetaDescription(product) {
-  const brand = titleCase(product.brand || "Snus Village");
+  const brand = seoBrand(product.brand || "Snus Village");
   const flavour = titleCase(product.flavour) || cleanText(product.name);
   const mg = cleanText(product.nicotine).replace(/mg/i, "");
   const strength = cleanText(tierOf(product).label);
@@ -95,6 +118,9 @@ function buildProductMetaDescription(product) {
 }
 
 function brandIntro(brand, products) {
+  if (brandKey(brand) === "KI" || brandKey(brand) === "KI VILLAGE") {
+    return "KI Village is the KI Origin Collection: five chef-crafted nicotine pouch flavours, naturally sweetened with monk fruit. Hokkaido Mint, Yuzu Mint, Satsuma Citrus, Tokyo Cola and Maple Coffee, each in 3mg and 9mg, 18 pouches per tin. For adults 18 and over.";
+  }
   const flavours = [];
   const seen = new Set();
   products.forEach((product) => {
@@ -126,6 +152,7 @@ module.exports = {
   PAGE_SIZE,
   brandSlug,
   brandPath,
+  categoryLabel,
   pageNumber,
   isFacetedQuery,
   buildProductTitle,
