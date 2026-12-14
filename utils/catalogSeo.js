@@ -94,6 +94,69 @@ function buildProductMetaDescription(product) {
   );
 }
 
+function brandLabel(brand) {
+  return titleCase(brand);
+}
+
+function catalogueFlavours(products, devices) {
+  const flavours = [];
+  const seen = new Set();
+  (products || []).forEach((product) => {
+    const flavour = titleCase(devices ? product.name || product.flavour : product.flavour);
+    const key = flavour.toLowerCase();
+    if (!flavour || key === "tobacco" || seen.has(key)) return;
+    seen.add(key);
+    flavours.push(flavour);
+  });
+  return flavours;
+}
+
+function catalogueMgRange(products) {
+  const mgs = (products || [])
+    .map((product) => Number(String(product.nicotine || "").replace(/[^\d.]/g, "")))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  if (!mgs.length) return "";
+  const min = Math.min(...mgs);
+  const max = Math.max(...mgs);
+  return min === max ? `${min}mg` : `${min}mg to ${max}mg`;
+}
+
+function joinFlavourList(flavours, more) {
+  if (!flavours.length) return "";
+  if (more) return `${flavours.join(", ")} and more`;
+  if (flavours.length === 1) return flavours[0];
+  return `${flavours.slice(0, -1).join(", ")} and ${flavours[flavours.length - 1]}`;
+}
+
+// Sentence-case meta description from the products actually on the brand
+// page. New brands pick this up without a hand-written blurb.
+function brandMetaDescription(brand, products) {
+  const list = products || [];
+  const label = brandLabel(brand);
+  const devices = list.length > 0 && list.every((product) => product.kind === "device");
+  const noun = devices ? "heated devices" : "nicotine pouches";
+  const flavours = catalogueFlavours(list, devices);
+  const mgText = catalogueMgRange(list);
+  const tail = "Visit our 5 London shops. 18+ only.";
+  const head = `Buy ${label} ${noun} in the UK at Snus Village`;
+  const options = [];
+  const most = Math.min(6, flavours.length);
+  for (let count = most; count >= 0; count -= 1) {
+    const shown = flavours.slice(0, count);
+    const listText = joinFlavourList(shown, flavours.length > count);
+    let sentence = head;
+    if (listText) sentence += `: ${listText}`;
+    if (mgText) sentence += listText ? `, ${mgText}` : `: ${mgText}`;
+    sentence += `. ${tail}`;
+    options.push(sentence);
+  }
+  const inRange = options.find((sentence) => sentence.length >= 150 && sentence.length <= 160);
+  if (inRange) return inRange;
+  const under = options.filter((sentence) => sentence.length <= 160).sort((a, b) => b.length - a.length);
+  if (under.length) return under[0];
+  return truncate(options[options.length - 1] || `${head}. ${tail}`, 160);
+}
+
 function brandIntro(brand, products) {
   const flavours = [];
   const seen = new Set();
@@ -131,5 +194,6 @@ module.exports = {
   buildProductTitle,
   buildProductMetaDescription,
   brandIntro,
+  brandMetaDescription,
   cleanText,
 };

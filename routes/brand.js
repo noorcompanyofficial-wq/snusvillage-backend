@@ -4,7 +4,7 @@ const { mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
 const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 const { notHiddenFilter } = require("../utils/hiddenProducts");
 const { TIERS } = require("../utils/strength");
-const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, cleanText } = require("../utils/catalogSeo");
+const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, brandMetaDescription, cleanText } = require("../utils/catalogSeo");
 
 function brandTitle(name) {
   return cleanText(name)
@@ -61,10 +61,11 @@ router.get("/:slug", async (req, res) => {
     const pageProducts = viewProducts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
     const path = safePage > 1 ? `/brand/${slug}?page=${safePage}` : `/brand/${slug}`;
     const intro = brandIntro(cleanText(brand), products);
+    const description = brandMetaDescription(brand, products);
 
     res.render("shop/brand", {
       title: `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
-      description: intro,
+      description,
       canonical: `https://www.snusvillage.com${path}`,
       robots: "index, follow",
       prevUrl: safePage > 1 ? `https://www.snusvillage.com/brand/${slug}${safePage === 2 ? "" : `?page=${safePage - 1}`}` : "",
