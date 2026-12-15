@@ -6,19 +6,19 @@
 const WARNING = "This product contains nicotine, which is addictive. For adults aged 18 and over only.";
 
 const KITS = [
-  { code: "P15", form: "kit", price: 5.99, flavour: "Cherry / Blue Raspberry Ice" },
-  { code: "P15", form: "kit", price: 5.99, flavour: "Lemon & Lime / Pineapple Ice" },
-  { code: "P45", form: "kit", price: 7.99, flavour: "Cherry Ice" },
-  { code: "P45", form: "kit", price: 7.99, flavour: "Lemon Lime" },
+  { code: "P15", form: "kit", price: 5.99, flavour: "Cherry / Blue Raspberry Ice", stock: 730 },
+  { code: "P15", form: "kit", price: 5.99, flavour: "Lemon & Lime / Pineapple Ice", stock: 730 },
+  { code: "P45", form: "kit", price: 7.99, flavour: "Cherry Ice", stock: 730 },
+  { code: "P45", form: "kit", price: 7.99, flavour: "Lemon Lime", stock: 732 },
 ];
 
 // Pods are their own products, not options on the kit. P15 pod stock is the
 // owner's count so a flavour sells out when that pack count is gone.
 const PODS = [
-  { code: "P45", form: "pod", price: 4.99, flavour: "Blood Orange" },
-  { code: "P45", form: "pod", price: 4.99, flavour: "Cherry Ice" },
-  { code: "P45", form: "pod", price: 4.99, flavour: "Lemon Lime" },
-  { code: "P45", form: "pod", price: 4.99, flavour: "Lychee" },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Blood Orange", stock: 210 },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Cherry Ice", stock: 212 },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Lemon Lime", stock: 212 },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Lychee", stock: 92 },
   { code: "P15", form: "pod", price: 3.99, flavour: "Blue Raspberry", stock: 1 },
   { code: "P15", form: "pod", price: 3.99, flavour: "Cherry / Lemon", stock: 2 },
   { code: "P15", form: "pod", price: 3.99, flavour: "Pineapple / Watermelon", stock: 2 },
@@ -154,10 +154,9 @@ async function ensureIgniteProducts(connection) {
     }
     const { stock, createdAt, images, ...refresh } = doc;
     if (existing.images && existing.images.length) refresh.images = existing.images;
-    // Pod counts are the owner's figures. Set them when the row is first
-    // created, and again only while the stored count is still the old
-    // default, so a sale is not put back on the shelf at the next restart.
-    if (item.form === "pod" && Number(existing.stock) === 10) refresh.stock = doc.stock;
+    // Opening stock is the owner's count. Replace only the old placeholder
+    // of 10, so a later sale is not put back on the shelf at the next restart.
+    if (Number(existing.stock) === 10) refresh.stock = doc.stock;
     await products.updateOne(
       { _id: existing._id, brand: { $regex: "^ignite$", $options: "i" } },
       { $set: { ...refresh, updatedAt: new Date() } }
