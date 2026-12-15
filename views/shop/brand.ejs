@@ -1,6 +1,9 @@
 <div class="shop-v2 shop-hybrid brand-page">
   <div class="brand-hero">
     <div class="ch-copy">
+      <% if (/^ignite$/i.test(String(brandName || ""))) { %>
+        <img class="brand-mark" src="/images/brands/chips/ignite.png?v=3" alt="Ignite">
+      <% } %>
       <div class="ch-eye">Brand</div>
       <h1 class="ch-title"><%= brandName %></h1>
       <p class="ch-sub"><%= intro %></p>
@@ -15,6 +18,7 @@
     <% } %>
   </div>
   <style>
+    .brand-mark{display:block;width:min(168px,46vw);height:auto;margin:0 auto 14px}
     .brand-video{width:min(100% - 40px,720px);margin:8px auto 0;text-align:left}
     .brand-video__frame{position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#0e1a2b;border:1px solid rgba(212,160,23,.45)}
     .brand-video__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

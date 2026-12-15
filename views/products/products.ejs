@@ -23,7 +23,7 @@
   const hidePouch = isDevice || isVape;
   const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
   const highlights = isVape
-    ? ["Disposable vape", "18+ only"]
+    ? [product.flavour && String(product.flavour), "Disposable vape", "18+ only"].filter(Boolean)
     : isDevice
     ? deviceSpecs.slice(0, 6).map((row) => `${row.label}: ${row.value}`)
     : [
@@ -136,6 +136,19 @@
           <% } %>
         </div>
 
+        <% const flavourChoices = (typeof flavourOptions !== "undefined" && flavourOptions) ? flavourOptions : []; %>
+        <% if (flavourChoices.length > 1) { %>
+          <span class="pd2-var-label">Flavour</span>
+          <div class="pd2-variants" role="group" aria-label="Flavour">
+            <% flavourChoices.forEach((item) => { %>
+              <% if (Number(item.stock) <= 0) { %>
+                <span class="pd2-variant is-oos"><%= item.flavour %></span>
+              <% } else { %>
+                <a class="pd2-variant <%= item.current ? "is-active" : "" %>" href="/products/<%= item.slug %>"><%= item.flavour %></a>
+              <% } %>
+            <% }) %>
+          </div>
+        <% } %>
         <% if (typeof mgVariants !== "undefined" && mgVariants && mgVariants.length > 1) { %>
           <div class="mg-pills<%= mgVariants.length >= 5 ? " is-scroll" : "" %>" role="group" aria-label="Strength">
             <% mgVariants.forEach((v) => { %>
@@ -297,7 +310,7 @@
           <% if (isVape) { %>
             <tr><td>Brand</td><td><%= product.brand || "Ignite" %></td></tr>
             <tr><td>Type</td><td>Disposable vape</td></tr>
-            <tr><td>Flavour</td><td>Not listed yet</td></tr>
+            <tr><td>Flavour</td><td><%= product.flavour ? product.flavour : "Not listed yet" %></td></tr>
             <tr><td>Puff count</td><td>Not listed yet</td></tr>
             <tr><td>Nicotine strength</td><td>Not listed yet</td></tr>
             <tr><td>Minimum age</td><td>18+</td></tr>
