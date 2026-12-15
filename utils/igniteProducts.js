@@ -6,23 +6,23 @@
 const WARNING = "This product contains nicotine, which is addictive. For adults aged 18 and over only.";
 
 const KITS = [
-  { code: "P15", form: "kit", price: 5.99, flavour: "Cherry / Blue Raspberry Ice", stock: 730 },
-  { code: "P15", form: "kit", price: 5.99, flavour: "Lemon & Lime / Pineapple Ice", stock: 730 },
-  { code: "P45", form: "kit", price: 7.99, flavour: "Cherry Ice", stock: 730 },
-  { code: "P45", form: "kit", price: 7.99, flavour: "Lemon Lime", stock: 732 },
+  { code: "P15", form: "kit", price: 5.99, flavour: "Cherry / Blue Raspberry Ice", stock: 730, image: "/images/products/ignite/ignite-p15-kit.webp" },
+  { code: "P15", form: "kit", price: 5.99, flavour: "Lemon & Lime / Pineapple Ice", stock: 730, image: "/images/products/ignite/ignite-p15-kit.webp" },
+  { code: "P45", form: "kit", price: 7.99, flavour: "Cherry Ice", stock: 730, image: "/images/products/ignite/ignite-p45-kit-cherry-ice.webp" },
+  { code: "P45", form: "kit", price: 7.99, flavour: "Lemon Lime", stock: 732, image: "/images/products/ignite/ignite-p45-kit.webp" },
 ];
 
 // Pods are their own products, not options on the kit. P15 pod stock is the
 // owner's count so a flavour sells out when that pack count is gone.
 const PODS = [
   { code: "P45", form: "pod", price: 4.99, flavour: "Blood Orange", stock: 210 },
-  { code: "P45", form: "pod", price: 4.99, flavour: "Cherry Ice", stock: 212 },
-  { code: "P45", form: "pod", price: 4.99, flavour: "Lemon Lime", stock: 212 },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Cherry Ice", stock: 212, image: "/images/products/ignite/ignite-p45-pods-cherry-ice.webp" },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Lemon Lime", stock: 212, image: "/images/products/ignite/ignite-p45-pods-lemon-lime.webp" },
   { code: "P45", form: "pod", price: 4.99, flavour: "Lychee", stock: 92 },
-  { code: "P15", form: "pod", price: 3.99, flavour: "Blue Raspberry", stock: 1 },
+  { code: "P15", form: "pod", price: 3.99, flavour: "Blue Raspberry", stock: 1, image: "/images/products/ignite/ignite-p15-pods-blue-raspberry.webp" },
   { code: "P15", form: "pod", price: 3.99, flavour: "Cherry / Lemon", stock: 2 },
-  { code: "P15", form: "pod", price: 3.99, flavour: "Pineapple / Watermelon", stock: 2 },
-  { code: "P15", form: "pod", price: 3.99, flavour: "Pink Lemonade", stock: 1 },
+  { code: "P15", form: "pod", price: 3.99, flavour: "Pineapple / Watermelon", stock: 2, image: "/images/products/ignite/ignite-p15-pods-pineapple-watermelon.webp" },
+  { code: "P15", form: "pod", price: 3.99, flavour: "Pink Lemonade", stock: 1, image: "/images/products/ignite/ignite-p15-pods-pink-lemonade.webp" },
 ];
 
 const PRODUCTS = KITS.concat(PODS);
@@ -91,6 +91,7 @@ function buildDoc(item) {
     ? `${name} is a pack of refill pods for the Ignite ${item.code} kit. Puff count and nicotine strength are not listed for this product yet.\n\n${WARNING}`
     : `${name} is an Ignite ${item.code} kit. Puff count and nicotine strength are not listed for this product yet.\n\n${WARNING}`;
   const imageCode = item.code.toLowerCase();
+  const image = item.image || `/images/products/ignite/ignite-${imageCode}${item.form === "pod" ? "-pods" : ""}.png`;
   return {
     name,
     slug: slugFor(item),
@@ -103,7 +104,7 @@ function buildDoc(item) {
     pouchesPerCan: 0,
     price: item.price,
     discountPrice: 0,
-    images: [`/images/products/ignite/ignite-${imageCode}${item.form === "pod" ? "-pods" : ""}.png`],
+    images: [image],
     brand: "IGNITE",
     flavour: item.flavour,
     category: "vapes",
@@ -153,7 +154,10 @@ async function ensureIgniteProducts(connection) {
       continue;
     }
     const { stock, createdAt, images, ...refresh } = doc;
-    if (existing.images && existing.images.length) refresh.images = existing.images;
+    const currentImage = existing.images && existing.images[0];
+    const stillPlaceholder = !currentImage || /\/ignite-p(?:15|45)(?:-pods)?\.png$/.test(currentImage);
+    if (!stillPlaceholder && existing.images && existing.images.length) refresh.images = existing.images;
+    else refresh.images = doc.images;
     // Opening stock is the owner's count. Replace only the old placeholder
     // of 10, so a later sale is not put back on the shelf at the next restart.
     if (Number(existing.stock) === 10) refresh.stock = doc.stock;
