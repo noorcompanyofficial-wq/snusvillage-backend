@@ -195,8 +195,6 @@ body > .cart {
     max-height: 36px !important;
   }
   .header .sv-search-toggle,
-  .header .sv-share,
-  .header .sv-share__btn,
   .header .header-cart,
   .header .customer-nav__link,
   #nav-icon4 {
@@ -237,11 +235,6 @@ body > .cart {
   .sv2-hero__rating { margin-top: 12px !important; }
   .sv2-hero__chips { margin-top: 10px !important; }
   .sv2-hero__sub { font-size: 0.95rem !important; }
-  .sv42-strip__in {
-    box-sizing: border-box;
-    max-width: 100%;
-    padding-right: 68px;
-  }
   .sv-wa {
     right: 10px !important;
     bottom: calc(78px + env(safe-area-inset-bottom)) !important;

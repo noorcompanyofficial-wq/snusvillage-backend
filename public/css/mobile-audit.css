@@ -170,7 +170,6 @@
 
 @media (max-width: 380px) {
   .header .logo span,
-  .header .sv-share,
   .header .sv-search-toggle,
   .header .header-search { display: none !important; }
   .header .header-cart {
