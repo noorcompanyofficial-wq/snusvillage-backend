@@ -63,11 +63,14 @@ router.get("/:slug", async (req, res) => {
     const intro = brandIntro(cleanText(brand), products);
     const description = brandMetaDescription(brand, products);
     const allVapes = products.length > 0 && products.every((product) => product.kind === "vape");
+    const kitsAndPods = allVapes && products.every((product) => /\b(kit|pods?)\b/i.test(product.name || ""));
 
     res.render("shop/brand", {
-      title: allVapes
-        ? `Buy ${brandTitle(brand)} Vapes UK | Snus Village London`
-        : `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
+      title: kitsAndPods
+        ? `Buy ${brandTitle(brand)} Kits and Pods UK | Snus Village London`
+        : allVapes
+          ? `Buy ${brandTitle(brand)} Vapes UK | Snus Village London`
+          : `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
       description,
       brandVideo: brandSlug(brand) === "ignite" ? "ISKvpnWFKjI" : "",
       canonical: `https://www.snusvillage.com${path}`,

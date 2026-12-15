@@ -70,7 +70,9 @@ function buildProductTitle(product) {
   const head = product.kind === "device"
     ? lead
     : product.kind === "vape"
-      ? `${cleanText(product.name) || lead} Disposable Vape`
+      ? (/\b(kit|pods?)\b/i.test(cleanText(product.name))
+        ? cleanText(product.name)
+        : `${cleanText(product.name) || lead} Disposable Vape`)
       : `${lead} Nicotine Pouches`;
   const parts = [head];
   if (brand && !head.toLowerCase().includes(brand.toLowerCase())) parts.push(brand);
@@ -92,7 +94,7 @@ function buildProductMetaDescription(product) {
   const kind = product.kind === "device"
     ? "heated device"
     : product.kind === "vape"
-      ? "disposable vape"
+      ? (/\bpods?\b/i.test(name) ? "refill pods" : /\bkit\b/i.test(name) ? "kit" : "disposable vape")
       : [mini, dots, format].filter(Boolean).join(" ") || "nicotine pouches";
   const lead = product.kind === "vape"
     ? (cleanText(product.name) || brand)
@@ -145,7 +147,8 @@ function brandMetaDescription(brand, products) {
   const label = brandLabel(brand);
   const devices = list.length > 0 && list.every((product) => product.kind === "device");
   const vapes = list.length > 0 && list.every((product) => product.kind === "vape");
-  const noun = vapes ? "disposable vapes" : devices ? "heated devices" : "nicotine pouches";
+  const kitsAndPods = vapes && list.every((product) => /\b(kit|pods?)\b/i.test(product.name || ""));
+  const noun = kitsAndPods ? "kits and refill pods" : vapes ? "disposable vapes" : devices ? "heated devices" : "nicotine pouches";
   const flavours = catalogueFlavours(list, devices || vapes);
   const mgText = vapes || devices ? "" : catalogueMgRange(list);
   const tail = "Visit our 5 London shops. 18+ only.";
@@ -183,10 +186,15 @@ function brandIntro(brand, products) {
     .filter((value) => Number.isFinite(value) && value > 0);
   const count = products.length;
   const vapes = count > 0 && products.every((product) => product.kind === "vape");
-  const noun = vapes
-    ? (count === 1 ? "disposable vape" : "disposable vapes")
-    : (count === 1 ? "product" : "products");
-  let text = `${brand} at Snus Village: ${count} ${noun}`;
+  const kitsAndPods = vapes && products.every((product) => /\b(kit|pods?)\b/i.test(product.name || ""));
+  const noun = kitsAndPods
+    ? "kits and refill pods"
+    : vapes
+      ? (count === 1 ? "disposable vape" : "disposable vapes")
+      : (count === 1 ? "product" : "products");
+  let text = kitsAndPods
+    ? `${brand} at Snus Village: kits and refill pods`
+    : `${brand} at Snus Village: ${count} ${noun}`;
   if (flavours.length) {
     const shown = flavours.slice(0, 8).join(", ");
     text += `, including ${shown}`;

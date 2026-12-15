@@ -20,10 +20,12 @@
 
   const isDevice = product.kind === "device";
   const isVape = product.kind === "vape";
+  const isPod = isVape && /\bpods?\b/i.test(product.name || "");
+  const vapeModel = (String(product.name || "").match(/\b(P\d+)\b/i) || [])[1] || "";
   const hidePouch = isDevice || isVape;
   const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
   const highlights = isVape
-    ? [product.flavour && String(product.flavour), "Disposable vape", "18+ only"].filter(Boolean)
+    ? [product.flavour && String(product.flavour), isPod ? `Refill pods for the Ignite ${vapeModel} kit` : "Kit", "18+ only"].filter(Boolean)
     : isDevice
     ? deviceSpecs.slice(0, 6).map((row) => `${row.label}: ${row.value}`)
     : [
@@ -219,7 +221,7 @@
         <div class="pd2-price-row">
           <span class="pd2-price">&pound;<%= activePrice.toFixed(2) %></span>
           <% if (hasSalePrice) { %><span class="pd2-price-old">&pound;<%= originalPrice.toFixed(2) %></span><% } %>
-          <% if (isVape) { %><span class="pd2-price-per">disposable vape</span><% } else if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
+          <% if (isPod) { %><span class="pd2-price-per">refill pods</span><% } else if (isVape) { %><span class="pd2-price-per">kit</span><% } else if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
         </div>
 
         <% if (suave) { %>
@@ -309,7 +311,8 @@
         <table class="pd2-specs-table">
           <% if (isVape) { %>
             <tr><td>Brand</td><td><%= product.brand || "Ignite" %></td></tr>
-            <tr><td>Type</td><td>Disposable vape</td></tr>
+            <tr><td>Type</td><td><%= isPod ? "Refill pods" : "Kit" %></td></tr>
+            <% if (isPod && vapeModel) { %><tr><td>Fits</td><td>Ignite <%= vapeModel %> Kit</td></tr><% } %>
             <tr><td>Flavour</td><td><%= product.flavour ? product.flavour : "Not listed yet" %></td></tr>
             <tr><td>Puff count</td><td>Not listed yet</td></tr>
             <tr><td>Nicotine strength</td><td>Not listed yet</td></tr>

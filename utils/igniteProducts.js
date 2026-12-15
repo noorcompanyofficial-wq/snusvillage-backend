@@ -1,94 +1,128 @@
-// Ignite disposable vapes. Prices live here so they can be changed in one
-// place. These are not £5 pouch cans: mix-and-match ignores kind "vape".
-// P45 has two confirmed flavours. P15 has none yet. Puff count and nicotine
-// strength are not stored, because neither is in the catalogue.
+// Ignite vapes. Prices live here so they can be changed in one place.
+// Kits are the device. Pods are refill pods for that kit, sold separately.
+// These are not £5 pouch cans: mix-and-match ignores kind "vape".
+// Puff count and nicotine strength are not stored.
 // Photos are placeholders until real packshots exist.
 const WARNING = "This product contains nicotine, which is addictive. For adults aged 18 and over only.";
 
-const PRODUCTS = [
-  { code: "P15", price: 5.99 },
-  { code: "P45", price: 7.99, flavour: "Cherry Ice" },
-  { code: "P45", price: 7.99, flavour: "Lemon Lime" },
+const KITS = [
+  { code: "P15", form: "kit", price: 5.99, flavour: "Cherry / Blue Raspberry Ice" },
+  { code: "P15", form: "kit", price: 5.99, flavour: "Lemon & Lime / Pineapple Ice" },
+  { code: "P45", form: "kit", price: 7.99, flavour: "Cherry Ice" },
+  { code: "P45", form: "kit", price: 7.99, flavour: "Lemon Lime" },
 ];
 
-// The unflavoured P45 listing is replaced by the two flavour variants.
-const RETIRED_SLUGS = ["ignite-p45"];
+// Pods are their own products, not options on the kit. P15 pod stock is the
+// owner's count so a flavour sells out when that pack count is gone.
+const PODS = [
+  { code: "P45", form: "pod", price: 4.99, flavour: "Blood Orange" },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Cherry Ice" },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Lemon Lime" },
+  { code: "P45", form: "pod", price: 4.99, flavour: "Lychee" },
+  { code: "P15", form: "pod", price: 3.99, flavour: "Blue Raspberry", stock: 1 },
+  { code: "P15", form: "pod", price: 3.99, flavour: "Cherry / Lemon", stock: 2 },
+  { code: "P15", form: "pod", price: 3.99, flavour: "Pineapple / Watermelon", stock: 2 },
+  { code: "P15", form: "pod", price: 3.99, flavour: "Pink Lemonade", stock: 1 },
+];
+
+const PRODUCTS = KITS.concat(PODS);
+
+const RETIRED_SLUGS = ["ignite-p15", "ignite-p45", "ignite-p45-cherry-ice", "ignite-p45-lemon-lime"];
 
 function slugPart(value) {
   return String(value || "")
     .toLowerCase()
+    .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 
-function slugFor(item) {
-  const base = `ignite-${item.code.toLowerCase()}`;
-  return item.flavour ? `${base}-${slugPart(item.flavour)}` : base;
+function formLabel(form) {
+  return form === "pod" ? "Pods" : "Kit";
 }
+
+function slugFor(item) {
+  const form = item.form === "pod" ? "pods" : "kit";
+  return `ignite-${item.code.toLowerCase()}-${form}-${slugPart(item.flavour)}`;
+}
+
+const REDIRECTS = {
+  "ignite-p15": slugFor(KITS[0]),
+  "ignite-p45": slugFor(KITS[2]),
+  "ignite-p45-cherry-ice": slugFor(KITS[2]),
+  "ignite-p45-lemon-lime": slugFor(KITS[3]),
+};
 
 function isIgniteBrand(value) {
   return /^ignite$/i.test(String(value || "").trim());
 }
 
-function modelCode(product) {
-  const match = String(product?.name || "").match(/\b(P\d+)\b/i);
-  return match ? match[1].toUpperCase() : "";
+function lineOf(product) {
+  if (!isIgniteBrand(product?.brand)) return "";
+  if (String(product?.kind || "").toLowerCase() !== "vape") return "";
+  const name = String(product?.name || "");
+  const model = (name.match(/\b(P\d+)\b/i) || [])[1];
+  const form = /\bpods?\b/i.test(name) ? "pod" : /\bkit\b/i.test(name) ? "kit" : "";
+  if (!model || !form) return "";
+  return `${model.toUpperCase()}:${form}`;
 }
 
 function flavourOptionsFor(product, siblings) {
-  if (!isIgniteBrand(product?.brand)) return [];
-  if (String(product?.kind || "").toLowerCase() !== "vape") return [];
-  const model = modelCode(product);
-  if (!model) return [];
+  const line = lineOf(product);
+  if (!line) return [];
+  const rank = new Map(PRODUCTS.map((item, index) => [slugFor(item), index]));
   const options = (siblings || [])
-    .filter((item) => isIgniteBrand(item.brand) && modelCode(item) === model && String(item.flavour || "").trim())
+    .filter((item) => lineOf(item) === line && String(item.flavour || "").trim())
     .map((item) => ({
       slug: item.slug,
       flavour: String(item.flavour).trim(),
       stock: Number(item.stock || 0),
       current: String(item.slug) === String(product.slug),
     }))
-    .sort((a, b) => a.flavour.localeCompare(b.flavour));
+    .sort((a, b) => (rank.get(a.slug) ?? 99) - (rank.get(b.slug) ?? 99));
   return options.length > 1 ? options : [];
 }
 
 function buildDoc(item) {
   const now = new Date();
-  const name = item.flavour ? `Ignite ${item.code} ${item.flavour}` : `Ignite ${item.code}`;
-  const description = item.flavour
-    ? `${name} is a disposable vape. Puff count and nicotine strength are not listed for this product yet.\n\n${WARNING}`
-    : `${name} is a disposable vape. Flavour, puff count and nicotine strength are not listed for this product yet.\n\n${WARNING}`;
+  const label = formLabel(item.form);
+  const name = `Ignite ${item.code} ${label} ${item.flavour}`;
+  const description = item.form === "pod"
+    ? `${name} is a pack of refill pods for the Ignite ${item.code} kit. Puff count and nicotine strength are not listed for this product yet.\n\n${WARNING}`
+    : `${name} is an Ignite ${item.code} kit. Puff count and nicotine strength are not listed for this product yet.\n\n${WARNING}`;
+  const imageCode = item.code.toLowerCase();
   return {
     name,
     slug: slugFor(item),
     description,
     // The product schema expects a pouch strength. Kind "vape" hides that
-    // field on the shop and product page, so this value is not shown.
+    // field on the shop and product page, and keeps the item out of the
+    // £5 can bundles.
     strength: "MEDIUM",
     nicotine: "",
     pouchesPerCan: 0,
     price: item.price,
     discountPrice: 0,
-    images: [`/images/products/ignite/ignite-${item.code.toLowerCase()}.png`],
+    images: [`/images/products/ignite/ignite-${imageCode}${item.form === "pod" ? "-pods" : ""}.png`],
     brand: "IGNITE",
-    flavour: item.flavour || "",
+    flavour: item.flavour,
     category: "vapes",
     format: "",
     kind: "vape",
-    sku: item.flavour ? `IGNITE-${item.code}-${slugPart(item.flavour).toUpperCase()}` : `IGNITE-${item.code}`,
+    sku: `IGNITE-${item.code}-${item.form === "pod" ? "POD" : "KIT"}-${slugPart(item.flavour).toUpperCase()}`,
     barcode: "",
     supplier: "",
     supplierCode: "",
     costPrice: 0,
-    stock: 10,
+    stock: Number.isFinite(item.stock) ? item.stock : 10,
     isActive: true,
     isFeatured: false,
     isBestSeller: false,
     showSaleBadge: false,
-    seoTitle: `${name} Disposable Vape | Ignite | Snus Village`,
-    seoDescription: item.flavour
-      ? `${name} disposable vape at Snus Village. For adults 18 and over only.`
-      : `${name} disposable vape at Snus Village. Flavour is not listed yet. For adults 18 and over only.`,
+    seoTitle: `${name} | Ignite | Snus Village`,
+    seoDescription: item.form === "pod"
+      ? `${name}. Refill pods for the Ignite ${item.code} kit. For adults 18 and over only.`
+      : `${name}. For adults 18 and over only.`,
     createdAt: now,
     updatedAt: now,
     __v: 0,
@@ -120,6 +154,10 @@ async function ensureIgniteProducts(connection) {
     }
     const { stock, createdAt, images, ...refresh } = doc;
     if (existing.images && existing.images.length) refresh.images = existing.images;
+    // Pod counts are the owner's figures. Set them when the row is first
+    // created, and again only while the stored count is still the old
+    // default, so a sale is not put back on the shelf at the next restart.
+    if (item.form === "pod" && Number(existing.stock) === 10) refresh.stock = doc.stock;
     await products.updateOne(
       { _id: existing._id, brand: { $regex: "^ignite$", $options: "i" } },
       { $set: { ...refresh, updatedAt: new Date() } }
@@ -140,8 +178,14 @@ async function ensureIgniteProducts(connection) {
     skipped,
     retired: retired.modifiedCount || 0,
     after,
-    prices: PRODUCTS.map((item) => ({ code: item.code, flavour: item.flavour || "", price: item.price })),
+    prices: PRODUCTS.map((item) => ({
+      code: item.code,
+      form: item.form,
+      flavour: item.flavour,
+      price: item.price,
+      stock: Number.isFinite(item.stock) ? item.stock : 10,
+    })),
   };
 }
 
-module.exports = { ensureIgniteProducts, PRODUCTS, flavourOptionsFor };
+module.exports = { ensureIgniteProducts, PRODUCTS, KITS, PODS, flavourOptionsFor, REDIRECTS };

@@ -106,7 +106,7 @@
           &pound;<%= shown.toFixed(2) %>
         </span>
         <% if (isVape) { %>
-        <div class="pc-meta">Disposable vape</div>
+        <div class="pc-meta"><%= /\bpods?\b/i.test(p.name || "") ? "Refill pods" : "Kit" %></div>
         <% } else if (isDevice) { %>
         <div class="pc-meta">Heated device</div>
         <% } else { %>

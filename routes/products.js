@@ -9,7 +9,7 @@ const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialI
 const { isHiddenProduct, hiddenRedirect, notHiddenFilter } = require("../utils/hiddenProducts");
 const { tierOf } = require("../utils/strength");
 const { buildProductTitle, buildProductMetaDescription } = require("../utils/catalogSeo");
-const { flavourOptionsFor } = require("../utils/igniteProducts");
+const { flavourOptionsFor, REDIRECTS } = require("../utils/igniteProducts");
 const { HAND_DELIVERY_FEE, HAND_DELIVERY_FREE_CANS } = require("../utils/handDelivery");
 
 function cleanText(value) {
@@ -67,8 +67,8 @@ router.get("/:id", async (req, res) => {
       return res.status(404).send("Product not found");
     }
 
-    if (product.slug === "ignite-p45") {
-      return res.redirect(301, "/products/ignite-p45-cherry-ice");
+    if (REDIRECTS[product.slug]) {
+      return res.redirect(301, `/products/${REDIRECTS[product.slug]}`);
     }
 
     if (isHiddenProduct(product)) {
