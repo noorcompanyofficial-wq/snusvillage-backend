@@ -3,11 +3,45 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const router = express.Router();
 const Trader = require("../models/Trader");
+const Product = require("../models/Products");
 const WholesaleApplication = require("../models/WholesaleApplication");
+const { BRAND_ORDER, sortBrands } = require("../utils/brandOrder");
+const transporter = require("../config/mailer");
 const { wholesaleLimiter } = require("../middleware/rateLimit");
 const { asText, isEmail, isUkPhone, isHttpUrl, honeypotTripped } = require("../utils/publicForm");
 
-const BUSINESS_TYPES = ["Retail store", "Online retailer", "Distributor", "Other trader"];
+const BUSINESS_TYPES = [
+  "Retail store",
+  "Convenience store",
+  "Vape shop",
+  "Online retailer",
+  "Distributor",
+  "Other trader",
+];
+const MONTHLY_VOLUMES = ["Under 50 units", "50 to 200 units", "200 to 500 units", "500 units or more"];
+const BRAND_LOGOS = {
+  "WHITE FOX": "white-fox.png",
+  "NORDIC SPIRIT": "nordic-spirit.svg",
+  CUBA: "cuba.png",
+  ICEBERG: "iceberg.png",
+  GARANT: "garant.png",
+  KILLA: "killa.png",
+  "77": "77.png",
+  VELO: "velo.png",
+  RUSH: "rush.png",
+  SIBERIA: "siberia.png",
+  PABLO: "pablo.png",
+  "NIC NAC": "nic-nac.png",
+  UBBS: "ubbs.png",
+  HIT: "hit.png",
+  SUAVE: "suave.png",
+  IGNITE: "ignite.png",
+};
+
+function asList(value) {
+  const raw = Array.isArray(value) ? value : value ? [value] : [];
+  return raw.map((item) => asText(item, 40)).filter(Boolean).slice(0, 30);
+}
 
 router.get("/", async (req, res) => {
   let trader = req.session.trader || null;
@@ -24,10 +58,33 @@ router.get("/", async (req, res) => {
     }
   }
 
+  let catalogueBrands = BRAND_ORDER.slice();
+  if (mongoose.connection.readyState === 1) {
+    const names = await Product.distinct("brand", { isActive: { $ne: false }, brand: { $nin: [null, ""] } });
+    const found = names.map((name) => String(name || "").trim()).filter(Boolean);
+    if (found.length) {
+      catalogueBrands = sortBrands(found, (name) => name);
+      if (!catalogueBrands.some((name) => String(name).toUpperCase() === "IGNITE")) {
+        catalogueBrands.push("IGNITE");
+      }
+    }
+  }
+  const brands = catalogueBrands.map((name) => {
+    const key = String(name).toUpperCase().replace(/Ü/g, "U");
+    const file = BRAND_LOGOS[key];
+    const folder = "chips";
+    return { name: key, logo: file ? `/images/brands/${folder}/${file}` : "" };
+  });
+
   res.render("wholesale/wholesale", {
-    title: "Wholesale - SNUS VILLAGE",
+    title: "Wholesale nicotine pouches and vapes | Snus Village London",
+    description: "Trade buyers can apply for Snus Village wholesale. Genuine nicotine pouches and Ignite kits and pods from London. Trade prices on approval. 18+ only.",
+    canonical: "https://www.snusvillage.com/wholesale",
     trader,
     isApprovedTrader: Boolean(trader),
+    brands,
+    businessTypes: BUSINESS_TYPES,
+    monthlyVolumes: MONTHLY_VOLUMES,
   });
 });
 
@@ -160,21 +217,27 @@ router.post("/apply", wholesaleLimiter, async (req, res) => {
     const phone = asText(req.body.phone, 30);
     const companyNumber = asText(req.body.companyNumber, 20).replace(/\s/g, "");
     const businessType = asText(req.body.businessType, 40);
-    const website = asText(req.body.website, 200);
+    const businessAddress = asText(req.body.businessAddress, 240);
+    const monthlyVolume = asText(req.body.monthlyVolume, 40);
+    const brands = asList(req.body.brands).filter((name) => BRAND_ORDER.includes(name.toUpperCase().replace(/Ü/g, "U")) || name.toUpperCase() === "IGNITE");
     const message = asText(req.body.message, 2000);
+    const tradeConfirmed = req.body.tradeConfirmed === "yes";
 
     if (
       businessName.length < 2 ||
       contactName.length < 2 ||
       !isEmail(normalizedEmail) ||
       !isUkPhone(phone) ||
+      businessAddress.length < 5 ||
       !BUSINESS_TYPES.includes(businessType) ||
+      !MONTHLY_VOLUMES.includes(monthlyVolume) ||
+      brands.length < 1 ||
       message.length < 2 ||
-      !isHttpUrl(website) ||
+      !tradeConfirmed ||
       (companyNumber && !/^[A-Za-z0-9]{6,12}$/.test(companyNumber))
     ) {
       req.flash("error", "Please check the business email, UK phone number, and the other required fields.");
-      return res.redirect("/wholesale");
+      return res.redirect("/wholesale#apply");
     }
 
     const applicationData = {
@@ -184,7 +247,10 @@ router.post("/apply", wholesaleLimiter, async (req, res) => {
       phone,
       companyNumber,
       businessType,
-      website,
+      businessAddress,
+      brands,
+      monthlyVolume,
+      tradeConfirmed: true,
       message,
       status: "pending",
     };
@@ -199,6 +265,31 @@ router.post("/apply", wholesaleLimiter, async (req, res) => {
       applicationData,
       { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     );
+
+    try {
+      const mailConfig = transporter.snusMailConfig || {};
+      const fromEmail = mailConfig.emailFrom || mailConfig.emailUser || process.env.EMAIL_USER;
+      if (fromEmail) {
+        await transporter.sendMail({
+          from: `"Snus Village Website" <${fromEmail}>`,
+          to: process.env.ADMIN_ORDER_EMAILS || process.env.CONTACT_EMAIL_TO || "hello@snusvillage.com",
+          subject: `Wholesale application: ${businessName}`,
+          text: [
+            `Business: ${businessName}`,
+            `Contact: ${contactName}`,
+            `Email: ${normalizedEmail}`,
+            `Phone: ${phone}`,
+            `Address: ${businessAddress}`,
+            `Type: ${businessType}`,
+            `Brands: ${brands.join(", ")}`,
+            `Monthly volume: ${monthlyVolume}`,
+            `Message: ${message}`,
+          ].join("\n"),
+        });
+      }
+    } catch (mailError) {
+      console.log("Wholesale application email failed:", mailError.message);
+    }
 
     req.flash(
       "success",

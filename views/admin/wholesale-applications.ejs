@@ -39,7 +39,7 @@
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
         <div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <span class="pill <%= application.status === 'pending' ? 'p-pending' : application.status === 'rejected' ? 'p-rejected' : 'p-approved' %>"><%= application.status %></span>
+            <span class="pill <%= application.status === 'pending' ? 'p-pending' : application.status === 'rejected' ? 'p-rejected' : application.status === 'archived' ? 'p-archived' : 'p-approved' %>"><%= application.status === "pending" ? "New" : application.status %></span>
             <span style="font-size:10px;color:var(--mu);">Submitted <%= application.createdAt ? new Date(application.createdAt).toLocaleDateString("en-GB") : "" %></span>
           </div>
           <div style="font-family:var(--fh);font-size:16px;font-weight:800;margin-bottom:4px;">
@@ -47,7 +47,9 @@
             <% if (application.website) { %> &middot; <a href="<%= application.website %>" target="_blank" style="color:var(--blue);font-size:11px;font-weight:600;"><%= application.website %></a><% } %>
           </div>
           <div style="font-size:12px;color:var(--mu);margin-bottom:3px;"><%= application.contactName %> &middot; <%= application.email %> &middot; <%= application.phone %></div>
-          <div style="font-size:12px;color:var(--mu);margin-bottom:8px;"><%= application.businessType %><% if (application.companyNumber) { %> &middot; Company no: <%= application.companyNumber %><% } %></div>
+          <div style="font-size:12px;color:var(--mu);margin-bottom:8px;"><%= application.businessType %><% if (application.companyNumber) { %> &middot; Company no: <%= application.companyNumber %><% } %><% if (application.monthlyVolume) { %> &middot; <%= application.monthlyVolume %><% } %></div>
+          <% if (application.businessAddress) { %><div style="font-size:12px;color:var(--mu);margin-bottom:6px;"><%= application.businessAddress %></div><% } %>
+          <% if (application.brands && application.brands.length) { %><div style="font-size:12px;margin-bottom:8px;">Brands: <%= application.brands.join(", ") %></div><% } %>
           <% if (application.message) { %><div style="font-size:12px;background:var(--bg);border-radius:7px;padding:10px 12px;">"<%= application.message %>"</div><% } %>
         </div>
         <div style="display:flex;flex-direction:column;gap:7px;flex-shrink:0;">
@@ -56,6 +58,9 @@
           <% } %>
           <% if (application.status !== "rejected") { %>
             <form method="POST" action="/admin/wholesale/<%= application._id %>/reject" onsubmit="return confirm('Reject this wholesale application?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-ghost" style="width:100%;justify-content:center;color:#dc2626;border-color:#dc2626;"><i class="fa-solid fa-x"></i> Reject</button></form>
+          <% } %>
+          <% if (application.status !== "archived") { %>
+            <form method="POST" action="/admin/wholesale/<%= application._id %>/archive"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-ghost" style="width:100%;justify-content:center;"><i class="fa-solid fa-box-archive"></i> Archive</button></form>
           <% } %>
         </div>
       </div>
