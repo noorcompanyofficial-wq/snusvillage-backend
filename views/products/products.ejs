@@ -19,8 +19,12 @@
   const hasHalfStar = reviewStats.average - fullStars >= 0.25 && reviewStats.average - fullStars < 0.75;
 
   const isDevice = product.kind === "device";
+  const isVape = product.kind === "vape";
+  const hidePouch = isDevice || isVape;
   const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
-  const highlights = isDevice
+  const highlights = isVape
+    ? ["Disposable vape", "18+ only"]
+    : isDevice
     ? deviceSpecs.slice(0, 6).map((row) => `${row.label}: ${row.value}`)
     : [
         product.format && `${product.format} format`,
@@ -143,7 +147,7 @@
             <% }) %>
           </div>
         <% } %>
-        <% if (!isDevice) { %>
+        <% if (!hidePouch) { %>
         <div class="pd2-str-block">
           <% if (suave) { %>
           <div class="pd2-str-head">
@@ -202,7 +206,7 @@
         <div class="pd2-price-row">
           <span class="pd2-price">&pound;<%= activePrice.toFixed(2) %></span>
           <% if (hasSalePrice) { %><span class="pd2-price-old">&pound;<%= originalPrice.toFixed(2) %></span><% } %>
-          <% if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
+          <% if (isVape) { %><span class="pd2-price-per">disposable vape</span><% } else if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
         </div>
 
         <% if (suave) { %>
@@ -220,7 +224,7 @@
         <% } %>
 
         <% if (inStock) { %>
-          <% if (!isDevice && bundleQuantities.length > 1) { %>
+          <% if (!hidePouch && bundleQuantities.length > 1) { %>
             <fieldset class="pd2-qty-options">
               <legend>Choose quantity</legend>
               <div class="pd2-qty-grid">
@@ -290,7 +294,15 @@
 
       <div class="pd2-tab-pane" id="pd2-tab-specs">
         <table class="pd2-specs-table">
-          <% if (isDevice && deviceSpecs.length) { %>
+          <% if (isVape) { %>
+            <tr><td>Brand</td><td><%= product.brand || "Ignite" %></td></tr>
+            <tr><td>Type</td><td>Disposable vape</td></tr>
+            <tr><td>Flavour</td><td>Not listed yet</td></tr>
+            <tr><td>Puff count</td><td>Not listed yet</td></tr>
+            <tr><td>Nicotine strength</td><td>Not listed yet</td></tr>
+            <tr><td>Minimum age</td><td>18+</td></tr>
+            <% if (product.sku) { %><tr><td>SKU</td><td><%= product.sku %></td></tr><% } %>
+          <% } else if (isDevice && deviceSpecs.length) { %>
             <% deviceSpecs.forEach((row) => { %>
               <tr><td><%= row.label %></td><td><%= row.value %></td></tr>
             <% }) %>

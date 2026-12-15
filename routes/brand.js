@@ -44,7 +44,7 @@ router.get("/:slug", async (req, res) => {
       {
         $match: {
           isActive: { $ne: false },
-          category: { $not: /^vapes?$/i },
+          ...(brandSlug(brand) === "ignite" ? {} : { category: { $not: /^vapes?$/i } }),
           slug: { $nin: EXCLUDE_SLUGS },
           brand: { $regex: `^${escapeRegex(brand)}$`, $options: "i" },
           ...notHiddenFilter(),
@@ -62,10 +62,14 @@ router.get("/:slug", async (req, res) => {
     const path = safePage > 1 ? `/brand/${slug}?page=${safePage}` : `/brand/${slug}`;
     const intro = brandIntro(cleanText(brand), products);
     const description = brandMetaDescription(brand, products);
+    const allVapes = products.length > 0 && products.every((product) => product.kind === "vape");
 
     res.render("shop/brand", {
-      title: `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
+      title: allVapes
+        ? `Buy ${brandTitle(brand)} Vapes UK | Snus Village London`
+        : `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
       description,
+      brandVideo: brandSlug(brand) === "ignite" ? "ISKvpnWFKjI" : "",
       canonical: `https://www.snusvillage.com${path}`,
       robots: "index, follow",
       prevUrl: safePage > 1 ? `https://www.snusvillage.com/brand/${slug}${safePage === 2 ? "" : `?page=${safePage - 1}`}` : "",

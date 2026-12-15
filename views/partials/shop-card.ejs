@@ -29,12 +29,17 @@
         nicotine: p.nicotine || "",
       }];
   const mgSelected = mgVariants.find((v) => Number(v.stock) > 0) || mgVariants[0];
-  const selectedMeta = {
-    key: mgSelected.strengthKey || meta.id,
-    label: mgSelected.label || meta.label,
-    color: mgSelected.color || meta.color,
-    pct: mgSelected.pct || meta.pct,
-  };
+  const isDevice = p.kind === "device";
+  const isVape = p.kind === "vape";
+  const hidePouch = isDevice || isVape;
+  const selectedMeta = hidePouch
+    ? { key: "", label: "", color: "#d4a017", pct: 0 }
+    : {
+        key: mgSelected.strengthKey || meta.id,
+        label: mgSelected.label || meta.label,
+        color: mgSelected.color || meta.color,
+        pct: mgSelected.pct || meta.pct,
+      };
   const cardName = shownName(mgSelected.name || p.name, p.brand);
   const wished = typeof isWishlisted !== "undefined" && isWishlisted;
   const tint = (typeof artTint === "function") ? artTint : function () { return "#31435c"; };
@@ -42,7 +47,6 @@
     ? artFlavour
     : function (item) { return (item && (item.flavour || item.name)) || ""; };
   const seq = typeof productIndex !== "undefined" ? productIndex : 0;
-  const isDevice = p.kind === "device";
 %>
 <div class="pc"
   data-id="<%= mgSelected.id %>"
@@ -74,7 +78,7 @@
           <span class="sv-art__txt"><span class="sv-art__fl"><%= flavourLabel(p) %></span><% if (p.nicotine) { %> <span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
         <% } %>
       </a>
-      <div class="pc-str-strip" style="background:<%= isDevice ? "#d4a017" : selectedMeta.color %>;"></div>
+      <div class="pc-str-strip" style="background:<%= hidePouch ? "#d4a017" : selectedMeta.color %>;"></div>
     </div>
       <div class="pc-body">
       <div class="pc-brand"><%= shownBrand %></div>
@@ -89,7 +93,7 @@
         <script type="application/json" class="mg-data"><%- JSON.stringify(mgVariants) %></script>
       <% } %>
       </div>
-      <% if (!isDevice) { %>
+      <% if (!hidePouch) { %>
       <div class="pc-str-row">
         <div class="pc-str-track"><div class="pc-str-fill" style="width:<%= selectedMeta.pct %>%;background:<%= selectedMeta.color %>;"></div></div>
         <span class="pc-str-label" style="color:<%= selectedMeta.color %>;"><%= selectedMeta.label %></span>
@@ -101,10 +105,12 @@
           <% if (list > shown) { %><small>&pound;<%= list.toFixed(2) %></small><% } %>
           &pound;<%= shown.toFixed(2) %>
         </span>
-        <% if (!isDevice) { %>
-        <div class="pc-meta"><strong><%= mgSelected.nicotine || p.nicotine ? (mgSelected.nicotine || p.nicotine) + "mg" : "" %></strong>per pouch</div>
-        <% } else { %>
+        <% if (isVape) { %>
+        <div class="pc-meta">Disposable vape</div>
+        <% } else if (isDevice) { %>
         <div class="pc-meta">Heated device</div>
+        <% } else { %>
+        <div class="pc-meta"><strong><%= mgSelected.nicotine || p.nicotine ? (mgSelected.nicotine || p.nicotine) + "mg" : "" %></strong>per pouch</div>
         <% } %>
       </div>
     </div>

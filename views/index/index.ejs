@@ -733,12 +733,14 @@
             brandCategories.forEach((c) => { byBrand[normBrandName(c.name)] = c; });
             const pickBrands = (order) => order.map((name) => byBrand[name]).filter(Boolean);
             const deviceOrder = ["ILUMA"];
-            const groupedNames = new Set(lowerOrder.concat(strongOrder).concat(deviceOrder));
+            const vapeOrder = ["IGNITE"];
+            const groupedNames = new Set(lowerOrder.concat(strongOrder).concat(deviceOrder).concat(vapeOrder));
             const extraBrands = brandCategories.filter((c) => !groupedNames.has(normBrandName(c.name))).slice().sort((a, b) => normBrandName(a.name).localeCompare(normBrandName(b.name)));
             const homeBrandGroups = [
               { eye: 'Lower strengths', list: pickBrands(lowerOrder) },
               { eye: 'Stronger strengths', list: pickBrands(strongOrder).concat(extraBrands) },
               { eye: 'Devices', list: pickBrands(deviceOrder) },
+              { eye: 'Vapes', list: pickBrands(vapeOrder) },
             ];
             const sideBanners = [
               { src: "/videos/side.mp4", poster: "/videos/side-poster.jpg", side: "left" },
@@ -853,17 +855,17 @@
           <div class="sv36-grid">
             <% group.list.forEach((c) => {
               const cu = String(c.name || '').toUpperCase();
-              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'ILUMA':'#0e1a2b' };
+              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'ILUMA':'#0e1a2b', 'IGNITE':'#0e1a2b' };
               const bg = colours[cu] || '#31435c';
             %>
             <a class="sv36-card" style="background:<%= bg %>" href="<%= brandPath(c.name) %>">
               <span class="sv36-card__txt">
                 <span class="sv36-card__name"><%= c.name %></span>
-                <span class="sv36-card__sub"><%= c.count %> varieties</span>
+                <span class="sv36-card__sub"><%= cu === 'IGNITE' ? 'Vapes' : (c.count + ' varieties') %></span>
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
               <%
-                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png?v=2', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png' };
+                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png?v=2', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png', 'IGNITE':'ignite.png' };
                 const lightOnDark = { 'NORDIC SPIRIT':1, 'HIT':1, 'VELO':1, 'CUBA':1, 'GARANT':1 };
                 const logoFile = logos[cu];
                 const onDark = !!lightOnDark[cu];

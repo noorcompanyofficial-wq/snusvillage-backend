@@ -110,6 +110,9 @@
           <% orderedBrands.forEach((b) => { %>
             <a class="cb-item <%= activeBrandLower === b.name.toLowerCase() ? 'checked' : '' %>" data-brand="<%= b.name.toLowerCase() %>" href="<%= brandPath(b.name) %>"><div class="cb-box"></div><%= b.name %><span class="cb-count"><%= b.count %></span></a>
           <% }) %>
+          <% if (!orderedBrands.some((b) => String(b.name || "").toUpperCase() === "IGNITE")) { %>
+            <a class="cb-item" data-brand="ignite" href="<%= brandPath('IGNITE') %>"><div class="cb-box"></div>IGNITE<span class="cb-count">Vapes</span></a>
+          <% } %>
         </div>
       </div>
 

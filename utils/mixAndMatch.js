@@ -44,12 +44,21 @@ function unitPriceOf(item) {
   return Number(item.priceAtTime || item.product?.price || 0);
 }
 
+function isPouchCan(item) {
+  const kind = String(item?.product?.kind || "").toLowerCase();
+  if (kind === "device" || kind === "vape") return false;
+  if (/^vapes?$/i.test(String(item?.product?.category || ""))) return false;
+  return true;
+}
+
 function isStandardCan(item) {
-  return Math.abs(unitPriceOf(item) - STANDARD_CAN_PRICE) < 0.001;
+  return isPouchCan(item) && Math.abs(unitPriceOf(item) - STANDARD_CAN_PRICE) < 0.001;
 }
 
 function totalCans(cart) {
-  return (cart?.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  return (cart?.items || [])
+    .filter(isPouchCan)
+    .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 }
 
 function standardCans(cart) {

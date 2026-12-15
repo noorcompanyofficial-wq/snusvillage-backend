@@ -106,10 +106,13 @@ router.get("/", async (req, res) => {
 
     const filter = {
       isActive: { $ne: false },
-      category: { $not: /^vapes?$/i },
       slug: { $nin: EXCLUDE_SLUGS },
       ...notHiddenFilter(),
     };
+    // Vapes stay off the pouch grid. A search can still find them.
+    if (!String(search || "").trim()) {
+      filter.category = { $not: /^vapes?$/i };
+    }
 
     const advancedFilters = [];
 
@@ -156,7 +159,7 @@ router.get("/", async (req, res) => {
       const brandName = String(p.brand || "").trim();
       if (brandName) brandCounts.set(brandName, (brandCounts.get(brandName) || 0) + 1);
 
-      if (p.strength && p.kind !== "device") strengthCounts.set(p.strength, (strengthCounts.get(p.strength) || 0) + 1);
+      if (p.strength && p.kind !== "device" && p.kind !== "vape") strengthCounts.set(p.strength, (strengthCounts.get(p.strength) || 0) + 1);
 
       if (p.format) formatCounts.set(p.format, (formatCounts.get(p.format) || 0) + 1);
 
