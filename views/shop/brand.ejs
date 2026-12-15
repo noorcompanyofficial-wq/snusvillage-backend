@@ -8,22 +8,52 @@
       <h1 class="ch-title"><%= brandName %></h1>
       <p class="ch-sub"><%= intro %></p>
     </div>
-    <% if (typeof brandVideo !== "undefined" && brandVideo) { %>
+    <% if (typeof brandVideo !== "undefined" && brandVideo && brandVideo.src) { %>
       <div class="brand-video">
-        <p class="ch-eye">Ignite partnership</p>
-        <div class="brand-video__frame">
-          <iframe src="https://www.youtube-nocookie.com/embed/<%= brandVideo %>" title="Snus Village and Ignite" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        </div>
+        <p class="ch-eye">Official Ignite film</p>
+        <button type="button" class="brand-video__frame" data-brand-video data-src="<%= brandVideo.src %>" data-poster="<%= brandVideo.poster %>" aria-label="Play <%= brandVideo.title %>">
+          <img src="<%= brandVideo.poster %>" alt="" width="1280" height="720">
+          <span class="brand-video__play" aria-hidden="true"></span>
+        </button>
+        <p class="brand-video__note">This product contains nicotine, which is addictive.</p>
       </div>
+      <script>
+        (function () {
+          var button = document.querySelector("[data-brand-video]");
+          if (!button) return;
+          button.addEventListener("click", function () {
+            var video = document.createElement("video");
+            video.className = "brand-video__player";
+            video.src = button.getAttribute("data-src");
+            video.poster = button.getAttribute("data-poster") || "";
+            video.controls = true;
+            video.muted = true;
+            video.playsInline = true;
+            video.setAttribute("playsinline", "");
+            video.setAttribute("preload", "none");
+            video.setAttribute("title", "<%= brandVideo.title %>");
+            button.replaceWith(video);
+            var play = video.play();
+            if (play && play.catch) play.catch(function () {});
+          });
+        })();
+      </script>
     <% } %>
   </div>
   <style>
     .brand-mark{display:block;width:min(168px,46vw);height:auto;margin:0 auto 14px}
-    .brand-video{width:min(100% - 40px,720px);margin:8px auto 0;text-align:left}
-    .brand-video__frame{position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#0e1a2b;border:1px solid rgba(212,160,23,.45)}
-    .brand-video__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .brand-video{width:100%;max-width:960px;margin:22px auto 0;text-align:center}
+    .brand-video .ch-eye{margin:0 0 10px}
+    .brand-video__frame{position:relative;display:block;width:100%;aspect-ratio:16/9;margin:0;padding:0;border-radius:16px;overflow:hidden;background:#0e1a2b;border:1px solid rgba(212,160,23,.55);cursor:pointer}
+    .brand-video__frame img,.brand-video__player{width:100%;height:100%;display:block;object-fit:cover;border:0;border-radius:16px;background:#0e1a2b}
+    .brand-video__player{aspect-ratio:16/9;border:1px solid rgba(212,160,23,.55)}
+    .brand-video__play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(14,26,43,.55);border:2px solid #d4a017;display:flex;align-items:center;justify-content:center}
+    .brand-video__play::before{content:"";border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #d4a017;margin-left:3px}
+    .brand-video__note{margin:14px auto 0;padding:0 8px;color:#6b4a12;font-weight:700;font-size:.95rem;line-height:1.45;text-align:center}
   </style>
+  <% if (typeof brandVideo === "undefined" || !brandVideo || !brandVideo.src) { %>
   <p class="shop-nicotine-warning">This product contains nicotine, which is addictive.</p>
+  <% } %>
   <div class="breadcrumb">
     <div class="breadcrumb-inner">
       <a href="/">Home</a>

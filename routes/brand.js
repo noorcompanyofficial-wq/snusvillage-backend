@@ -72,7 +72,13 @@ router.get("/:slug", async (req, res) => {
           ? `Buy ${brandTitle(brand)} Vapes UK | Snus Village London`
           : `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
       description,
-      brandVideo: brandSlug(brand) === "ignite" ? "ISKvpnWFKjI" : "",
+      brandVideo: brandSlug(brand) === "ignite"
+        ? {
+            src: "/videos/ignite-where-bold-begins.mp4",
+            poster: "/videos/ignite-where-bold-begins-poster.jpg",
+            title: "Ignite — Where bold begins",
+          }
+        : null,
       canonical: `https://www.snusvillage.com${path}`,
       robots: "index, follow",
       prevUrl: safePage > 1 ? `https://www.snusvillage.com/brand/${slug}${safePage === 2 ? "" : `?page=${safePage - 1}`}` : "",
