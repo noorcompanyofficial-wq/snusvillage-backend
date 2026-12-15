@@ -28,7 +28,12 @@
   <% } else { %>
     <%
       const subtotal = cart.items.reduce((sum, item) => sum + (item.priceAtTime * item.quantity), 0);
-      const totalCansInCartPage = cart.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      const totalCansInCartPage = cart.items.reduce((sum, item) => {
+        const kind = String((item.product && item.product.kind) || "").toLowerCase();
+        if (kind === "device" || kind === "vape") return sum;
+        if (/^vapes?$/i.test(String((item.product && item.product.category) || ""))) return sum;
+        return sum + (Number(item.quantity) || 0);
+      }, 0);
       const deliveryFee = totalCansInCartPage >= 100 ? 0 : 4.99;
       const mm = typeof mixAndMatch !== "undefined" && mixAndMatch ? mixAndMatch : { cans: 0, percent: 0, amount: 0, bundleTotal: 0, nextBundle: null, nextTier: null };
   const ART_TINT = [

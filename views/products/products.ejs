@@ -19,8 +19,14 @@
   const hasHalfStar = reviewStats.average - fullStars >= 0.25 && reviewStats.average - fullStars < 0.75;
 
   const isDevice = product.kind === "device";
+  const isVape = product.kind === "vape";
+  const isPod = isVape && /\bpods?\b/i.test(product.name || "");
+  const vapeModel = (String(product.name || "").match(/\b(P\d+)\b/i) || [])[1] || "";
+  const hidePouch = isDevice || isVape;
   const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
-  const highlights = isDevice
+  const highlights = isVape
+    ? [product.flavour && String(product.flavour), isPod ? `Refill pods for the Ignite ${vapeModel} kit` : "Kit", "18+ only"].filter(Boolean)
+    : isDevice
     ? deviceSpecs.slice(0, 6).map((row) => `${row.label}: ${row.value}`)
     : [
         product.format && `${product.format} format`,
@@ -132,6 +138,19 @@
           <% } %>
         </div>
 
+        <% const flavourChoices = (typeof flavourOptions !== "undefined" && flavourOptions) ? flavourOptions : []; %>
+        <% if (flavourChoices.length > 1) { %>
+          <span class="pd2-var-label">Flavour</span>
+          <div class="pd2-variants" role="group" aria-label="Flavour">
+            <% flavourChoices.forEach((item) => { %>
+              <% if (Number(item.stock) <= 0) { %>
+                <span class="pd2-variant is-oos"><%= item.flavour %></span>
+              <% } else { %>
+                <a class="pd2-variant <%= item.current ? "is-active" : "" %>" href="/products/<%= item.slug %>"><%= item.flavour %></a>
+              <% } %>
+            <% }) %>
+          </div>
+        <% } %>
         <% if (typeof mgVariants !== "undefined" && mgVariants && mgVariants.length > 1) { %>
           <div class="mg-pills<%= mgVariants.length >= 5 ? " is-scroll" : "" %>" role="group" aria-label="Strength">
             <% mgVariants.forEach((v) => { %>
@@ -143,7 +162,7 @@
             <% }) %>
           </div>
         <% } %>
-        <% if (!isDevice) { %>
+        <% if (!hidePouch) { %>
         <div class="pd2-str-block">
           <% if (suave) { %>
           <div class="pd2-str-head">
@@ -202,7 +221,7 @@
         <div class="pd2-price-row">
           <span class="pd2-price">&pound;<%= activePrice.toFixed(2) %></span>
           <% if (hasSalePrice) { %><span class="pd2-price-old">&pound;<%= originalPrice.toFixed(2) %></span><% } %>
-          <% if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
+          <% if (isPod) { %><span class="pd2-price-per">refill pods</span><% } else if (isVape) { %><span class="pd2-price-per">kit</span><% } else if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
         </div>
 
         <% if (suave) { %>
@@ -220,7 +239,7 @@
         <% } %>
 
         <% if (inStock) { %>
-          <% if (!isDevice && bundleQuantities.length > 1) { %>
+          <% if (!hidePouch && bundleQuantities.length > 1) { %>
             <fieldset class="pd2-qty-options">
               <legend>Choose quantity</legend>
               <div class="pd2-qty-grid">
@@ -290,7 +309,16 @@
 
       <div class="pd2-tab-pane" id="pd2-tab-specs">
         <table class="pd2-specs-table">
-          <% if (isDevice && deviceSpecs.length) { %>
+          <% if (isVape) { %>
+            <tr><td>Brand</td><td><%= product.brand || "Ignite" %></td></tr>
+            <tr><td>Type</td><td><%= isPod ? "Refill pods" : "Kit" %></td></tr>
+            <% if (isPod && vapeModel) { %><tr><td>Fits</td><td>Ignite <%= vapeModel %> Kit</td></tr><% } %>
+            <tr><td>Flavour</td><td><%= product.flavour ? product.flavour : "Not listed yet" %></td></tr>
+            <tr><td>Puff count</td><td>Not listed yet</td></tr>
+            <tr><td>Nicotine strength</td><td>Not listed yet</td></tr>
+            <tr><td>Minimum age</td><td>18+</td></tr>
+            <% if (product.sku) { %><tr><td>SKU</td><td><%= product.sku %></td></tr><% } %>
+          <% } else if (isDevice && deviceSpecs.length) { %>
             <% deviceSpecs.forEach((row) => { %>
               <tr><td><%= row.label %></td><td><%= row.value %></td></tr>
             <% }) %>

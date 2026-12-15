@@ -67,7 +67,13 @@ function buildProductTitle(product) {
   const mg = cleanText(product.nicotine).replace(/mg/i, "");
   let lead = flavourLead(product);
   if (mg) lead = lead.replace(new RegExp("\\s+" + mg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*mg$", "i"), "");
-  const head = product.kind === "device" ? lead : `${lead} Nicotine Pouches`;
+  const head = product.kind === "device"
+    ? lead
+    : product.kind === "vape"
+      ? (/\b(kit|pods?)\b/i.test(cleanText(product.name))
+        ? cleanText(product.name)
+        : `${cleanText(product.name) || lead} Disposable Vape`)
+      : `${lead} Nicotine Pouches`;
   const parts = [head];
   if (brand && !head.toLowerCase().includes(brand.toLowerCase())) parts.push(brand);
   if (mg) parts.push(`${mg}mg`);
@@ -76,17 +82,23 @@ function buildProductTitle(product) {
 
 function buildProductMetaDescription(product) {
   const brand = titleCase(product.brand || "Snus Village");
-  const flavour = titleCase(product.flavour) || cleanText(product.name);
+  const flavour = titleCase(product.flavour) || (product.kind === "vape" ? "" : cleanText(product.name));
   const mg = cleanText(product.nicotine).replace(/mg/i, "");
-  const strength = cleanText(tierOf(product).label);
+  const strength = product.kind === "vape" || product.kind === "device" ? "" : cleanText(tierOf(product).label);
   const format = cleanText(product.format);
   const pouches = Number(product.pouchesPerCan) > 0 ? `${product.pouchesPerCan} pouches per can` : "";
   const name = cleanText(product.name);
   const mini = /\bmini\b/i.test(name) ? "mini" : "";
   const dotMatch = name.match(/\b(\d+)\s*dots?\b/i);
   const dots = dotMatch ? `${dotMatch[1]}-dot` : "";
-  const kind = product.kind === "device" ? "heated device" : [mini, dots, format].filter(Boolean).join(" ") || "nicotine pouches";
-  const lead = [brand, flavour].filter(Boolean).join(" ");
+  const kind = product.kind === "device"
+    ? "heated device"
+    : product.kind === "vape"
+      ? (/\bpods?\b/i.test(name) ? "refill pods" : /\bkit\b/i.test(name) ? "kit" : "disposable vape")
+      : [mini, dots, format].filter(Boolean).join(" ") || "nicotine pouches";
+  const lead = product.kind === "vape"
+    ? (cleanText(product.name) || brand)
+    : [brand, flavour].filter(Boolean).join(" ");
   const facts = [mg ? `${mg}mg` : "", strength ? `${strength} strength` : "", kind, pouches].filter(Boolean);
   return truncate(
     `${lead}${facts.length ? ": " + facts.join(", ") : ""}. For adults 18 and over. Hand delivery within 2 miles of Edgware Road, or Pay and Collect at the shop.`,
@@ -134,9 +146,11 @@ function brandMetaDescription(brand, products) {
   const list = products || [];
   const label = brandLabel(brand);
   const devices = list.length > 0 && list.every((product) => product.kind === "device");
-  const noun = devices ? "heated devices" : "nicotine pouches";
-  const flavours = catalogueFlavours(list, devices);
-  const mgText = catalogueMgRange(list);
+  const vapes = list.length > 0 && list.every((product) => product.kind === "vape");
+  const kitsAndPods = vapes && list.every((product) => /\b(kit|pods?)\b/i.test(product.name || ""));
+  const noun = kitsAndPods ? "kits and refill pods" : vapes ? "disposable vapes" : devices ? "heated devices" : "nicotine pouches";
+  const flavours = catalogueFlavours(list, devices || vapes);
+  const mgText = vapes || devices ? "" : catalogueMgRange(list);
   const tail = "Visit our 5 London shops. 18+ only.";
   const head = `Buy ${label} ${noun} in the UK at Snus Village`;
   const options = [];
@@ -171,7 +185,16 @@ function brandIntro(brand, products) {
     .map((product) => Number(String(product.nicotine || "").replace(/[^\d.]/g, "")))
     .filter((value) => Number.isFinite(value) && value > 0);
   const count = products.length;
-  let text = `${brand} at Snus Village: ${count} ${count === 1 ? "product" : "products"}`;
+  const vapes = count > 0 && products.every((product) => product.kind === "vape");
+  const kitsAndPods = vapes && products.every((product) => /\b(kit|pods?)\b/i.test(product.name || ""));
+  const noun = kitsAndPods
+    ? "kits and refill pods"
+    : vapes
+      ? (count === 1 ? "disposable vape" : "disposable vapes")
+      : (count === 1 ? "product" : "products");
+  let text = kitsAndPods
+    ? `${brand} at Snus Village: kits and refill pods`
+    : `${brand} at Snus Village: ${count} ${noun}`;
   if (flavours.length) {
     const shown = flavours.slice(0, 8).join(", ");
     text += `, including ${shown}`;

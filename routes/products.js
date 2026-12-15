@@ -9,6 +9,7 @@ const { groupKey, groupProducts, bandOf, mgNumber, EXCLUDE_SLUGS, applyOfficialI
 const { isHiddenProduct, hiddenRedirect, notHiddenFilter } = require("../utils/hiddenProducts");
 const { tierOf } = require("../utils/strength");
 const { buildProductTitle, buildProductMetaDescription } = require("../utils/catalogSeo");
+const { flavourOptionsFor, REDIRECTS } = require("../utils/igniteProducts");
 const { HAND_DELIVERY_FEE, HAND_DELIVERY_FREE_CANS } = require("../utils/handDelivery");
 
 function cleanText(value) {
@@ -66,6 +67,10 @@ router.get("/:id", async (req, res) => {
       return res.status(404).send("Product not found");
     }
 
+    if (REDIRECTS[product.slug]) {
+      return res.redirect(301, `/products/${REDIRECTS[product.slug]}`);
+    }
+
     if (isHiddenProduct(product)) {
       return res.redirect(301, hiddenRedirect(product));
     }
@@ -91,7 +96,7 @@ router.get("/:id", async (req, res) => {
       isActive: { $ne: false },
       slug: { $nin: EXCLUDE_SLUGS },
       ...notHiddenFilter(),
-    }).select("name slug nicotine strength stock images brand flavour").lean();
+    }).select("name slug nicotine strength stock images brand flavour kind").lean();
     const mgVariants = groupProducts(sameBrand)
       .filter((group) => group.key === groupKey(product))
       .flatMap((group) => group.variants)
@@ -120,7 +125,11 @@ router.get("/:id", async (req, res) => {
       .limit(24)
       .lean();
     const currentKey = groupKey(product);
-    const relatedCards = prepareCards(related.filter((item) => groupKey(item) !== currentKey)).slice(0, 8);
+    const flavourOptions = flavourOptionsFor(product, sameBrand);
+    const flavourSlugs = new Set(flavourOptions.map((item) => item.slug));
+    const relatedCards = prepareCards(
+      related.filter((item) => groupKey(item) !== currentKey && !flavourSlugs.has(item.slug))
+    ).slice(0, 8);
 
     const reviews = await Review.find({ product: product._id }).sort({ createdAt: -1 }).limit(50).lean();
 
@@ -217,6 +226,7 @@ router.get("/:id", async (req, res) => {
       schema,
       product,
       mgVariants,
+      flavourOptions,
       related: relatedCards,
       reviews,
       reviewStats,

@@ -20,6 +20,7 @@ const { brandPath } = require("./utils/catalogSeo");
 const { ensureSuaveProducts } = require("./utils/suaveProducts");
 const { ensurePabloProducts } = require("./utils/pabloProducts");
 const { ensureIlumaProducts } = require("./utils/ilumaProducts");
+const { ensureIgniteProducts } = require("./utils/igniteProducts");
 const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
 
 require("dotenv").config();
@@ -693,6 +694,12 @@ async function startServer() {
             console.log(`Pablo catalog ready: ${pablo.after} products (${pablo.created} created, ${pablo.skipped} already present)`);
           } catch (seedErr) {
             console.error("Pablo catalog seed failed:", seedErr.message);
+          }
+          try {
+            const ignite = await ensureIgniteProducts(mongoose.connection);
+            console.log(`Ignite catalog ready: ${ignite.after} products (${ignite.created} created, ${ignite.updated} refreshed)`);
+          } catch (seedErr) {
+            console.error("Ignite catalog seed failed:", seedErr.message);
           }
           try {
             const iluma = await ensureIlumaProducts(mongoose.connection);

@@ -22,7 +22,9 @@ function totalCansInCart(cart) {
   return (cart?.items || []).reduce((sum, item) => {
     // Heated devices are not pouch cans, so they do not count toward
     // the 100-can free hand-delivery offer.
-    if (item?.product?.kind === "device") return sum;
+    const kind = String(item?.product?.kind || "").toLowerCase();
+    if (kind === "device" || kind === "vape") return sum;
+    if (/^vapes?$/i.test(String(item?.product?.category || ""))) return sum;
     return sum + (Number(item.quantity) || 0);
   }, 0);
 }
