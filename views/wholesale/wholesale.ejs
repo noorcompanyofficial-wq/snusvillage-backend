@@ -1,29 +1,20 @@
 <section class="wholesale-hero">
   <div class="wholesale-hero__content">
+    <img class="wholesale-lion" src="/images/logo/snus-village-logo.webp" alt="" width="72" height="72">
     <p class="wholesale-hero__eyebrow">Trade access only</p>
-
     <% if (isApprovedTrader) { %>
-      <h1>Wholesale products for <%= trader.businessName %></h1>
-      <p>
-        Your trader login is active. You can now view wholesale stock, trade
-        pricing, and order information.
-      </p>
+      <h1>Wholesale for <%= trader.businessName %></h1>
+      <p>Your trader login is active. Trade prices are on approval, and the team can talk through stock and dispatch.</p>
       <div class="wholesale-actions">
-        <a class="wholesale-hero__button" href="/shop">View wholesale stock</a>
+        <a class="wholesale-hero__button" href="/shop">View the range</a>
         <a class="wholesale-secondary" href="/wholesale/logout">Trader logout</a>
       </div>
     <% } else { %>
-      <h1>Wholesale access is reviewed before entry</h1>
-      <p>
-        SNUS VILLAGE wholesale is only available to verified traders. Submit
-        your business details and our team will review your application before
-        enabling wholesale access on your account.
-      </p>
+      <h1>Wholesale nicotine pouches &amp; vapes from London's specialist</h1>
+      <p>For retailers, convenience stores, vape shops and distributors. Genuine stock from our London shops. Trade prices on approval.</p>
       <div class="wholesale-actions">
-        <button class="wholesale-hero__button" type="button" data-open-wholesale>
-          Apply for trader access
-        </button>
-        <a class="wholesale-secondary" href="/wholesale/login">Trader login</a>
+        <a class="wholesale-hero__button" href="#apply">Apply for trade access</a>
+        <a class="wholesale-secondary" href="https://wa.me/447777222771" target="_blank" rel="noopener">WhatsApp the team</a>
       </div>
     <% } %>
   </div>
@@ -32,119 +23,94 @@
 <% if (success && success.length > 0) { %>
   <div class="wholesale-alert wholesale-alert--success"><%= success %></div>
 <% } %>
-
 <% if (error && error.length > 0) { %>
   <div class="wholesale-alert wholesale-alert--error"><%= error %></div>
 <% } %>
 
-<% if (isApprovedTrader) { %>
-  <section class="wholesale-info">
-    <div class="wholesale-info__item">
-      <h2>Trade pricing</h2>
-      <p>Access approved pricing for larger and repeat product orders.</p>
-    </div>
-
-    <div class="wholesale-info__item">
-      <h2>Fast-moving brands</h2>
-      <p>Build your order around the products customers ask for most.</p>
-    </div>
-
-    <div class="wholesale-info__item">
-      <h2>Account support</h2>
-      <p>Speak directly with the team about stock requirements and dispatch.</p>
-    </div>
-  </section>
-<% } else { %>
-  <section class="wholesale-locked">
-    <div>
-      <h2>Already applied?</h2>
-      <p>
-        Applications are reviewed manually. Once approved, create your trader
-        login with the same email address used on your application.
-      </p>
-    </div>
-
-    <div class="wholesale-actions">
-      <a class="wholesale-secondary" href="/wholesale/register">Create trader login</a>
-      <a class="wholesale-secondary" href="/wholesale/login">Trader login</a>
-    </div>
-  </section>
-
-  <div class="wholesale-modal" id="wholesaleModal" aria-hidden="true">
-    <div class="wholesale-modal__backdrop" data-close-wholesale></div>
-
-    <div class="wholesale-modal__panel" role="dialog" aria-modal="true" aria-labelledby="wholesaleModalTitle">
-      <button class="wholesale-modal__close" type="button" data-close-wholesale aria-label="Close wholesale enquiry">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <h2 id="wholesaleModalTitle">Trader application</h2>
-      <p>
-        Complete the form below. Wholesale access is enabled only after review.
-      </p>
-
-      <form class="wholesale-form" method="post" action="/wholesale/apply">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
-        <label>Company url<input type="text" name="company_url" tabindex="-1" autocomplete="off" value=""></label>
-      </div>
-        <label>
-          Business name
-          <input type="text" name="businessName" required />
-        </label>
-
-        <label>
-          Contact name
-          <input
-            type="text"
-            name="contactName"
-            value="<%= user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '' %>"
-            required
-          />
-        </label>
-
-        <label>
-          Business email
-          <input type="email" name="email" value="<%= user?.email || '' %>" required />
-        </label>
-
-        <label>
-          Phone number
-          <input type="tel" name="phone" required />
-        </label>
-
-        <label>
-          Company number
-          <input type="text" name="companyNumber" />
-        </label>
-
-        <label>
-          Business type
-          <select name="businessType" required>
-            <option value="">Select business type</option>
-            <option value="Retail store">Retail store</option>
-            <option value="Online retailer">Online retailer</option>
-            <option value="Distributor">Distributor</option>
-            <option value="Other trader">Other trader</option>
-          </select>
-        </label>
-
-        <label class="wholesale-form__full">
-          Website or social page
-          <input type="url" name="website" placeholder="https://example.com" />
-        </label>
-
-        <label class="wholesale-form__full">
-          What products or quantities are you interested in?
-          <textarea name="message" required></textarea>
-        </label>
-
-        <button class="wholesale-form__submit" type="submit">
-          Submit for review
-        </button>
-      </form>
-    </div>
+<section class="ws-block">
+  <h2>Why buy from Snus Village</h2>
+  <div class="ws-points">
+    <article><h3>Genuine products</h3><p>The shop sells genuine White Fox and Siberia, with the rest of the pouch range at one clear can price.</p></article>
+    <article><h3>Five London shops</h3><p>Oxford Street, Edgware Road, Camden Town, Angel and Soho.</p></article>
+    <article><h3>Ignite in the range</h3><p>Ignite kits and refill pods sit alongside the pouch brands.</p></article>
+    <article><h3>London supply</h3><p>Retail orders use hand delivery around Edgware Road or free Click &amp; Collect. Ask us how a trade order should be collected or delivered.</p></article>
   </div>
+</section>
 
-  <script src="/js/wholesale.js" defer></script>
+<% if (brands && brands.length) { %>
+<section class="ws-block">
+  <h2>Brands in the catalogue</h2>
+  <ul class="ws-brands">
+    <% brands.forEach((brand) => { %>
+      <li>
+        <% if (brand.logo) { %><img src="<%= brand.logo %>" alt=""><% } %>
+        <span><%= brand.name %></span>
+      </li>
+    <% }) %>
+  </ul>
+</section>
 <% } %>
+
+<section class="ws-block">
+  <h2>How it works</h2>
+  <ol class="ws-steps">
+    <li><strong>Apply</strong><span>Send your business details.</span></li>
+    <li><strong>We verify</strong><span>The team reviews the application.</span></li>
+    <li><strong>Approval</strong><span>Approved buyers can create a trader login.</span></li>
+    <li><strong>Trade prices</strong><span>The price list is sent after approval. Nothing is published here.</span></li>
+    <li><strong>Order</strong><span>Place the order with the team once you are approved.</span></li>
+  </ol>
+</section>
+
+<% if (!isApprovedTrader) { %>
+<section class="ws-block" id="apply">
+  <h2>Trade application</h2>
+  <p class="ws-lead">Trade prices on approval. This form is for businesses buying to resell. You must be 18 or over.</p>
+  <form class="wholesale-form ws-form" method="post" action="/wholesale/apply">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="ws-honeypot" aria-hidden="true">
+      <label>Company url<input type="text" name="company_url" tabindex="-1" autocomplete="off" value=""></label>
+    </div>
+    <label>Business name<input type="text" name="businessName" required maxlength="120"></label>
+    <label>Company number <small>(optional)</small><input type="text" name="companyNumber" maxlength="20"></label>
+    <label>Contact name<input type="text" name="contactName" value="<%= user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '' %>" required maxlength="80"></label>
+    <label>Phone<input type="tel" name="phone" required placeholder="07…"></label>
+    <label>Email<input type="email" name="email" value="<%= user?.email || '' %>" required></label>
+    <label class="ws-span">Business address<textarea name="businessAddress" required maxlength="240" rows="3"></textarea></label>
+    <label>Business type
+      <select name="businessType" required>
+        <option value="">Select</option>
+        <% (businessTypes || []).forEach((type) => { %><option value="<%= type %>"><%= type %></option><% }) %>
+      </select>
+    </label>
+    <label>Estimated monthly volume
+      <select name="monthlyVolume" required>
+        <option value="">Select</option>
+        <% (monthlyVolumes || []).forEach((volume) => { %><option value="<%= volume %>"><%= volume %></option><% }) %>
+      </select>
+    </label>
+    <fieldset class="ws-span">
+      <legend>Brands of interest</legend>
+      <div class="ws-brand-picks">
+        <% (brands || []).forEach((brand) => { %>
+          <label><input type="checkbox" name="brands" value="<%= brand.name %>"> <%= brand.name %></label>
+        <% }) %>
+      </div>
+    </fieldset>
+    <label class="ws-span">Message<textarea name="message" required maxlength="2000" rows="4"></textarea></label>
+    <label class="ws-span ws-check"><input type="checkbox" name="tradeConfirmed" value="yes" required> I am a trade buyer and I am 18 or over.</label>
+    <button class="wholesale-form__submit" type="submit">Submit for review</button>
+  </form>
+  <p class="ws-login">Already approved? <a href="/wholesale/register">Create a trader login</a> or <a href="/wholesale/login">log in</a>.</p>
+</section>
+<% } %>
+
+<section class="ws-block">
+  <h2>Questions</h2>
+  <div class="ws-faq">
+    <article><h3>Is there a minimum order?</h3><p>Ask us. A minimum is not published on the site.</p></article>
+    <article><h3>Do you deliver or is it collection?</h3><p>Ask us. Retail customers can use hand delivery near Edgware Road or Click &amp; Collect. Trade delivery or collection is agreed after approval.</p></article>
+    <article><h3>What are the payment terms?</h3><p>Ask us. Payment terms are not published. Trade prices are sent after approval.</p></article>
+  </div>
+  <p class="ws-cta"><a class="wholesale-hero__button" href="https://wa.me/447777222771" target="_blank" rel="noopener">WhatsApp +44 7777 222771</a> <a class="wholesale-secondary" href="/contact">Contact form</a></p>
+</section>

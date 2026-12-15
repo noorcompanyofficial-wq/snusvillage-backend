@@ -2498,8 +2498,9 @@ router.get("/wholesale", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), asyn
     }
 
     const archived = req.query.archived === "1";
+    const listFilter = archived ? { status: "archived" } : withOrderWindow({ status: { $ne: "archived" } });
     const [applications, pendingCount, approvedCount, rejectedCount] = await Promise.all([
-      WholesaleApplication.find(withOrderWindow({}, archived)).sort({ createdAt: -1 }).lean(),
+      WholesaleApplication.find(listFilter).sort({ createdAt: -1 }).lean(),
       WholesaleApplication.countDocuments(withOrderWindow({ status: "pending" }, archived)),
       WholesaleApplication.countDocuments(withOrderWindow({ status: "approved" }, archived)),
       WholesaleApplication.countDocuments(withOrderWindow({ status: "rejected" }, archived)),
@@ -2589,6 +2590,30 @@ router.post("/wholesale/:id/reject", isAdmin, requireAdminRole(PERMISSIONS.owner
   } catch (err) {
     console.log(err);
     req.flash("error", "Unable to reject trader");
+    res.redirect("/admin/wholesale");
+  }
+});
+
+router.post("/wholesale/:id/archive", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      req.flash("error", "Wholesale applications are stored in MongoDB, which is not connected.");
+      return res.redirect("/admin/wholesale");
+    }
+    const application = await WholesaleApplication.findById(req.params.id);
+    if (!application) {
+      req.flash("error", "Wholesale application not found");
+      return res.redirect("/admin/wholesale");
+    }
+    application.status = "archived";
+    application.reviewedAt = new Date();
+    application.reviewedBy = req.session.user._id;
+    await application.save();
+    req.flash("success", "Application archived. It is still stored.");
+    res.redirect("/admin/wholesale?archived=1");
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Unable to archive application");
     res.redirect("/admin/wholesale");
   }
 });

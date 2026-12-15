@@ -1,12 +1,40 @@
 .wholesale-hero {
-  min-height: 520px;
+  min-height: 420px;
   display: flex;
   align-items: center;
-  padding: 120px 8% 80px;
+  padding: 140px 8% 64px;
   color: #fff;
-  background:
-    linear-gradient(rgba(5, 11, 24, 0.76), rgba(5, 11, 24, 0.66)),
-    url("/images/header/h-2.jpeg") center/cover;
+  background: #0e1a2b;
+}
+.wholesale-lion { width: 72px; height: 72px; object-fit: contain; margin-bottom: 12px; }
+.ws-block { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0; color: #0e1a2b; }
+.ws-block h2 { font-family: Montserrat, sans-serif; font-size: 1.6rem; margin: 0 0 16px; }
+.ws-lead { margin: 0 0 16px; color: #31435c; }
+.ws-points, .ws-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ws-points article, .ws-faq article { background: #f7f4ee; border-radius: 16px; padding: 16px; }
+.ws-points h3, .ws-faq h3 { margin: 0 0 6px; font-size: 1rem; }
+.ws-points p, .ws-faq p { margin: 0; color: #31435c; line-height: 1.5; }
+.ws-brands { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
+.ws-brands li { width: 108px; background: #fff; border: 1px solid rgba(14,26,43,.12); border-radius: 14px; padding: 10px; text-align: center; }
+.ws-brands img { width: 72px; height: 48px; object-fit: contain; display: block; margin: 0 auto 6px; }
+.ws-brands span { font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.ws-steps { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+.ws-steps span { display: block; color: #31435c; }
+.ws-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ws-span { grid-column: 1 / -1; }
+.ws-form label, .ws-form fieldset { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.ws-form input, .ws-form select, .ws-form textarea { font: inherit; font-weight: 500; border: 1px solid rgba(14,26,43,.2); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.ws-brand-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ws-brand-picks label { flex-direction: row; align-items: center; font-weight: 600; background: #fff; border-radius: 999px; padding: 6px 10px; border: 1px solid rgba(14,26,43,.12); }
+.ws-check { flex-direction: row; align-items: center; }
+.ws-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.ws-login, .ws-cta { margin-top: 16px; }
+.ws-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.wholesale-hero__eyebrow { color: #d4a017; }
+@media (max-width: 720px) {
+  .wholesale-hero { padding: 120px 20px 40px; min-height: 0; }
+  .ws-points, .ws-faq, .ws-form { grid-template-columns: 1fr; }
+  .wholesale-hero h1 { font-size: 2rem; }
 }
 
 .wholesale-hero__content {
@@ -15,7 +43,7 @@
 
 .wholesale-hero__eyebrow {
   margin-bottom: 14px;
-  color: #ff2b2b;
+  color: #d4a017;
   font-size: 15px;
   font-weight: 800;
   text-transform: uppercase;
@@ -44,8 +72,8 @@
   padding: 0 22px;
   border: 0;
   border-radius: 6px;
-  background: #ff2b2b;
-  color: #fff;
+  background: #d4a017;
+  color: #0e1a2b;
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
