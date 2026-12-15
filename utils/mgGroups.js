@@ -123,7 +123,9 @@ function groupKey(product) {
   const field = normText(product && product.flavour);
   const flavour = !field || field === "tobacco" ? flavourFromName(product) : field;
   const split = splitToken(product);
-  return [brand, flavour || flavourFromName(product), split].filter(Boolean).join("|");
+  const name = String((product && product.name) || "");
+  const form = /\bpods?\b/i.test(name) ? "pod" : /\bkit\b/i.test(name) ? "kit" : "";
+  return [brand, flavour || flavourFromName(product), split, form].filter(Boolean).join("|");
 }
 
 function displayName(name, brand) {
