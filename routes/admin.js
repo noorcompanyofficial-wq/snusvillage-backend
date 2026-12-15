@@ -15,6 +15,8 @@ const SearchAnalytics = require("../models/SearchAnalytics");
 const PageView = require("../models/PageView");
 const HomepageContent = require("../models/HomepageContent");
 const DiscountCode = require("../models/DiscountCode");
+const PromoRedemption = require("../models/PromoRedemption");
+const { VALY50_CODE } = require("../utils/valy50");
 const StoreSettings = require("../models/StoreSettings");
 const AdminAuditLog = require("../models/AdminAuditLog");
 const isAdmin = require("../middleware/isAdmin");
@@ -1717,10 +1719,22 @@ router.get("/discounts", isAdmin, requireAdminRole(PERMISSIONS.website), async (
       mongoose.connection.readyState === 1
         ? await DiscountCode.find().sort({ createdAt: -1 }).lean()
         : [];
+    const valy50 = discounts.find((discount) => discount.code === VALY50_CODE) || null;
+    const showArchived = req.query.archived === "1";
+    const redemptions =
+      mongoose.connection.readyState === 1
+        ? await PromoRedemption.find(showArchived ? { archived: true } : { archived: { $ne: true } })
+            .sort({ createdAt: -1 })
+            .limit(200)
+            .lean()
+        : [];
 
     res.render("admin/discounts", {
       layout: adminLayout(req),
       discounts,
+      valy50,
+      redemptions,
+      showArchived,
     });
   } catch (err) {
     console.log(err);
@@ -1841,8 +1855,31 @@ router.post("/discounts/:id/toggle", isAdmin, requireAdminRole(PERMISSIONS.websi
   }
 });
 
+router.post("/discounts/redemptions/:id/archive", isAdmin, requireAdminRole(PERMISSIONS.website), async (req, res) => {
+  try {
+    const redemption = await PromoRedemption.findById(req.params.id);
+    if (!redemption) {
+      req.flash("error", "Redemption not found");
+      return res.redirect("/admin/discounts");
+    }
+    redemption.archived = true;
+    await redemption.save();
+    req.flash("success", "Redemption archived. It still counts as used.");
+    res.redirect("/admin/discounts");
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Unable to archive redemption");
+    res.redirect("/admin/discounts");
+  }
+});
+
 router.post("/discounts/:id/delete", isAdmin, requireAdminRole(PERMISSIONS.website), async (req, res) => {
   try {
+    const discount = await DiscountCode.findById(req.params.id);
+    if (discount && discount.code === VALY50_CODE) {
+      req.flash("error", "VALY50 stays in the system. Use the switch to turn it off.");
+      return res.redirect("/admin/discounts");
+    }
     await DiscountCode.findByIdAndDelete(req.params.id);
 
     global.__snusWelcomeDiscountCacheBust = Date.now();
