@@ -5,6 +5,8 @@ const Cart = require("../models/cart");
 const Order = require("../models/order");
 const Product = require("../models/Products");
 const DiscountCode = require("../models/DiscountCode");
+const { calculateDiscountForCart, recordPromoRedemption } = require("../utils/cartDiscount");
+const { VALY50_CODE, discountIdentityFromRequest } = require("../utils/valy50");
 const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
 const {
   handDeliveryFeeFor,
@@ -137,138 +139,14 @@ function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryServic
   };
 }
 
-function productMatchesDiscount(item, discount) {
-  const product = item.product;
-  if (!product) return false;
-
-  const appliesToBrand = String(discount.appliesToBrand || "").trim().toLowerCase();
-  const appliesToCategory = String(discount.appliesToCategory || "").trim().toLowerCase();
-
-  if (appliesToBrand && String(product.brand || "").trim().toLowerCase() !== appliesToBrand) {
-    return false;
-  }
-
-  if (appliesToCategory && String(product.category || "").trim().toLowerCase() !== appliesToCategory) {
-    return false;
-  }
-
-  return true;
-}
-
-async function calculateDiscountForCart(cart, code) {
-  const cleanCode = String(code || "").trim().toUpperCase();
-
-  if (!cleanCode) {
-    return {
-      ok: true,
-      code: "",
-      discount: null,
-      discountAmount: 0,
-      message: "",
-    };
-  }
-
-  const subtotal = cart.items.reduce((sum, item) => {
-    const price = item.priceAtTime || item.product?.price || 0;
-    return sum + price * item.quantity;
-  }, 0);
-
-  const discount = await DiscountCode.findOne({ code: cleanCode }).lean();
-
-  if (!discount) {
-    return {
-      ok: false,
-      code: cleanCode,
-      discount: null,
-      discountAmount: 0,
-      message: "Discount code was not found.",
-    };
-  }
-
-  if (!discount.isActive) {
-    return {
-      ok: false,
-      code: cleanCode,
-      discount,
-      discountAmount: 0,
-      message: "Discount code is not active.",
-    };
-  }
-
-  if (discount.expiresAt && new Date(discount.expiresAt) < new Date()) {
-    return {
-      ok: false,
-      code: cleanCode,
-      discount,
-      discountAmount: 0,
-      message: "Discount code has expired.",
-    };
-  }
-
-  if (discount.usageLimit > 0 && discount.usedCount >= discount.usageLimit) {
-    return {
-      ok: false,
-      code: cleanCode,
-      discount,
-      discountAmount: 0,
-      message: "Discount code usage limit has been reached.",
-    };
-  }
-
-  if (subtotal < Number(discount.minimumSpend || 0)) {
-    return {
-      ok: false,
-      code: cleanCode,
-      discount,
-      discountAmount: 0,
-      message: `Minimum spend for this code is £${Number(discount.minimumSpend || 0).toFixed(2)}.`,
-    };
-  }
-
-  const restricted = Boolean(discount.appliesToBrand || discount.appliesToCategory);
-
-  const discountableSubtotal = cart.items.reduce((sum, item) => {
-    if (restricted && !productMatchesDiscount(item, discount)) {
-      return sum;
-    }
-
-    const price = item.priceAtTime || item.product?.price || 0;
-    return sum + price * item.quantity;
-  }, 0);
-
-  if (restricted && discountableSubtotal <= 0) {
-    return {
-      ok: false,
-      code: cleanCode,
-      discount,
-      discountAmount: 0,
-      message: "This discount does not apply to the products in your cart.",
-    };
-  }
-
-  let discountAmount = 0;
-
-  if (discount.type === "percentage") {
-    discountAmount = discountableSubtotal * (Number(discount.value || 0) / 100);
-  } else {
-    discountAmount = Math.min(Number(discount.value || 0), discountableSubtotal);
-  }
-
-  discountAmount = Math.max(0, Math.min(discountAmount, subtotal));
-
-  return {
-    ok: true,
-    code: cleanCode,
-    discount,
-    discountAmount,
-    message: "Discount applied.",
-  };
-}
-
 async function calculateCheckoutTotals(req, cart, fulfilmentMethod = "delivery", deliveryService = "standard") {
   const { subtotal, shipping, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
     calculateCartTotals(cart, fulfilmentMethod, deliveryService);
-  const discountResult = await calculateDiscountForCart(cart, req.session.checkoutDiscountCode);
+  const discountResult = await calculateDiscountForCart(
+    cart,
+    req.session.checkoutDiscountCode,
+    discountIdentityFromRequest(req)
+  );
 
   if (!discountResult.ok) {
     req.session.checkoutDiscountCode = "";
@@ -583,6 +461,7 @@ async function finalisePaidOrder(order) {
       { code: order.discount.code },
       { $inc: { usedCount: 1 } }
     );
+    await recordPromoRedemption(order);
   }
 
   if (order.fulfilment?.method === "click_collect" || order.fulfilment?.deliveryService === "hand_delivery") {
@@ -855,35 +734,39 @@ router.post("/apply-discount", async (req, res, next) => {
     }
 
     const code = String(req.body.discountCode || "").trim().toUpperCase();
+    const returnTo = req.body.returnTo === "/cart" ? "/cart" : "/checkout";
 
     if (!code) {
       if (wantsJson) return res.status(400).json({ success: false, message: "Please enter a discount code." });
-      req.flash("error", "Please enter a discount code.");
-      return res.redirect("/checkout");
+      req.flash("error", "Please enter a promo code.");
+      return res.redirect(returnTo);
     }
 
-    const discountResult = await calculateDiscountForCart(cart, code);
+    const discountResult = await calculateDiscountForCart(cart, code, discountIdentityFromRequest(req));
 
     if (!discountResult.ok) {
       req.session.checkoutDiscountCode = "";
       if (wantsJson) return res.json({ success: false, message: discountResult.message });
       req.flash("error", discountResult.message);
-      return res.redirect("/checkout");
+      return res.redirect(returnTo);
     }
 
     req.session.checkoutDiscountCode = code;
+    const appliedMessage = code === VALY50_CODE
+      ? `VALY50 applied. You save £${discountResult.discountAmount.toFixed(2)} on Ignite vapes.`
+      : `Discount code ${code} applied.`;
 
     if (wantsJson) {
       return res.json({
         success: true,
-        message: `Discount code ${code} applied.`,
+        message: appliedMessage,
         appliedDiscountCode: code,
         discountAmount: discountResult.discountAmount,
       });
     }
 
-    req.flash("success", `Discount code ${code} applied.`);
-    res.redirect("/checkout");
+    req.flash("success", appliedMessage);
+    res.redirect(returnTo);
   } catch (error) {
     if (wantsJson) {
       return res.status(500).json({ success: false, message: "Something went wrong applying the discount code." });
@@ -900,7 +783,7 @@ router.post("/remove-discount", (req, res) => {
   }
 
   req.flash("success", "Discount code removed.");
-  res.redirect("/checkout");
+  res.redirect(req.body.returnTo === "/cart" ? "/cart" : "/checkout");
 });
 
 router.post("/apply-points", async (req, res, next) => {

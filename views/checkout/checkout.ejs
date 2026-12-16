@@ -223,7 +223,7 @@
     <% } %>
     <% const codeOnlyDiscount = Math.max(0, (discountAmount || 0) - ((typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.amount || 0) : 0)); %>
     <div class="checkout-total-row checkout-discount-total" id="checkoutDiscountRow" <%= codeOnlyDiscount > 0 ? "" : "hidden" %>>
-      <span>Discount</span>
+      <span><%= appliedDiscountCode === "VALY50" ? "VALY50 — 50% off Ignite" : "Discount" %></span>
       <strong id="checkoutDiscountAmount">-£<%= codeOnlyDiscount.toFixed(2) %></strong>
     </div>
 

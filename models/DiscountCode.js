@@ -76,6 +76,13 @@ const discountCodeSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    // One successful order per email, phone or account. Checked at checkout
+    // against PromoRedemption. The global usageLimit is a separate cap.
+    oncePerCustomer: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

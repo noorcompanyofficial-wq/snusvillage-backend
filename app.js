@@ -21,6 +21,7 @@ const { ensureSuaveProducts } = require("./utils/suaveProducts");
 const { ensurePabloProducts } = require("./utils/pabloProducts");
 const { ensureIlumaProducts } = require("./utils/ilumaProducts");
 const { ensureIgniteProducts } = require("./utils/igniteProducts");
+const { ensureValy50 } = require("./utils/valy50");
 const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
 
 require("dotenv").config();
@@ -672,8 +673,12 @@ async function startServer() {
       console.warn(`WARNING: Apple Pay association file is missing: ${applePayAssociationFile}`);
     }
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
+    });
+    server.on("error", (error) => {
+      console.error(`Server failed to listen on port ${PORT}: ${error.message}`);
+      process.exit(1);
     });
 
     if (!process.env.MONGO_URI) {
@@ -694,6 +699,12 @@ async function startServer() {
             console.log(`Pablo catalog ready: ${pablo.after} products (${pablo.created} created, ${pablo.skipped} already present)`);
           } catch (seedErr) {
             console.error("Pablo catalog seed failed:", seedErr.message);
+          }
+          try {
+            const valy = await ensureValy50(mongoose.connection);
+            console.log(`VALY50 promo ${valy.created ? "created" : "ready"}`);
+          } catch (seedErr) {
+            console.error("VALY50 promo seed failed:", seedErr.message);
           }
           try {
             const ignite = await ensureIgniteProducts(mongoose.connection);

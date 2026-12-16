@@ -9,6 +9,57 @@
   <div class="ph-right"><a class="btn btn-red" href="/admin/orders"><i class="fa-solid fa-receipt"></i> View Orders</a></div>
 </div>
 
+<div class="sec" id="valy50">
+  <div class="sec-head">
+    <h2>VALY50 — 50% off Ignite</h2>
+    <span class="pill <%= valy50 && valy50.isActive ? "p-active" : "p-inactive" %>"><%= valy50 && valy50.isActive ? "On" : "Off" %></span>
+  </div>
+  <div class="sec-body">
+    <p style="font-size:13px;color:var(--tx);margin:0 0 12px;">Concert code. Half price on Ignite kits and pods only. Cans and bundles stay full price. One use per email, phone or account. No end date. Turning it off stops new orders from using it. Archived redemptions still count as used.</p>
+    <% if (valy50) { %>
+      <form action="/admin/discounts/<%= valy50._id %>/toggle" method="POST" style="margin-bottom:16px;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn <%= valy50.isActive ? "btn-ghost" : "btn-red" %>" type="submit"><%= valy50.isActive ? "Turn VALY50 off" : "Turn VALY50 on" %></button>
+      </form>
+    <% } else { %>
+      <p style="font-size:12px;color:var(--mu);">VALY50 is created when the shop starts. Refresh this page after the server connects.</p>
+    <% } %>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+      <strong style="font-size:13px;"><%= showArchived ? "Archived redemptions" : "Redemptions" %></strong>
+      <% if (showArchived) { %>
+        <a href="/admin/discounts#valy50" style="font-size:12px;font-weight:700;">Show current</a>
+      <% } else { %>
+        <a href="/admin/discounts?archived=1#valy50" style="font-size:12px;font-weight:700;">Show archived</a>
+      <% } %>
+    </div>
+    <% if (!redemptions || redemptions.length === 0) { %>
+      <p style="font-size:12px;color:var(--mu);margin:0;">No <%= showArchived ? "archived " : "" %>redemptions yet.</p>
+    <% } else { %>
+      <div style="display:grid;gap:8px;">
+        <% redemptions.forEach((row) => { %>
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(14,26,43,.1);border-radius:10px;background:#f7f4ee;">
+            <div style="font-size:12px;color:#0e1a2b;">
+              <strong><%= row.code %></strong>
+              · <%= row.email || "no email" %>
+              <% if (row.phone) { %> · <%= row.phone %><% } %>
+              · £<%= Number(row.amount || 0).toFixed(2) %>
+              · <%= row.createdAt ? new Date(row.createdAt).toLocaleString("en-GB") : "" %>
+            </div>
+            <% if (!row.archived) { %>
+              <form action="/admin/discounts/redemptions/<%= row._id %>/archive" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-ghost" type="submit">Archive</button>
+              </form>
+            <% } else { %>
+              <span class="pill p-inactive">Archived</span>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
 <div class="sec">
   <div class="sec-head"><h2>Create Discount Code</h2></div>
   <form class="sec-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" action="/admin/discounts" method="POST">
@@ -58,9 +109,13 @@
           <% if (discount.isWelcomeDiscount) { %><span class="pill p-active" style="background:rgba(217,119,6,.12);color:#b45309;"><i class="fa-solid fa-star"></i> Welcome Discount</span><% } %>
           <span class="pill <%= isLive ? 'p-active' : 'p-inactive' %>"><%= isLive ? "Active" : "Inactive" %></span>
           <div class="t-actions">
+            <% if (discount.code !== "VALY50") { %>
             <form action="/admin/discounts/<%= discount._id %>/set-welcome" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-sm btn-ghost"><%= discount.isWelcomeDiscount ? "Unset Welcome" : "Set As Welcome" %></button></form>
+            <% } %>
             <form action="/admin/discounts/<%= discount._id %>/toggle" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-sm btn-ghost"><%= discount.isActive ? "Disable" : "Enable" %></button></form>
+            <% if (discount.code !== "VALY50") { %>
             <form action="/admin/discounts/<%= discount._id %>/delete" method="POST" onsubmit="return confirm('Delete this discount code?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-sm btn-danger">Delete</button></form>
+            <% } %>
           </div>
         </div>
       <% }) %>

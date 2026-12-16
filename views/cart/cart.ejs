@@ -50,7 +50,9 @@
   const artTint = (pp) => { const hay = (((pp && pp.flavour) || '') + ' ' + ((pp && pp.name) || '')); for (const [re, c] of ART_TINT) if (re.test(hay)) return c; return ART_BRAND[((pp && pp.brand) || '').toUpperCase()] || '#31435c'; };
   const artFlavour = (pp) => { if (pp && pp.flavour) return String(pp.flavour).toUpperCase(); const n = (pp && pp.name) || ''; const parts = n.split(' - '); let f = parts.length > 1 ? parts[parts.length - 1] : n; f = f.replace(/\s*\d+(\.\d+)?\s*(MG|DOT).*$/i, '').replace(/^(CUBA|NORDIC SPIRIT|ICEBERG|GARANT|KILLA|77|WHITE FOX|VELO|RUSH|SIBERIA|PABLO|NIC NAC|SUAVE)\s*/i, '').trim(); return (f || n).toUpperCase(); };
 
-      const cartTotal = Math.max(0, subtotal + deliveryFee - mm.amount);
+      const promoOff = Number(typeof promoDiscount !== "undefined" ? promoDiscount : 0) || 0;
+      const promoApplied = typeof promoCode !== "undefined" ? promoCode : "";
+      const cartTotal = Math.max(0, subtotal + deliveryFee - mm.amount - promoOff);
     %>
     <div class="cv4-layout">
 
@@ -146,6 +148,12 @@
               <% } else { %>£<%= deliveryFee.toFixed(2) %><% } %>
             </strong>
           </div>
+          <% if (promoApplied && promoOff > 0) { %>
+          <div class="cv4-summary__row cv4-promo-row">
+            <span><%= promoApplied === "VALY50" ? "VALY50 — 50% off Ignite" : promoApplied %></span>
+            <strong>-£<%= promoOff.toFixed(2) %></strong>
+          </div>
+          <% } %>
           <% if (deliveryFee > 0) { %>
             <div class="cv4-summary__shipping-note">
               Hand Delivery is &pound;4.99 within 2 miles of Edgware Road — free on 100+ cans. Or Pay and Collect free from Edgware Road.
@@ -154,6 +162,42 @@
             <div class="cv4-summary__shipping-note cv4-summary__shipping-note--free">
               <i class="fa-solid fa-circle-check"></i> You qualify for free Hand Delivery (100+ cans)
             </div>
+          <% } %>
+        </div>
+
+        <div class="cv4-promo">
+          <% if (typeof error !== "undefined" && error && error.length) { %>
+            <p class="cv4-promo__msg cv4-promo__msg--bad" role="alert"><%= error[0] %></p>
+          <% } %>
+          <% if (typeof promoError !== "undefined" && promoError) { %>
+            <p class="cv4-promo__msg cv4-promo__msg--bad" role="alert"><%= promoError %></p>
+          <% } %>
+          <% if (promoApplied && promoOff > 0) { %>
+            <p class="cv4-promo__msg cv4-promo__msg--ok" role="status">
+              <% if (promoApplied === "VALY50") { %>
+                VALY50 applied. Ignite vapes in this cart are half price.
+              <% } else { %>
+                <%= promoApplied %> applied.
+              <% } %>
+            </p>
+            <form action="/checkout/remove-discount" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="returnTo" value="/cart">
+              <button type="submit" class="cv4-promo__remove">Remove code</button>
+            </form>
+          <% } else { %>
+            <% if (typeof success !== "undefined" && success && success.length) { %>
+              <p class="cv4-promo__msg cv4-promo__msg--ok" role="status"><%= success[0] %></p>
+            <% } %>
+            <form class="cv4-promo__form" action="/checkout/apply-discount" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="returnTo" value="/cart">
+              <label class="cv4-promo__label" for="cartPromoCode">Promo code</label>
+              <div class="cv4-promo__row">
+                <input id="cartPromoCode" type="text" name="discountCode" placeholder="VALY50" autocomplete="off" autocapitalize="characters">
+                <button type="submit">Apply</button>
+              </div>
+            </form>
           <% } %>
         </div>
 

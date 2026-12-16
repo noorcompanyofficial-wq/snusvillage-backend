@@ -918,3 +918,39 @@ body > .cart .checkout-btn {
   color: #0e1a2b;
 }
 .cv4-continue-link:hover { color: #b8860b; }
+.cv4-promo { margin: 0 0 16px; }
+.cv4-promo__label {
+  display: block;
+  margin-bottom: 6px;
+  color: #0e1a2b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.cv4-promo__row { display: flex; gap: 8px; }
+.cv4-promo__row input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(14, 26, 43, .18);
+  border-radius: 10px;
+  background: #f7f4ee;
+  color: #0e1a2b;
+  padding: 10px 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.cv4-promo__row button,
+.cv4-promo__remove {
+  border: 0;
+  border-radius: 10px;
+  background: #0e1a2b;
+  color: #d4a017;
+  font-weight: 800;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.cv4-promo__msg { margin: 0 0 8px; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.cv4-promo__msg--ok { color: #1a7f37; }
+.cv4-promo__msg--bad { color: #9b2335; }
+.cv4-promo-row strong { color: #1a7f37; }

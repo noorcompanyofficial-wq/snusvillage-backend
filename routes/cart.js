@@ -4,6 +4,8 @@ const Cart = require("../models/cart");
 const Product = require("../models/Products");
 const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
 const { isHiddenProduct } = require("../utils/hiddenProducts");
+const { calculateDiscountForCart } = require("../utils/cartDiscount");
+const { discountIdentityFromRequest } = require("../utils/valy50");
 
 function databaseReady(res) {
   if (Cart.db.readyState === 1) return true;
@@ -34,11 +36,22 @@ router.get("/", async (req, res, next) => {
   try {
     if (!databaseReady(res)) return;
     const cart = await getCart(req);
+    const discountResult = await calculateDiscountForCart(
+      cart || { items: [] },
+      req.session?.checkoutDiscountCode,
+      discountIdentityFromRequest(req)
+    );
+    if (!discountResult.ok && req.session) {
+      req.session.checkoutDiscountCode = "";
+    }
     res.render("cart/cart", {
       title: "Your Cart",
       cart: cart || { items: [] },
       mixAndMatch: mixAndMatchFor(cart || { items: [] }),
       mixAndMatchTiers: MIX_AND_MATCH_TIERS,
+      promoCode: discountResult.ok ? discountResult.code : "",
+      promoDiscount: discountResult.ok ? discountResult.discountAmount : 0,
+      promoError: discountResult.ok ? "" : discountResult.message,
       sumupPublicKey: process.env.SUMUP_PUBLIC_KEY || "",
       googlePayMerchantId: process.env.GOOGLE_PAY_MERCHANT_ID || "",
     });
