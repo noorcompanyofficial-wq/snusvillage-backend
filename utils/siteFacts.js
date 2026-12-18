@@ -39,7 +39,7 @@ const SHOPS = [
     opens: "10:00",
     closes: "01:30",
     hoursText: "10:00am to 1:30am, every day",
-    note: "Flagship shop. Pay and Collect is available from this shop only.",
+    note: "Flagship shop and Click & Collect point, a short walk from Marble Arch.",
   },
   {
     area: "Oxford Street",
@@ -47,22 +47,22 @@ const SHOPS = [
     opens: "09:30",
     closes: "23:45",
     hoursText: "9:30am to 11:45pm, every day",
-    note: "The street number is not published on the site.",
+    note: "On London's most famous shopping street.",
   },
   {
     area: "Camden Town",
     localityNote: "Camden Town, London",
-    note: "Street address and opening hours are not published on the site.",
+    note: "North London.",
   },
   {
     area: "Angel",
     localityNote: "Islington, London",
-    note: "Street address and opening hours are not published on the site.",
+    note: "Islington.",
   },
   {
     area: "Soho",
     localityNote: "Central London",
-    note: "Street address and opening hours are not published on the site.",
+    note: "In the heart of the West End.",
   },
 ];
 
@@ -115,7 +115,7 @@ const FAQS = [
   {
     question: "Do you sell wholesale?",
     answer:
-      "Yes. Trade buyers apply at snusvillage.com/wholesale. The application is reviewed, and trade prices are given after approval. Wholesale prices are not published on the site.",
+      "Yes. Trade buyers apply at snusvillage.com/wholesale. The application is reviewed, and trade prices are sent after approval.",
   },
   {
     question: "Do I have to be 18?",
@@ -275,7 +275,7 @@ function shopLines() {
 function llmsText() {
   return `Snus Village is a specialist tobacco-free nicotine pouch store in London, the official London home of White Fox and Siberia. It sells genuine products only, to adults aged 18 and over. It stocks about 13 pouch brands.
 
-Shops: Edgware Road at 89 Edgware Road, London, W2 2HX (10:00am to 1:30am daily); Oxford Street (9:30am to 11:45pm daily); Camden Town; Angel in Islington; Soho. Street numbers and hours for Camden Town, Angel and Soho are not published on the site, and the Oxford Street shop number is not published either.
+Shops: Edgware Road at 89 Edgware Road, London, W2 2HX, open 10:00am to 1:30am daily; Oxford Street, open 9:30am to 11:45pm daily; Camden Town; Angel in Islington; Soho.
 
 Standard cans are £5, or 2 for £9, 3 for £12 and 5 for £20 (also 10 for £38, 50 for £180 and 100 for £350). Siberia Red is £7.99 and is outside those bundles. Ignite P15 kits are £5.99 and Ignite P45 kits are £7.99. Ignite P15 pods are £3.99 and Ignite P45 pods are £4.99. Ignite items are outside the can bundles.
 
@@ -297,11 +297,9 @@ ${llmsText()}
 
 ${shopLines()}
 
-The published phone and WhatsApp number is ${COMPANY.telephone}. Separate phone numbers for each shop are not published. Google Business profile URLs are not published on the site.
+Phone and WhatsApp: ${COMPANY.telephone}.
 
 ## Prices
-
-These are the prices shown on the site. They are not health or savings claims.
 
 - Standard nicotine pouch cans: £5 each.
 - Mix and match on those cans: 2 for £9, 3 for £12, 5 for £20, 10 for £38, 50 for £180, 100 for £350.
@@ -317,7 +315,7 @@ These are the prices shown on the site. They are not health or savings claims.
 - Hand delivery is only within 2 miles of 89 Edgware Road, London, W2 2HX. The postcode is checked at checkout.
 - Pay and Collect is from the Edgware Road shop only.
 - Snus Village does not post orders.
-- Wholesale and trade: apply at ${SITE_URL}/wholesale. Trade prices are sent after the application is approved. They are not listed on the site.
+- Wholesale and trade: apply at ${SITE_URL}/wholesale. Trade prices are sent after approval.
 - Sales are for adults aged 18 and over. Age is checked at checkout.
 - Nicotine is addictive. Snus Village does not make health claims.
 
