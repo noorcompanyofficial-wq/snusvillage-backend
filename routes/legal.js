@@ -1,11 +1,12 @@
 const express = require("express");
 const router = express.Router();
+const { FAQS, faqGraph } = require("../utils/siteFacts");
 
 const company = {
   businessName: "Snus Village",
   legalName: "X London Group Ltd",
   companyNumber: "16386545",
-  registeredOffice: "339 Oxford Street, London, England, W1S 1SQ",
+  registeredOffice: "164 Honeypot Lane, Stanmore, HA7 1EE",
   email: "hello@snusvillage.com",
   effectiveDate: "19 May 2026",
 };
@@ -189,7 +190,7 @@ const pages = {
       {
         heading: "2. Contact details for privacy matters",
         body: [
-          "If you have any questions about this Privacy Policy or wish to exercise your data protection rights, contact us at hello@snusvillage.com or write to X London Group Ltd, 339 Oxford Street, London, England, W1S 1SQ.",
+          "If you have any questions about this Privacy Policy or wish to exercise your data protection rights, contact us at hello@snusvillage.com or write to X London Group Ltd, 164 Honeypot Lane, Stanmore, HA7 1EE.",
         ],
       },
       {
@@ -727,7 +728,14 @@ router.get("/customer-service", (req, res) => {
 });
 
 router.get("/faq", (req, res) => {
-  res.redirect("/customer-service");
+  res.render("faq/faq", {
+    title: "FAQ | Snus Village",
+    description:
+      "Answers about Snus Village shops, genuine White Fox and Siberia, can prices, Ignite kits, hand delivery, Pay and Collect, wholesale and the 18+ age check.",
+    canonical: "https://www.snusvillage.com/faq",
+    faqs: FAQS,
+    pageGraph: faqGraph(),
+  });
 });
 
 Object.entries(pages).forEach(([path, page]) => {

@@ -22,6 +22,7 @@ const { ensurePabloProducts } = require("./utils/pabloProducts");
 const { ensureIlumaProducts } = require("./utils/ilumaProducts");
 const { ensureIgniteProducts } = require("./utils/igniteProducts");
 const { ensureValy50 } = require("./utils/valy50");
+const { llmsText, llmsFullText, siteGraph } = require("./utils/siteFacts");
 const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
 
 require("dotenv").config();
@@ -230,6 +231,14 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
+app.get("/llms.txt", (req, res) => {
+  res.type("text/plain; charset=utf-8").send(llmsText());
+});
+
+app.get("/llms-full.txt", (req, res) => {
+  res.type("text/plain; charset=utf-8").send(llmsFullText());
+});
+
 app.get("/sitemap.xml", async (req, res) => {
   try {
     const baseUrl = (process.env.APP_URL || "https://www.snusvillage.com").replace(/\/$/, "");
@@ -238,7 +247,10 @@ app.get("/sitemap.xml", async (req, res) => {
       { loc: "/", priority: "1.0" },
       { loc: "/shop", priority: "0.9" },
       { loc: "/about", priority: "0.6" },
+      { loc: "/faq", priority: "0.6" },
       { loc: "/nikotin-pouches-london", priority: "0.6" },
+      { loc: "/llms.txt", priority: "0.3" },
+      { loc: "/llms-full.txt", priority: "0.3" },
       { loc: "/contact", priority: "0.6" },
       { loc: "/wholesale", priority: "0.7" },
       { loc: "/strength-guide", priority: "0.5" },
@@ -527,6 +539,7 @@ app.use(async (req, res, next) => {
   res.locals.storeSettings = storeSettings;
   res.locals.welcomeDiscount = welcomeDiscount;
   res.locals.brandOrder = BRAND_ORDER;
+  res.locals.siteGraph = siteGraph();
   res.locals.brandGroups = { lower: LOWER_STRENGTHS, stronger: STRONGER_STRENGTHS };
   res.locals.normBrand = normBrand;
   res.locals.sortBrands = sortBrands;

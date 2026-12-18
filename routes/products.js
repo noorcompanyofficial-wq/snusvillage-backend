@@ -165,20 +165,25 @@ router.get("/:id", async (req, res) => {
       (id) => String(id) === String(product._id)
     );
 
+    const { brandPath } = require("../utils/catalogSeo");
+    const { productBreadcrumb } = require("../utils/siteFacts");
     const seo = buildProductSeo(product);
     const displayPrice = product.discountPrice || product.price || 0;
     const schema = JSON.stringify({
-      '@context': 'https://schema.org/',
+      '@context': 'https://schema.org',
+      '@graph': [
+      {
       '@type': 'Product',
       'name': cleanText(product.name),
       'image': (product.images && product.images[0]) || 'https://www.snusvillage.com/images/logo/snusvillage-logo.png',
       'description': seo.description,
       'brand': { '@type': 'Brand', 'name': cleanText(product.brand || 'Snus Village') },
-      'offers': {
+        'offers': {
         '@type': 'Offer',
         'url': seo.canonical,
         'priceCurrency': 'GBP',
         'price': Number(displayPrice).toFixed(2),
+        'seller': { '@type': 'Organization', 'name': 'Snus Village' },
         'availability': (product.stock > 0 || product.isActive !== false)
           ? 'https://schema.org/InStock'
           : 'https://schema.org/OutOfStock',
@@ -218,6 +223,9 @@ router.get("/:id", async (req, res) => {
           'reviewCount': reviewStats.count
         }
       } : {})
+      },
+      productBreadcrumb(product, seo.canonical, product.brand ? brandPath(product.brand) : ""),
+      ],
     });
     res.render('products/products', {
       title: seo.title,
