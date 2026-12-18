@@ -107,6 +107,7 @@
       ];
       const isAuthShell = authShellPaths.includes(pathNow);
       const isAboutPage = pathNow.startsWith("/about") || pathNow.startsWith("/faq");
+      const isSpellingPage = pathNow.startsWith("/nikotin-pouches-london");
       const isWholesalePage = pathNow.startsWith("/wholesale");
       const isWishlistPage = pathNow.startsWith("/wishlist");
     %>
@@ -151,6 +152,11 @@
     <% if (isAboutPage) { %>
       <link rel="stylesheet" href="/css/about.css?v=logo-hero-20261205" />
       <style>main { width: 100% !important; max-width: none !important; padding-top: 138px; }</style>
+    <% } %>
+
+    <% if (isSpellingPage) { %>
+      <link rel="stylesheet" href="/css/spellings.css?v=nikotin-20261218" />
+      <style>main { width: 100% !important; max-width: none !important; padding-top: 138px; background: #f7f4ee; }</style>
     <% } %>
 
     <% if (isWholesalePage) { %>
