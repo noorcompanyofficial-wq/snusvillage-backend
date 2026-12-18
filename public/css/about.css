@@ -491,6 +491,55 @@
   margin: 0;
 }
 
+.ab4-facts {
+  background: var(--sv-tint, #f7f4ee);
+  padding: 72px 0;
+}
+.ab4-facts h2 {
+  font-family: var(--ab-sans);
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 800;
+  color: var(--ab-navy);
+  margin: 0 0 24px;
+}
+.ab4-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.ab4-fact-grid article,
+.ab4-faq__item {
+  background: #fff;
+  border: 1px solid rgba(14, 26, 43, 0.1);
+  border-top: 3px solid #d4a017;
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+}
+.ab4-fact-grid h3,
+.ab4-faq__item summary {
+  font-family: var(--ab-sans);
+  color: #0e1a2b;
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+.ab4-fact-grid p,
+.ab4-faq__item p,
+.ab4-facts__legal {
+  color: #3d4c63;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+.ab4-facts__legal { margin-top: 18px; }
+.ab4-fact-grid a,
+.ab4-facts__legal a { color: #0e1a2b; font-weight: 800; }
+.ab4-faq { background: var(--sv-tint, #f7f4ee); padding: 28px 0 72px; }
+.ab4-faq__list { display: grid; gap: 12px; }
+.ab4-faq__item summary { cursor: pointer; list-style: none; }
+.ab4-faq__item summary::-webkit-details-marker { display: none; }
+.ab4-faq__item p { margin-top: 8px; }
+
 /* ── Responsive ── */
 @media (max-width: 1024px) {
   .ab4-pillar-grid { grid-template-columns: 1fr 1fr; }
@@ -511,6 +560,7 @@
   .ab4-hero  { padding: 56px 0; }
   .ab4-hero__copy h1 { font-size: 38px; }
   .ab4-pillar-grid { grid-template-columns: 1fr; }
+  .ab4-fact-grid { grid-template-columns: 1fr; }
   .ab4-stat-grid   { grid-template-columns: 1fr 1fr; }
   .ab4-mission  { padding: 64px 0; }
   .ab4-cta__inner { flex-direction: column; align-items: flex-start; }

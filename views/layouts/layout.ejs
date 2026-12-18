@@ -46,6 +46,14 @@
     %>
     <meta name="robots" content="<%= robotsContent %>">
     <link rel="canonical" href="<%= pageUrl %>">
+    <%
+      const structuredGraph = (typeof pageGraph !== "undefined" && pageGraph)
+        ? pageGraph
+        : (typeof siteGraph !== "undefined" ? siteGraph : null);
+    %>
+    <% if (structuredGraph) { %>
+      <script type="application/ld+json"><%- JSON.stringify(structuredGraph) %></script>
+    <% } %>
     <% if (typeof prevUrl !== "undefined" && prevUrl) { %><link rel="prev" href="<%= prevUrl %>"><% } %>
     <% if (typeof nextUrl !== "undefined" && nextUrl) { %><link rel="next" href="<%= nextUrl %>"><% } %>
 
@@ -98,7 +106,7 @@
         "/auth/reset-verify",
       ];
       const isAuthShell = authShellPaths.includes(pathNow);
-      const isAboutPage = pathNow.startsWith("/about");
+      const isAboutPage = pathNow.startsWith("/about") || pathNow.startsWith("/faq");
       const isWholesalePage = pathNow.startsWith("/wholesale");
       const isWishlistPage = pathNow.startsWith("/wishlist");
     %>

@@ -3,35 +3,35 @@
     {
       label: "Flagship Store",
       title: "Edgware Road",
-      desc:  "89 Edgware Road — our flagship store and Click & Collect point, a short walk from Marble Arch.",
+      desc:  "89 Edgware Road, London, W2 2HX. Open 10:00am to 1:30am every day. This is the only Pay and Collect shop.",
       map:   "https://www.google.com/maps?q=89+Edgware+Road+London+W2+2HX&output=embed",
       link:  "/contact"
     },
     {
       label: "London Shop",
       title: "Oxford Street",
-      desc:  "On London's most famous shopping street — rated 5.0 on Google by our customers.",
+      desc:  "Oxford Street, London. Open 9:30am to 11:45pm every day. The street number is not listed here.",
       map:   "https://www.google.com/maps?q=Oxford+Street+London&output=embed",
       link:  "/contact"
     },
     {
       label: "London Shop",
       title: "Camden Town",
-      desc:  "North London — well-stocked with popular flavours and brands across all strength levels.",
+      desc:  "Camden Town, London. The street address and opening hours are not listed on this page.",
       map:   "https://www.google.com/maps?q=Camden+High+Street+London&output=embed",
       link:  "/contact"
     },
     {
       label: "London Shop",
       title: "Angel",
-      desc:  "Islington — a full range of brands and strengths, with new drops landing every week.",
+      desc:  "Angel, Islington. The street address and opening hours are not listed on this page.",
       map:   "https://www.google.com/maps?q=Angel+Islington+London&output=embed",
       link:  "/contact"
     },
     {
       label: "London Shop",
       title: "Soho",
-      desc:  "In the heart of the West End — pop in for the full Snus Village range, every can £5.",
+      desc:  "Soho, central London. The street address and opening hours are not listed on this page.",
       map:   "https://www.google.com/maps?q=Soho+London&output=embed",
       link:  "/contact"
     }
@@ -67,7 +67,7 @@
     <div class="ab4-hero__copy">
       <div class="ab4-eyebrow">About Snus Village</div>
       <h1>London's premium<br><em>nicotine pouch</em><br>specialist.</h1>
-      <p>Snus Village brings trusted brands, fast-moving flavours, and focused product support to adult customers across London and the UK — every can £5, in store and online.</p>
+      <p>Snus Village is the official London home of White Fox and Siberia. Genuine tobacco-free nicotine pouches for adults aged 18 and over, in five London shops and online.</p>
       <div class="ab4-hero__btns">
         <a href="/shop" class="ab4-btn ab4-btn--red">Shop All Products</a>
         <a href="/wholesale" class="ab4-btn ab4-btn--outline">Wholesale Enquiry</a>
@@ -193,15 +193,48 @@
   </div>
 </section>
 
+<section class="ab4-facts">
+  <div class="ab4-wrap">
+    <div class="ab4-eyebrow ab4-eyebrow--dark">Plain facts</div>
+    <h2>What the shop actually does</h2>
+    <div class="ab4-fact-grid">
+      <article>
+        <h3>Genuine products</h3>
+        <p>Snus Village sells genuine products only. It is the official London home of White Fox and Siberia, with about 13 pouch brands.</p>
+      </article>
+      <article>
+        <h3>Cans</h3>
+        <p>A standard can is £5. Mix and match is 2 for £9, 3 for £12, 5 for £20, 10 for £38, 50 for £180 and 100 for £350. Siberia Red is £7.99 and sits outside those bundles.</p>
+      </article>
+      <article>
+        <h3>Ignite</h3>
+        <p>Ignite P15 kits are £5.99 and P45 kits are £7.99. P15 pods are £3.99 and P45 pods are £4.99. They are not part of the can bundles.</p>
+      </article>
+      <article>
+        <h3>Delivery and collection</h3>
+        <p>Hand delivery is £4.99 within 2 miles of Edgware Road, and free on 100 or more cans. Pay and Collect is free from Edgware Road only. There is no postal delivery.</p>
+      </article>
+      <article>
+        <h3>Wholesale</h3>
+        <p>Trade buyers apply at <a href="/wholesale">/wholesale</a>. Trade prices are sent after approval. They are not published here.</p>
+      </article>
+      <article>
+        <h3>Age</h3>
+        <p>Sales are for adults aged 18 and over. Age is checked at checkout. Nicotine is addictive. This page makes no health claims.</p>
+      </article>
+    </div>
+    <% if (typeof company !== "undefined" && company) { %>
+      <p class="ab4-facts__legal"><%= company.brand %> is operated by <%= company.legalName %>, company <%= company.companyNumber %>. Registered office: <%= company.registeredOffice %>. Email <a href="mailto:<%= company.email %>"><%= company.email %></a>. Phone <%= company.telephone %>.</p>
+    <% } %>
+  </div>
+</section>
+
 <!-- ── SEO copy ── -->
 <section class="ab4-seo">
   <div class="ab4-wrap">
     <h2>About Snus Village London</h2>
     <p>
-      Snus Village is London's specialist nicotine pouch store — five shops across the capital
-      (Oxford Street, Edgware Road, Camden Town, Angel and Soho) and an online store where every
-      can is £5. We stock 13 trusted brands and 237 cans, with free Click &amp; Collect, hand
-      delivery within 2 miles of Edgware Road, and age-restricted sales for adult customers only.
+      Snus Village is London's specialist tobacco-free nicotine pouch store, and the official London home of White Fox and Siberia. The five shops are Oxford Street, Edgware Road, Camden Town, Angel and Soho. Standard cans are £5. Orders are handed over within 2 miles of Edgware Road, or collected free from Edgware Road. There is no postal delivery. Sales are for adults aged 18 and over.
     </p>
   </div>
 </section>

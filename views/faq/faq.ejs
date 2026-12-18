@@ -1,0 +1,36 @@
+<div class="ab4-crumb">
+  <div class="ab4-wrap">
+    <nav class="ab4-crumb__nav" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>FAQ</span>
+    </nav>
+  </div>
+</div>
+
+<section class="ab4-hero">
+  <div class="ab4-wrap ab4-hero__inner">
+    <div class="ab4-hero__copy">
+      <div class="ab4-eyebrow">FAQ</div>
+      <h1>Straight answers<br>about <em>Snus Village.</em></h1>
+      <p>Shops, genuine White Fox and Siberia, prices, hand delivery, Pay and Collect, wholesale and the 18+ check. Nicotine is addictive. These answers make no health claims.</p>
+      <div class="ab4-hero__btns">
+        <a href="/shop" class="ab4-btn ab4-btn--red">Shop</a>
+        <a href="/about" class="ab4-btn ab4-btn--outline">About the shops</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ab4-faq">
+  <div class="ab4-wrap">
+    <div class="ab4-faq__list">
+      <% (faqs || []).forEach(function (item) { %>
+        <details class="ab4-faq__item" open>
+          <summary><%= item.question %></summary>
+          <p><%= item.answer %></p>
+        </details>
+      <% }) %>
+    </div>
+  </div>
+</section>
