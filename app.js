@@ -238,6 +238,7 @@ app.get("/sitemap.xml", async (req, res) => {
       { loc: "/", priority: "1.0" },
       { loc: "/shop", priority: "0.9" },
       { loc: "/about", priority: "0.6" },
+      { loc: "/nikotin-pouches-london", priority: "0.6" },
       { loc: "/contact", priority: "0.6" },
       { loc: "/wholesale", priority: "0.7" },
       { loc: "/strength-guide", priority: "0.5" },
@@ -627,6 +628,7 @@ app.get("/health/shipping", async (req, res) => {
 // ====== Routes ======
 app.use("/", indexRoutes);
 app.use("/about", aboutRoutes);
+app.use("/nikotin-pouches-london", require("./routes/nikotin"));
 
 app.use("/contact", contactRouter);
 
