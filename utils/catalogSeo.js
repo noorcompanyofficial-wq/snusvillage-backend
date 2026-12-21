@@ -62,48 +62,73 @@ function flavourLead(product) {
   return titleCase(lead || product.flavour || brand || "Nicotine pouch");
 }
 
+function isVapeProduct(product) {
+  const kind = String(product?.kind || "").toLowerCase();
+  const category = String(product?.category || "");
+  return kind === "vape" || /^vapes?$/i.test(category) || /^ignite$/i.test(String(product?.brand || "").trim());
+}
+
+function strengthMg(product) {
+  const raw = cleanText(product?.nicotine).replace(/mg/i, "").trim();
+  if (!raw || !/\d/.test(raw)) return "";
+  return `${raw}mg`;
+}
+
+function pouchFlavour(product) {
+  const brand = cleanText(product?.brand);
+  let flavour = cleanText(product?.flavour);
+  if (!flavour) {
+    flavour = cleanText(product?.name);
+    if (brand) {
+      const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      flavour = flavour.replace(new RegExp("^" + escaped + "\\s*[-–—:]?\\s*", "i"), "");
+    }
+  }
+  flavour = flavour.replace(/\b\d+(?:\.\d+)?\s*mg\b/gi, " ").replace(/\s+/g, " ").trim();
+  return titleCase(flavour);
+}
+
 function buildProductTitle(product) {
+  if (isVapeProduct(product)) {
+    const name = cleanText(product.name) || "Ignite vape";
+    const form = /\bpods?\b/i.test(name) ? "" : /\bkit\b/i.test(name) ? "" : " Vape";
+    return `${name}${form} | Snus Village London`;
+  }
+  if (product.kind === "device") {
+    const name = cleanText(product.name) || titleCase(product.brand) || "Device";
+    return `${name} | Snus Village London`;
+  }
+
   const brand = titleCase(product.brand);
-  const mg = cleanText(product.nicotine).replace(/mg/i, "");
-  let lead = flavourLead(product);
-  if (mg) lead = lead.replace(new RegExp("\\s+" + mg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*mg$", "i"), "");
-  const head = product.kind === "device"
-    ? lead
-    : product.kind === "vape"
-      ? (/\b(kit|pods?)\b/i.test(cleanText(product.name))
-        ? cleanText(product.name)
-        : `${cleanText(product.name) || lead} Disposable Vape`)
-      : `${lead} Nicotine Pouches`;
-  const parts = [head];
-  if (brand && !head.toLowerCase().includes(brand.toLowerCase())) parts.push(brand);
-  if (mg) parts.push(`${mg}mg`);
-  return truncate(parts.join(" | "), 70);
+  const flavour = pouchFlavour(product);
+  const strength = strengthMg(product);
+  const flavourHasStrength = strength && new RegExp(`\\b${strength.replace(".", "\\.")}\\b`, "i").test(flavour);
+  const head = [brand, flavour, flavourHasStrength ? "" : strength, "Nicotine Pouches"].filter(Boolean).join(" ");
+  return `${head} | Snus Village London`;
 }
 
 function buildProductMetaDescription(product) {
-  const brand = titleCase(product.brand || "Snus Village");
-  const flavour = titleCase(product.flavour) || (product.kind === "vape" ? "" : cleanText(product.name));
-  const mg = cleanText(product.nicotine).replace(/mg/i, "");
-  const strength = product.kind === "vape" || product.kind === "device" ? "" : cleanText(tierOf(product).label);
-  const format = cleanText(product.format);
-  const pouches = Number(product.pouchesPerCan) > 0 ? `${product.pouchesPerCan} pouches per can` : "";
   const name = cleanText(product.name);
-  const mini = /\bmini\b/i.test(name) ? "mini" : "";
-  const dotMatch = name.match(/\b(\d+)\s*dots?\b/i);
-  const dots = dotMatch ? `${dotMatch[1]}-dot` : "";
-  const kind = product.kind === "device"
-    ? "heated device"
-    : product.kind === "vape"
-      ? (/\bpods?\b/i.test(name) ? "refill pods" : /\bkit\b/i.test(name) ? "kit" : "disposable vape")
-      : [mini, dots, format].filter(Boolean).join(" ") || "nicotine pouches";
-  const lead = product.kind === "vape"
-    ? (cleanText(product.name) || brand)
-    : [brand, flavour].filter(Boolean).join(" ");
-  const facts = [mg ? `${mg}mg` : "", strength ? `${strength} strength` : "", kind, pouches].filter(Boolean);
-  return truncate(
-    `${lead}${facts.length ? ": " + facts.join(", ") : ""}. For adults 18 and over. Hand delivery within 2 miles of Edgware Road, or Pay and Collect at the shop.`,
-    160
-  );
+  if (isVapeProduct(product)) {
+    const model = (name.match(/\b(P\d+)\b/i) || [])[1] || "";
+    const pod = /\bpods?\b/i.test(name);
+    const subject = name || "Ignite vape";
+    const detail = pod && model ? `, refill pods for the Ignite ${model.toUpperCase()} kit` : "";
+    return `Buy the genuine ${subject}${detail} at Snus Village. Pay & Collect at Edgware Road and local hand delivery. 18+ only.`;
+  }
+  if (product.kind === "device") {
+    return `Buy the genuine ${name || "device"} at Snus Village. 5 London shops, Pay & Collect at Edgware Road and local hand delivery. 18+ only.`;
+  }
+
+  const brand = titleCase(product.brand);
+  const flavour = pouchFlavour(product);
+  const strength = strengthMg(product);
+  const label = cleanText(tierOf(product).label);
+  const pouches = Number(product.pouchesPerCan) > 0 ? `${Number(product.pouchesPerCan)} pouches/can` : "";
+  const facts = [strength, label, pouches].filter(Boolean);
+  const who = [brand, flavour].filter(Boolean).join(" ");
+  const detail = facts.length ? ` (${facts.join(", ")})` : "";
+  return `Buy genuine ${who}${detail} at Snus Village. 5 London shops, Pay & Collect at Edgware Road & local hand delivery. 18+ only.`;
 }
 
 function brandLabel(brand) {

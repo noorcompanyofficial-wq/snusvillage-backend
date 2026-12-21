@@ -63,11 +63,15 @@
         <a href="/shop">All Products</a>
         <a href="/nikotin-pouches-london">Nikotin pouches</a>
         <a href="<%= brandPath('WHITE FOX') %>">White Fox</a>
+        <a href="<%= brandPath('77') %>">77</a>
         <a href="<%= brandPath('SIBERIA') %>">Siberia</a>
         <a href="<%= brandPath('PABLO') %>">Pablo</a>
         <a href="<%= brandPath('SUAVE') %>">Suave</a>
         <a href="<%= brandPath('ILUMA') %>">Iluma</a>
         <a href="<%= brandPath('IGNITE') %>">Ignite</a>
+        <% (typeof igniteProductLinks !== "undefined" ? igniteProductLinks : []).forEach(function (item) { %>
+          <a href="<%= item.href %>"><%= item.label %></a>
+        <% }) %>
         <a href="/strength-guide">Light Pouches</a>
         <a href="/strength-guide">Normal Pouches</a>
         <a href="/strength-guide">Strong Pouches</a>
