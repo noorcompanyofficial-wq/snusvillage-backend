@@ -191,4 +191,4 @@ async function ensureIgniteProducts(connection) {
   };
 }
 
-module.exports = { ensureIgniteProducts, PRODUCTS, KITS, PODS, flavourOptionsFor, REDIRECTS };
+module.exports = { ensureIgniteProducts, PRODUCTS, KITS, PODS, flavourOptionsFor, REDIRECTS, slugFor };

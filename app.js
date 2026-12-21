@@ -23,6 +23,7 @@ const { ensureIlumaProducts } = require("./utils/ilumaProducts");
 const { ensureIgniteProducts } = require("./utils/igniteProducts");
 const { ensureValy50 } = require("./utils/valy50");
 const { llmsText, llmsFullText, siteGraph } = require("./utils/siteFacts");
+const { PRODUCTS: IGNITE_PRODUCTS, slugFor: igniteSlug } = require("./utils/igniteProducts");
 const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
 
 require("dotenv").config();
@@ -540,6 +541,10 @@ app.use(async (req, res, next) => {
   res.locals.welcomeDiscount = welcomeDiscount;
   res.locals.brandOrder = BRAND_ORDER;
   res.locals.siteGraph = siteGraph();
+  res.locals.igniteProductLinks = IGNITE_PRODUCTS.map((item) => ({
+    href: `/products/${igniteSlug(item)}`,
+    label: `Ignite ${item.code} ${item.form === "pod" ? "Pods" : "Kit"} ${item.flavour}`,
+  }));
   res.locals.brandGroups = { lower: LOWER_STRENGTHS, stronger: STRONGER_STRENGTHS };
   res.locals.normBrand = normBrand;
   res.locals.sortBrands = sortBrands;

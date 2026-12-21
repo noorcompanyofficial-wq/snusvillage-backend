@@ -47,7 +47,7 @@ function truncateSentence(value, maxLength = 155) {
 
 function buildProductSeo(product) {
   const title = buildProductTitle(product);
-  const description = truncateSentence(buildProductMetaDescription(product));
+  const description = buildProductMetaDescription(product);
   const canonical = `https://www.snusvillage.com${productUrl(product)}`;
 
   return { title, description, canonical };
