@@ -1,4 +1,5 @@
 const { tierOf } = require("./strength");
+const { isCaffeineProduct, caffeineAmount } = require("./caffeineProduct");
 
 const PAGE_SIZE = 24;
 
@@ -89,7 +90,8 @@ function pouchFlavour(product) {
 }
 
 function caffeineMg(product) {
-  const raw = cleanText(product?.caffeine).replace(/mg/i, "").trim();
+  if (!isCaffeineProduct(product)) return "";
+  const raw = caffeineAmount(product) || cleanText(product?.caffeine).replace(/mg/i, "").trim();
   if (!raw || !/\d/.test(raw)) return "";
   return `${raw}mg`;
 }
@@ -168,6 +170,7 @@ function catalogueFlavours(products, devices) {
 
 function catalogueMgRange(products) {
   const mgs = (products || [])
+    .filter((product) => !isCaffeineProduct(product))
     .map((product) => Number(String(product.nicotine || "").replace(/[^\d.]/g, "")))
     .filter((value) => Number.isFinite(value) && value > 0);
   if (!mgs.length) return "";
@@ -189,18 +192,47 @@ function isWhiteFoxBrand(brand) {
   return /^white\s*fox$/i.test(cleanText(brand));
 }
 
-function whiteFoxMetaDescription() {
-  return "Buy White Fox snus and nicotine pouches in London. Blue, Double Mint, Peppered Mint and Full Charge, 4mg to 16mg. 5 shops. 18+.";
+function whiteFoxFacts(products) {
+  const list = products || [];
+  const flavours = catalogueFlavours(list, false);
+  const mgText = catalogueMgRange(list);
+  const prices = list
+    .map((product) => Number(product.discountPrice > 0 ? product.discountPrice : product.price))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const uniquePrices = Array.from(new Set(prices.map((value) => value.toFixed(2))));
+  let priceText = "";
+  if (uniquePrices.length === 1) priceText = `£${Number(uniquePrices[0]).toFixed(2).replace(/\.00$/, "")}`;
+  else if (prices.length) priceText = `from £${Math.min(...prices).toFixed(2).replace(/\.00$/, "")}`;
+  return {
+    flavours,
+    flavourText: joinFlavourList(flavours, false),
+    mgText,
+    priceText,
+  };
+}
+
+function whiteFoxMetaDescription(products) {
+  const facts = whiteFoxFacts(products);
+  const bits = ["Buy White Fox snus and nicotine pouches in London"];
+  if (facts.flavourText) bits[0] += `. ${facts.flavourText}`;
+  if (facts.mgText) bits.push(facts.mgText);
+  bits.push("5 shops. 18+.");
+  return truncate(bits.join(". ").replace("London. ", "London. "), 160);
 }
 
 function whiteFoxIntro(products) {
-  const count = (products || []).length;
-  const countText = count ? `${count} White Fox cans` : "White Fox cans";
-  return `White Fox is a tobacco-free, all-white nicotine pouch brand. Snus Village is the official London home of White Fox and sells ${countText} in Blue, Double Mint, Peppered Mint and Full Charge, from 4mg to 16mg per pouch. Every listed can is £5. Shop in Oxford Street, Edgware Road, Camden Town, Angel or Soho, or order online for hand delivery within 2 miles of Edgware Road, or free Pay and Collect from Edgware Road. Adults 18 and over.`;
+  const facts = whiteFoxFacts(products);
+  let text = "White Fox is a tobacco-free, all-white nicotine pouch. Snus Village is the official London home of White Fox";
+  if (facts.flavourText) text += ` and stocks ${facts.flavourText}`;
+  if (facts.mgText) text += `, from ${facts.mgText.replace(" to ", " to ")}`;
+  text += ".";
+  if (facts.priceText) text += ` Cans are ${facts.priceText}.`;
+  text += " Visit Oxford Street, 89 Edgware Road (W2 2HX), Camden Town, Angel or Soho, or order online for hand delivery within 2 miles of Edgware Road, or free Pay and Collect from Edgware Road. Adults 18 and over.";
+  return text;
 }
 
 function brandMetaDescription(brand, products) {
-  if (isWhiteFoxBrand(brand)) return whiteFoxMetaDescription();
+  if (isWhiteFoxBrand(brand)) return whiteFoxMetaDescription(products);
   const list = products || [];
   const label = brandLabel(brand);
   const devices = list.length > 0 && list.every((product) => product.kind === "device");
@@ -241,6 +273,7 @@ function brandIntro(brand, products) {
     flavours.push(flavour);
   });
   const mgs = products
+    .filter((product) => !isCaffeineProduct(product))
     .map((product) => Number(String(product.nicotine || "").replace(/[^\d.]/g, "")))
     .filter((value) => Number.isFinite(value) && value > 0);
   const count = products.length;
@@ -278,6 +311,7 @@ module.exports = {
   brandIntro,
   brandMetaDescription,
   isWhiteFoxBrand,
+  whiteFoxFacts,
   brandLabel,
   cleanText,
 };

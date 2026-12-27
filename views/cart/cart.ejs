@@ -398,11 +398,11 @@
         let returnUrl = "";
 
         try {
-          const paymentResponse = await paymentRequest.show(paymentMethodEvent);
           const ageBox = document.getElementById("cartExpressAgeConfirm");
           if (!ageBox || !ageBox.checked) {
             throw new Error("Please confirm you are 18 or over before using express checkout.");
           }
+          const paymentResponse = await paymentRequest.show(paymentMethodEvent);
           const orderDetails = normaliseWalletDetails(paymentResponse);
           const orderResult = await postJson("/checkout/express/create-order", {
             ...orderDetails,

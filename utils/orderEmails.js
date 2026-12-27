@@ -270,7 +270,7 @@ Thank you for shopping with Snus Village.
   return { ok: true };
 }
 
-async function sendAbandonedCheckoutEmail(order, unsubscribeUrl) {
+async function sendAbandonedCheckoutEmail(order, unsubscribeUrl, cartUrl) {
   const transporter = getEmailTransporter();
 
   if (!transporter || !order?.customer?.email) {
@@ -278,7 +278,7 @@ async function sendAbandonedCheckoutEmail(order, unsubscribeUrl) {
   }
 
   const orderNumber = getOrderNumber(order);
-  const checkoutUrl = `${String(process.env.APP_URL || process.env.BASE_URL || "https://www.snusvillage.com").replace(/\/$/, "")}/checkout`;
+  const checkoutUrl = cartUrl || `${String(process.env.APP_URL || process.env.BASE_URL || "https://www.snusvillage.com").replace(/\/$/, "")}/cart`;
   const text = `
 Hi ${order.customer.firstName || "Customer"},
 
@@ -290,7 +290,7 @@ Total: ${formatMoney(order.total)}
 Items:
 ${buildItemsText(order)}
 
-You can finish checkout here:
+You can return to this basket here:
 ${checkoutUrl}
 
 This is a one-time reminder about an unpaid order. If you already paid, you can ignore this email.

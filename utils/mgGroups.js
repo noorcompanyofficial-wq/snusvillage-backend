@@ -58,6 +58,7 @@ const NORDIC_PACKSHOT_SLUGS = [
 
 const { tierOf } = require("./strength");
 const { isHiddenProduct } = require("./hiddenProducts");
+const { isCaffeineProduct, caffeineAmount } = require("./caffeineProduct");
 
 // Suave prints strength as a word plus dots on the lid. The shop filter
 // still uses the site-wide mg tiers (strengthKey); only the label, bar
@@ -94,6 +95,10 @@ function normText(value) {
 }
 
 function mgNumber(product) {
+  if (isCaffeineProduct(product)) {
+    const caffeine = Number(caffeineAmount(product));
+    return Number.isFinite(caffeine) && caffeine > 0 ? caffeine : 0;
+  }
   const match = String((product && (product.nicotine || product.name)) || "").match(/(\d+(?:\.\d+)?)/);
   return match ? parseFloat(match[1]) : 999;
 }
@@ -143,6 +148,9 @@ function displayBrand(brand) {
 }
 
 function bandOf(product) {
+  if (isCaffeineProduct(product)) {
+    return { key: "", color: "#2563eb", label: "Caffeine", pct: 0 };
+  }
   const tier = tierOf(product);
   return { key: tier.id, color: tier.color, label: tier.label, pct: tier.pct };
 }
@@ -192,22 +200,24 @@ function variantPayload(variant, siblings) {
   const price = variantPrice(variant);
   const device = variant && variant.kind === "device";
   const vape = variant && variant.kind === "vape";
+  const caffeine = isCaffeineProduct(variant);
   const nonPouch = device || vape;
   return {
     id: String(variant._id),
     slug: variant.slug || "",
     mg: nonPouch ? 0 : mgNumber(variant),
-    strength: nonPouch ? "" : (variant.strength || ""),
-    strengthKey: nonPouch ? "" : band.key,
+    strength: nonPouch || caffeine ? "" : (variant.strength || ""),
+    strengthKey: nonPouch || caffeine ? "" : band.key,
     color: nonPouch ? "#d4a017" : (mark ? mark.color : band.color),
-    label: nonPouch ? "" : (mark ? mark.label : band.label),
-    pct: nonPouch ? 0 : (mark ? mark.pct : band.pct),
+    label: nonPouch ? "" : (caffeine ? "Caffeine" : (mark ? mark.label : band.label)),
+    pct: nonPouch || caffeine ? 0 : (mark ? mark.pct : band.pct),
     stock: Number(variant.stock || 0),
     image: displayImage(variant),
     name: displayName(variant.name, variant.brand),
     price,
     listPrice: Number(variant.price || 0),
-    nicotine: variant.nicotine || "",
+    nicotine: caffeine ? "" : (variant.nicotine || ""),
+    caffeine: caffeine ? caffeineAmount(variant) : "",
   };
 }
 

@@ -263,6 +263,14 @@ const orderSchema = new mongoose.Schema(
         type: String,
         default: "",
       },
+      abandonedReminderAttempts: {
+        type: Number,
+        default: 0,
+      },
+      abandonedReminderSkipped: {
+        type: Boolean,
+        default: false,
+      },
     },
 
     royalMail: {

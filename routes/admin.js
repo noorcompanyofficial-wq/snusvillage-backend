@@ -1326,12 +1326,11 @@ router.get("/funnel", isAdmin, requireAdminRole(PERMISSIONS.analytics), async (r
       });
     }
 
-    const [productViewsFromPages, productViewsFromFunnel, addToCart, checkoutStarted, paidOrders, recent] =
+    const [productViewSessions, checkoutSessions, addToCart, paidOrders, recent] =
       await Promise.all([
-        PageView.countDocuments({ path: { $regex: "^/products/" }, createdAt: { $gte: sevenDaysAgo } }),
-        FunnelEvent.countDocuments({ type: "product_view", createdAt: { $gte: sevenDaysAgo } }),
+        FunnelEvent.distinct("sessionId", { type: "product_view", createdAt: { $gte: sevenDaysAgo }, sessionId: { $nin: ["", null] } }),
+        FunnelEvent.distinct("sessionId", { type: "checkout_started", createdAt: { $gte: sevenDaysAgo }, sessionId: { $nin: ["", null] } }),
         FunnelEvent.countDocuments({ type: "add_to_cart", createdAt: { $gte: sevenDaysAgo } }),
-        FunnelEvent.countDocuments({ type: "checkout_started", createdAt: { $gte: sevenDaysAgo } }),
         Order.countDocuments({ paymentStatus: "paid", createdAt: { $gte: sevenDaysAgo } }),
         FunnelEvent.find({ createdAt: { $gte: sevenDaysAgo } }).sort({ createdAt: -1 }).limit(30).lean(),
       ]);
@@ -1339,9 +1338,9 @@ router.get("/funnel", isAdmin, requireAdminRole(PERMISSIONS.analytics), async (r
     res.render("admin/funnel", {
       layout: adminLayout(req),
       stats: {
-        productViews: Math.max(productViewsFromPages, productViewsFromFunnel),
+        productViews: productViewSessions.length,
         addToCart,
-        checkoutStarted,
+        checkoutStarted: checkoutSessions.length,
         paidOrders,
       },
       recent,

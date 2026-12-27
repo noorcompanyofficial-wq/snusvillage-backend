@@ -23,7 +23,7 @@
   const isPod = isVape && /\bpods?\b/i.test(product.name || "");
   const vapeModel = (String(product.name || "").match(/\b(P\d+)\b/i) || [])[1] || "";
   const hidePouch = isDevice || isVape;
-  const isCaffeine = Boolean(String(product.caffeine || "").trim());
+  const isCaffeine = Boolean(String(product.caffeine || "").trim()) || /caffeine/i.test(`${product.sku || ""} ${product.slug || ""} ${product.name || ""}`);
   const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
   const highlights = isVape
     ? [product.flavour && String(product.flavour), isPod ? `Refill pods for the Ignite ${vapeModel} kit` : "Kit", "18+ only"].filter(Boolean)
