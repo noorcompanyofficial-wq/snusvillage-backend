@@ -711,7 +711,7 @@
           <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
           <%
             const normBrandName = (typeof normBrand === "function") ? normBrand : (name) => String(name || '').toUpperCase().replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
-            const lowerOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.lower) ? brandGroups.lower : ["WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC", "SUAVE"];
+            const lowerOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.lower) ? brandGroups.lower : ["WHITE FOX", "NORDIC SPIRIT", "UBBS", "VELO", "77", "KILLA", "RUSH", "HIT", "NIC NAC", "SUAVE", "KI VILLAGE"];
             const strongOrder = (typeof brandGroups !== "undefined" && brandGroups && brandGroups.stronger) ? brandGroups.stronger : ["SIBERIA", "PABLO", "CUBA", "ICEBERG", "GARANT"];
             const byBrand = {};
             brandCategories.forEach((c) => { byBrand[normBrandName(c.name)] = c; });
@@ -839,7 +839,7 @@
           <div class="sv36-grid">
             <% group.list.forEach((c) => {
               const cu = String(c.name || '').toUpperCase();
-              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'ILUMA':'#0e1a2b', 'IGNITE':'#0e1a2b' };
+              const colours = { 'CUBA':'#17130c', 'NORDIC SPIRIT':'#22344d', 'ICEBERG':'#2f7fc4', 'GARANT':'#17453f', 'KILLA':'#b3122e', '77':'#d99a06', 'WHITE FOX':'#1d4f9c', 'VELO':'#101418', 'RUSH':'#d64a24', 'SIBERIA':'#a50f27', 'PABLO':'#b30d24', 'NIC NAC':'#256b43', 'UBBS':'#0e7c86', 'HIT':'#141414', 'SUAVE':'#10233A', 'KI VILLAGE':'#1a120c', 'ILUMA':'#0e1a2b', 'IGNITE':'#0e1a2b' };
               const bg = colours[cu] || '#31435c';
             %>
             <a class="sv36-card" style="background:<%= bg %>" href="<%= brandPath(c.name) %>">
@@ -849,7 +849,7 @@
                 <span class="sv36-card__cta">Shop now <span aria-hidden="true">&rarr;</span></span>
               </span>
               <%
-                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png?v=2', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png', 'IGNITE':'ignite.png?v=3' };
+                const logos = { 'CUBA':'cuba.png', 'NORDIC SPIRIT':'nordic-spirit.svg', 'ICEBERG':'iceberg.png', 'GARANT':'garant.png', 'KILLA':'killa.png', '77':'77.png', 'WHITE FOX':'white-fox.png?v=2', 'VELO':'velo.png', 'RUSH':'rush.png', 'SIBERIA':'siberia.png', 'PABLO':'pablo.png', 'NIC NAC':'nic-nac.png', 'UBBS':'ubbs.png', 'HIT':'hit.png', 'SUAVE':'suave.png', 'KI VILLAGE':'ki.png', 'IGNITE':'ignite.png?v=3' };
                 const lightOnDark = { 'NORDIC SPIRIT':1, 'HIT':1, 'VELO':1, 'CUBA':1, 'GARANT':1 };
                 const logoFile = logos[cu];
                 const onDark = !!lightOnDark[cu];
@@ -955,6 +955,7 @@
                     { name: "HIT", file: "hit.png", mark: true },
                     { name: "NIC NAC", file: "nic-nac.png", mark: true },
                     { name: "SUAVE", file: "suave.png", mark: true },
+                    { name: "KI VILLAGE", file: "ki.png", mark: true },
                     { name: "SIBERIA", file: "siberia.png", mark: true },
                     { name: "PABLO", file: "pablo.png", mark: true },
                     { name: "CUBA", file: "cuba.png" },
