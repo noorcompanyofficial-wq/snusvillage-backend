@@ -35,6 +35,7 @@ const BRAND_LOGOS = {
   UBBS: "ubbs.png",
   HIT: "hit.png",
   SUAVE: "suave.png",
+  "KI VILLAGE": "ki.png",
   IGNITE: "ignite.png",
 };
 

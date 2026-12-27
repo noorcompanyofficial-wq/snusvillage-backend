@@ -110,7 +110,7 @@ function buildProductTitle(product) {
     return `${name} | Snus Village London`;
   }
 
-  const brand = titleCase(product.brand);
+  const brand = brandLabel(product.brand);
   const flavour = pouchFlavour(product);
   const strength = strengthMg(product);
   const flavourHasStrength = strength && new RegExp(`\\b${strength.replace(".", "\\.")}\\b`, "i").test(flavour);
@@ -136,7 +136,7 @@ function buildProductMetaDescription(product) {
     return `Buy the genuine ${name || "device"} at Snus Village. 5 London shops, Pay & Collect at Edgware Road and local hand delivery. 18+ only.`;
   }
 
-  const brand = titleCase(product.brand);
+  const brand = brandLabel(product.brand);
   const flavour = pouchFlavour(product);
   const strength = strengthMg(product);
   const label = cleanText(tierOf(product).label);
@@ -148,7 +148,9 @@ function buildProductMetaDescription(product) {
 }
 
 function brandLabel(brand) {
-  return titleCase(brand);
+  const text = cleanText(brand);
+  if (/^ki(\s+village)?$/i.test(text)) return "KI Village";
+  return titleCase(text);
 }
 
 function catalogueFlavours(products, devices) {
@@ -276,5 +278,6 @@ module.exports = {
   brandIntro,
   brandMetaDescription,
   isWhiteFoxBrand,
+  brandLabel,
   cleanText,
 };
