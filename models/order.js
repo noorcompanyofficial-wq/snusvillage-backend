@@ -247,6 +247,30 @@ const orderSchema = new mongoose.Schema(
         type: String,
         default: "",
       },
+      abandonedReminderSent: {
+        type: Boolean,
+        default: false,
+      },
+      abandonedReminderSentAt: {
+        type: Date,
+        default: null,
+      },
+      abandonedReminderOptOut: {
+        type: Boolean,
+        default: false,
+      },
+      lastAbandonedReminderError: {
+        type: String,
+        default: "",
+      },
+      abandonedReminderAttempts: {
+        type: Number,
+        default: 0,
+      },
+      abandonedReminderSkipped: {
+        type: Boolean,
+        default: false,
+      },
     },
 
     royalMail: {

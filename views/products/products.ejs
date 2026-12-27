@@ -23,6 +23,7 @@
   const isPod = isVape && /\bpods?\b/i.test(product.name || "");
   const vapeModel = (String(product.name || "").match(/\b(P\d+)\b/i) || [])[1] || "";
   const hidePouch = isDevice || isVape;
+  const isCaffeine = Boolean(String(product.caffeine || "").trim()) || /caffeine/i.test(`${product.sku || ""} ${product.slug || ""} ${product.name || ""}`);
   const deviceSpecs = Array.isArray(product.specs) ? product.specs.filter((row) => row && row.label && row.value) : [];
   const highlights = isVape
     ? [product.flavour && String(product.flavour), isPod ? `Refill pods for the Ignite ${vapeModel} kit` : "Kit", "18+ only"].filter(Boolean)
@@ -30,7 +31,9 @@
     ? deviceSpecs.slice(0, 6).map((row) => `${row.label}: ${row.value}`)
     : [
         product.format && `${product.format} format`,
-        product.nicotine && `${product.nicotine}mg nicotine per pouch`,
+        isCaffeine
+          ? `${product.caffeine}mg caffeine per pouch`
+          : product.nicotine && `${product.nicotine}mg nicotine per pouch`,
         pouchesPerCan && `${pouchesPerCan} pouches per can`,
         "Tobacco-free & smoke-free",
         product.flavour && `${product.flavour} flavour`,
@@ -100,7 +103,7 @@
               <button class="pd2-gallery-nav pd2-gallery-nav--next" type="button" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
             <% } %>
           <% } else { %>
-            <span class="sv-art__txt sv-art--lg"><span class="sv-art__fl"><%= artFlavour(product) %></span><span class="sv-art__mg"><%= product.nicotine ? product.nicotine + ' mg \u00b7 ' : '' %><%= pouchesPerCan %> pouches</span></span>
+            <span class="sv-art__txt sv-art--lg"><span class="sv-art__fl"><%= artFlavour(product) %></span><span class="sv-art__mg"><%= isCaffeine ? product.caffeine + ' mg caffeine \u00b7 ' : (product.nicotine ? product.nicotine + ' mg \u00b7 ' : '') %><%= pouchesPerCan %> pouches</span></span>
           <% } %>
 
           <div class="pd2-gallery-strip pd2-str-<%= strengthClass %>"></div>
@@ -162,7 +165,19 @@
             <% }) %>
           </div>
         <% } %>
-        <% if (!hidePouch) { %>
+        <% if (!hidePouch && isCaffeine) { %>
+        <div class="pd2-str-block">
+          <div class="pd2-str-head">
+            <span class="pd2-str-label">Caffeine</span>
+            <span class="pd2-str-value"><%= product.caffeine %>mg per pouch</span>
+          </div>
+          <div class="pd2-str-specs">
+            <div class="pd2-str-spec"><div class="pd2-str-spec-label">Caffeine</div><div class="pd2-str-spec-val"><%= product.caffeine %> <span class="pd2-str-spec-unit">mg</span></div></div>
+            <div class="pd2-str-spec"><div class="pd2-str-spec-label">Nicotine</div><div class="pd2-str-spec-val">None</div></div>
+            <div class="pd2-str-spec"><div class="pd2-str-spec-label">Per Can</div><div class="pd2-str-spec-val"><%= pouchesPerCan %> <span class="pd2-str-spec-unit">pouches</span></div></div>
+          </div>
+        </div>
+        <% } else if (!hidePouch) { %>
         <div class="pd2-str-block">
           <% if (suave) { %>
           <div class="pd2-str-head">
@@ -224,7 +239,9 @@
           <% if (isPod) { %><span class="pd2-price-per">refill pods</span><% } else if (isVape) { %><span class="pd2-price-per">kit</span><% } else if (!isDevice) { %><span class="pd2-price-per">per can</span><% } %>
         </div>
 
-        <% if (suave) { %>
+        <% if (isCaffeine) { %>
+          <p class="pd2-nicotine-warning">This product contains caffeine and no nicotine. For adults 18 and over.</p>
+        <% } else if (suave) { %>
           <p class="pd2-nicotine-warning">18+ only. This product contains nicotine which is a highly addictive substance.</p>
         <% } else if (!descriptionHasNicotineWarning) { %>
           <p class="pd2-nicotine-warning">This product contains nicotine, which is addictive.</p>
@@ -266,6 +283,10 @@
 
           <div class="pd2-express" id="pdExpressCheckout" data-product-id="<%= product._id %>" data-sumup-public-key="<%= sumupPublicKey || "" %>" data-google-pay-merchant-id="<%= googlePayMerchantId || "" %>" hidden>
             <div class="pd2-express-title"><i class="fa-solid fa-bolt"></i> Buy this product now</div>
+            <label class="pd2-express-age" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;font-size:13px;">
+              <input type="checkbox" id="pdExpressAgeConfirm" value="yes">
+              <span>I confirm I am 18 or over.</span>
+            </label>
             <div id="pdExpressCheckoutContainer" class="pd2-express-container"></div>
             <p class="pd2-express-note">
               Express payment purchases only this product in your selected quantity.
@@ -278,9 +299,9 @@
         <% } %>
 
         <div class="pd2-trust">
-          <div class="pd2-trust-item"><i class="fa-solid fa-truck-fast"></i><div><strong>Hand delivery</strong> within 2 miles of Edgware Road &middot; &pound;4.99</div></div>
+          <div class="pd2-trust-item"><i class="fa-solid fa-truck-fast"></i><div><strong>Hand delivery</strong> only within 2 miles of Edgware Road &middot; &pound;4.99</div></div>
           <div class="pd2-trust-item"><i class="fa-solid fa-calendar-check"></i><div><strong>Free hand delivery</strong> on orders of 100+ cans</div></div>
-          <div class="pd2-trust-item"><i class="fa-solid fa-shop"></i><div><strong>Click &amp; Collect</strong> &mdash; Edgware Road</div></div>
+          <div class="pd2-trust-item"><i class="fa-solid fa-shop"></i><div><strong>Pay and Collect</strong> at Edgware Road is free</div></div>
           <div class="pd2-trust-item"><i class="fa-solid fa-shield-halved"></i><div><strong>Age verified</strong> at checkout &mdash; 18+ only</div></div>
         </div>
       </div>
@@ -327,8 +348,13 @@
           <tr><td>Brand</td><td><%= product.brand || "Snus Village" %></td></tr>
           <% if (product.flavour) { %><tr><td>Flavour</td><td><%= product.flavour %></td></tr><% } %>
           <% if (product.format) { %><tr><td>Format</td><td><%= product.format %></td></tr><% } %>
-          <tr><td>Strength</td><td><%= suave ? suave.word + " · " + suave.dots + (suave.dots === 1 ? " dot" : " dots") : product.strength %></td></tr>
+          <tr><td>Strength</td><td><%= isCaffeine ? "Caffeine pouch" : (suave ? suave.word + " · " + suave.dots + (suave.dots === 1 ? " dot" : " dots") : product.strength) %></td></tr>
+          <% if (isCaffeine) { %>
+          <tr><td>Caffeine per pouch</td><td><%= product.caffeine %> mg</td></tr>
+          <tr><td>Nicotine per pouch</td><td>None</td></tr>
+          <% } else { %>
           <tr><td>Nicotine per pouch</td><td><%= product.nicotine %> mg</td></tr>
+          <% } %>
           <tr><td>Pouches per can</td><td><%= pouchesPerCan %></td></tr>
           <% if (suave) { %>
           <tr><td>Net weight</td><td>12g</td></tr>
@@ -343,8 +369,8 @@
 
       <div class="pd2-tab-pane" id="pd2-tab-delivery">
         <div class="pd2-del-grid">
-          <div class="pd2-del-card"><div class="pd2-del-icon">🚚</div><h4>Hand Delivery</h4><p>Within 2 miles of Edgware Road &middot; <strong>&pound;4.99</strong><br/><strong style="color:var(--pd2-grn);">Free</strong> on orders of 100+ cans</p></div>
-          <div class="pd2-del-card"><div class="pd2-del-icon">🏪</div><h4>Click &amp; Collect</h4><p><strong>Free</strong> &mdash; ready same day<br/>Edgware Road only</p></div>
+          <div class="pd2-del-card"><div class="pd2-del-icon">🚚</div><h4>Hand Delivery</h4><p>Only within 2 miles of Edgware Road &middot; <strong>&pound;4.99</strong><br/><strong style="color:var(--pd2-grn);">Free</strong> on orders of 100+ cans</p></div>
+          <div class="pd2-del-card"><div class="pd2-del-icon">🏪</div><h4>Pay and Collect</h4><p><strong>Free</strong> at Edgware Road only<br/>Ready the same day</p></div>
           <div class="pd2-del-card"><div class="pd2-del-icon">🛡️</div><h4>Age Verification</h4><p>Required at checkout<br/>18+ only, ID may be checked on delivery</p></div>
         </div>
       </div>
@@ -415,6 +441,7 @@
     </div>
 
     <!-- Strength guide -->
+    <% if (!hidePouch && !isCaffeine) { %>
     <div class="pd2-str-guide">
       <div class="pd2-sg-head">
         <div>
@@ -437,6 +464,7 @@
         <div class="pd2-sg-lvl pd2-sg-4 <%= strengthClass === 'extra' ? 'is-current' : '' %>"><div class="pd2-sg-num">4</div><div class="pd2-sg-name">Extra strong</div><div class="pd2-sg-mg">Over 20mg</div><% if (strengthClass === 'extra') { %><div class="pd2-sg-who">&#9650; This product</div><% } %></div>
       </div>
     </div>
+    <% } %>
 
     <!-- Related -->
     <% if (related && related.length) { %>
@@ -696,9 +724,13 @@
       let returnUrl = "";
 
       try {
+        const ageBox = document.getElementById("pdExpressAgeConfirm");
+        if (!ageBox || !ageBox.checked) {
+          throw new Error("Please confirm you are 18 or over before using express checkout.");
+        }
         const paymentResponse = await expressRequest.show(event);
         const attemptId = window.crypto?.randomUUID ? window.crypto.randomUUID() : `wallet-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const order = await expressPost("/checkout/express/create-order", productRequestBody(quantityAtMount, { ...walletOrderDetails(paymentResponse), attemptId }));
+        const order = await expressPost("/checkout/express/create-order", productRequestBody(quantityAtMount, { ...walletOrderDetails(paymentResponse), ageConfirm: "yes", attemptId }));
         returnUrl = order.returnUrl;
         await expressClient.processCheckout(order.checkoutId, paymentResponse);
         window.location.assign(returnUrl);

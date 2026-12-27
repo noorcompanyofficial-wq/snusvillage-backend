@@ -121,6 +121,16 @@ const storeSettingsSchema = new mongoose.Schema(
       type: String,
       default: "/shop",
     },
+
+    abandonedCheckoutReminderEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    abandonedCheckoutReminderEnabledAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );

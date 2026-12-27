@@ -220,7 +220,10 @@ router.post("/apply", wholesaleLimiter, async (req, res) => {
     const businessType = asText(req.body.businessType, 40);
     const businessAddress = asText(req.body.businessAddress, 240);
     const monthlyVolume = asText(req.body.monthlyVolume, 40);
-    const brands = asList(req.body.brands).filter((name) => BRAND_ORDER.includes(name.toUpperCase().replace(/Ü/g, "U")) || name.toUpperCase() === "IGNITE");
+    const brands = asList(req.body.brands).filter((name) => {
+      const key = name.toUpperCase().replace(/Ü/g, "U");
+      return BRAND_ORDER.includes(key) || key === "IGNITE" || key === "KI" || key === "KI VILLAGE";
+    });
     const message = asText(req.body.message, 2000);
     const tradeConfirmed = req.body.tradeConfirmed === "yes";
 
@@ -229,10 +232,9 @@ router.post("/apply", wholesaleLimiter, async (req, res) => {
       contactName.length < 2 ||
       !isEmail(normalizedEmail) ||
       !isUkPhone(phone) ||
-      businessAddress.length < 5 ||
-      !BUSINESS_TYPES.includes(businessType) ||
-      !MONTHLY_VOLUMES.includes(monthlyVolume) ||
-      brands.length < 1 ||
+      (businessAddress && businessAddress.length < 5) ||
+      (businessType && !BUSINESS_TYPES.includes(businessType)) ||
+      (monthlyVolume && !MONTHLY_VOLUMES.includes(monthlyVolume)) ||
       message.length < 2 ||
       !tradeConfirmed ||
       (companyNumber && !/^[A-Za-z0-9]{6,12}$/.test(companyNumber))
@@ -247,7 +249,7 @@ router.post("/apply", wholesaleLimiter, async (req, res) => {
       email: normalizedEmail,
       phone,
       companyNumber,
-      businessType,
+      businessType: businessType || "Other trader",
       businessAddress,
       brands,
       monthlyVolume,

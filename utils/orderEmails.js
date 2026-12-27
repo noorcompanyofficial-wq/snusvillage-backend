@@ -270,6 +270,50 @@ Thank you for shopping with Snus Village.
   return { ok: true };
 }
 
+async function sendAbandonedCheckoutEmail(order, unsubscribeUrl, cartUrl) {
+  const transporter = getEmailTransporter();
+
+  if (!transporter || !order?.customer?.email) {
+    return { ok: false, skipped: true, message: "Email credentials or customer email missing" };
+  }
+
+  const orderNumber = getOrderNumber(order);
+  const checkoutUrl = cartUrl || `${String(process.env.APP_URL || process.env.BASE_URL || "https://www.snusvillage.com").replace(/\/$/, "")}/cart`;
+  const text = `
+Hi ${order.customer.firstName || "Customer"},
+
+You started a Snus Village order and have not completed payment.
+
+Order #${orderNumber}
+Total: ${formatMoney(order.total)}
+
+Items:
+${buildItemsText(order)}
+
+You can return to this basket here:
+${checkoutUrl}
+
+This is a one-time reminder about an unpaid order. If you already paid, you can ignore this email.
+
+If you do not want this reminder, opt out here:
+${unsubscribeUrl}
+
+Snus Village
+89 Edgware Road, London, W2 2HX
+18+ only.
+`.trim();
+
+  await transporter.sendMail({
+    from: getFromAddress("Snus Village"),
+    replyTo: process.env.EMAIL_REPLY_TO || transporter.snusMailConfig?.emailFrom,
+    to: order.customer.email,
+    subject: `Your Snus Village order #${orderNumber} is still unpaid`,
+    text,
+  });
+
+  return { ok: true };
+}
+
 async function sendOrderEmails(order) {
   const results = {
     customer: null,
@@ -295,5 +339,6 @@ module.exports = {
   sendCustomerOrderEmail,
   sendAdminOrderEmail,
   sendCustomerShippingEmail,
+  sendAbandonedCheckoutEmail,
   sendOrderEmails,
 };

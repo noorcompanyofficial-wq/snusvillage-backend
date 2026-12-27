@@ -156,11 +156,11 @@
           <% } %>
           <% if (deliveryFee > 0) { %>
             <div class="cv4-summary__shipping-note">
-              Hand Delivery is &pound;4.99 within 2 miles of Edgware Road — free on 100+ cans. Or Pay and Collect free from Edgware Road.
+              Hand delivery is only within 2 miles of Edgware Road (&pound;4.99, free on 100+ cans). Pay and Collect at Edgware Road is free.
             </div>
           <% } else { %>
             <div class="cv4-summary__shipping-note cv4-summary__shipping-note--free">
-              <i class="fa-solid fa-circle-check"></i> You qualify for free Hand Delivery (100+ cans)
+              <i class="fa-solid fa-circle-check"></i> You qualify for free Hand Delivery (100+ cans). Hand delivery is only within 2 miles of Edgware Road. Pay and Collect at Edgware Road is free.
             </div>
           <% } %>
         </div>
@@ -214,6 +214,10 @@
           hidden
         >
           <p class="cv4-express__title"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Express checkout</p>
+          <label class="cv4-express__age" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;font-size:13px;">
+            <input type="checkbox" id="cartExpressAgeConfirm" value="yes">
+            <span>I confirm I am 18 or over.</span>
+          </label>
           <div id="cartExpressCheckoutContainer" class="cv4-express__container"></div>
           <p
             class="cv4-express__error"
@@ -240,7 +244,8 @@
 
         <div class="cv4-summary__trust">
           <div><i class="fa-solid fa-shield-halved"></i> Age-verified checkout</div>
-          <div><i class="fa-solid fa-truck-fast"></i> Hand delivery within 2 miles</div>
+          <div><i class="fa-solid fa-truck-fast"></i> Hand delivery only within 2 miles of Edgware Road</div>
+          <div><i class="fa-solid fa-shop"></i> Pay and Collect at Edgware Road is free</div>
           <div><i class="fa-solid fa-rotate-left"></i> Hassle-free returns</div>
         </div>
       </aside>
@@ -393,10 +398,15 @@
         let returnUrl = "";
 
         try {
+          const ageBox = document.getElementById("cartExpressAgeConfirm");
+          if (!ageBox || !ageBox.checked) {
+            throw new Error("Please confirm you are 18 or over before using express checkout.");
+          }
           const paymentResponse = await paymentRequest.show(paymentMethodEvent);
           const orderDetails = normaliseWalletDetails(paymentResponse);
           const orderResult = await postJson("/checkout/express/create-order", {
             ...orderDetails,
+            ageConfirm: "yes",
             attemptId: createAttemptId(),
           });
 

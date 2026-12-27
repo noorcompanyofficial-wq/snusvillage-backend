@@ -96,7 +96,7 @@ router.get("/:id", async (req, res) => {
       isActive: { $ne: false },
       slug: { $nin: EXCLUDE_SLUGS },
       ...notHiddenFilter(),
-    }).select("name slug nicotine strength stock images brand flavour kind").lean();
+    }).select("name slug nicotine caffeine sku strength stock images brand flavour kind").lean();
     const mgVariants = groupProducts(sameBrand)
       .filter((group) => group.key === groupKey(product))
       .flatMap((group) => group.variants)

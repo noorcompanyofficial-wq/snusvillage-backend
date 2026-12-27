@@ -29,6 +29,12 @@ const productSchema = new mongoose.Schema(
       require: true,
     },
 
+    caffeine: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     pouchesPerCan: {
       type: Number,
       default: 20,

@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 const Cart = require("../models/cart");
@@ -33,6 +34,9 @@ const {
   getCheckoutStatus,
 } = require("../utils/sumup");
 const { isHiddenProduct } = require("../utils/hiddenProducts");
+const { recordFunnelEvent } = require("../utils/funnel");
+const CheckoutReminderOptOut = require("../models/CheckoutReminderOptOut");
+const { reminderToken, restoreToken, tokensMatch } = require("../utils/abandonedCheckout");
 
 const defaultCheckoutSettings = {
   deliveryPrice: 0,
@@ -451,6 +455,7 @@ async function finalisePaidOrder(order) {
   };
 
   await order.save();
+  recordFunnelEvent("paid", { orderId: order._id, path: "/checkout" });
 
   await reduceStockForPaidOrder(order);
 
@@ -686,6 +691,8 @@ router.get("/", async (req, res, next) => {
       return res.redirect("/cart");
     }
 
+    recordFunnelEvent("checkout_started", { path: "/checkout" }, req);
+
     const settings = await getCheckoutStoreSettings();
     const { subtotal, shipping, discountAmount, mixAndMatch, total, discountResult, loyalty, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
       await calculateCheckoutTotals(req, cart, "delivery");
@@ -852,6 +859,10 @@ router.post("/express/create-order", async (req, res) => {
     const customer = req.body.customer || {};
     const delivery = req.body.delivery || {};
     const countryCode = String(delivery.countryCode || "").toUpperCase();
+
+    if (req.body.ageConfirm !== "yes" && req.body.ageConfirm !== true) {
+      throw new CheckoutError("You must confirm you are 18+ before placing an order.");
+    }
 
     requireCheckoutField(customer.email, "Your wallet did not provide an email address.");
     if (!isCheckoutEmail(customer.email.trim())) {
@@ -1157,6 +1168,122 @@ router.get("/payment-pending/:orderId", async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+});
+
+router.get("/restore-cart", async (req, res) => {
+  try {
+    const orderId = String(req.query.order || "").trim();
+    const token = String(req.query.token || "").trim();
+    if (!orderId || !token || mongoose.connection.readyState !== 1) {
+      req.flash("error", "This basket link is not valid.");
+      return res.redirect("/shop");
+    }
+
+    const order = await Order.findById(orderId).lean();
+    const email = String(order?.customer?.email || "").trim().toLowerCase();
+    if (!order || !email || !tokensMatch(restoreToken(order._id, email), token)) {
+      req.flash("error", "This basket link is not valid.");
+      return res.redirect("/shop");
+    }
+
+    if (order.paymentStatus === "paid") {
+      req.flash("success", "This order is already paid.");
+      return res.redirect("/shop");
+    }
+
+    const userId = getUserId(req);
+    const sessionId = req.session?.cartId;
+    let cart = await Cart.findOne(userId ? { user: userId } : { sessionId });
+    if (!cart) {
+      cart = new Cart({
+        user: userId || null,
+        sessionId,
+        items: [],
+        expiresAt: userId ? null : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      });
+    }
+
+    let restored = 0;
+    for (const item of order.items || []) {
+      if (!item?.product) continue;
+      const product = await Product.findById(item.product);
+      if (!product || product.stock <= 0 || isHiddenProduct(product)) continue;
+      const quantity = Math.min(Math.max(Number(item.quantity) || 1, 1), product.stock);
+      const price = product.discountPrice && product.discountPrice > 0 ? product.discountPrice : product.price;
+      const existing = cart.items.findIndex((entry) => String(entry.product) === String(product._id));
+      if (existing > -1) {
+        cart.items[existing].quantity = Math.min(product.stock, Math.max(cart.items[existing].quantity, quantity));
+        cart.items[existing].priceAtTime = price;
+      } else {
+        cart.items.push({ product: product._id, quantity, priceAtTime: price });
+      }
+      restored += 1;
+    }
+
+    if (!restored) {
+      req.flash("error", "Those items are no longer available. Please choose from the shop.");
+      return res.redirect("/shop");
+    }
+
+    await cart.save();
+    req.flash("success", "Your unpaid basket has been restored.");
+    return res.redirect("/cart");
+  } catch (error) {
+    console.log("Restore cart failed:", error.message);
+    req.flash("error", "We could not restore that basket just now.");
+    return res.redirect("/shop");
+  }
+});
+
+router.get("/reminder-opt-out", async (req, res) => {
+  try {
+    const orderId = String(req.query.order || "").trim();
+    const token = String(req.query.token || "").trim();
+    if (!orderId || !token || mongoose.connection.readyState !== 1) {
+      return res.status(400).render("checkout/reminder-opt-out", {
+        layout: "layouts/checkout-layout",
+        title: "Reminder opt-out",
+        ok: false,
+        message: "This opt-out link is not valid.",
+      });
+    }
+
+    const order = await Order.findById(orderId);
+    const email = String(order?.customer?.email || "").trim().toLowerCase();
+    if (!order || !email || !tokensMatch(reminderToken(order._id, email), token)) {
+      return res.status(400).render("checkout/reminder-opt-out", {
+        layout: "layouts/checkout-layout",
+        title: "Reminder opt-out",
+        ok: false,
+        message: "This opt-out link is not valid.",
+      });
+    }
+
+    await CheckoutReminderOptOut.findOneAndUpdate(
+      { email },
+      { email, orderId: String(order._id) },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+    );
+    await Order.updateOne(
+      { _id: order._id },
+      { $set: { "emailNotifications.abandonedReminderOptOut": true } }
+    );
+
+    return res.render("checkout/reminder-opt-out", {
+      layout: "layouts/checkout-layout",
+      title: "Reminder opt-out",
+      ok: true,
+      message: "You will not receive unpaid-order reminders for this email address.",
+    });
+  } catch (error) {
+    console.log("Reminder opt-out failed:", error.message);
+    return res.status(500).render("checkout/reminder-opt-out", {
+      layout: "layouts/checkout-layout",
+      title: "Reminder opt-out",
+      ok: false,
+      message: "We could not save that opt-out just now. Please try again.",
+    });
   }
 });
 

@@ -1,0 +1,55 @@
+<%- include("../partials/admin-flash") %>
+
+<div class="ph">
+  <div>
+    <div class="ph-eye">Overview</div>
+    <h1>Shop drop-off</h1>
+    <p>First-party counts for the last 7 days. Product views and checkout starts count each session once, so reloads do not inflate the totals. Known bots are ignored. Add to cart and paid orders are recorded on this site. No new third-party tracker was added.</p>
+  </div>
+  <div class="ph-right">
+    <a class="btn btn-ghost" href="/admin/analytics"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat stat-blue"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-eye"></i></div></div><div class="stat-lbl">Product views</div><div class="stat-val"><%= stats.productViews || 0 %></div></div>
+  <div class="stat stat-amb"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-cart-plus"></i></div></div><div class="stat-lbl">Add to cart</div><div class="stat-val"><%= stats.addToCart || 0 %></div></div>
+  <div class="stat stat-blue"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-cash-register"></i></div></div><div class="stat-lbl">Checkout started</div><div class="stat-val"><%= stats.checkoutStarted || 0 %></div></div>
+  <div class="stat stat-grn"><div class="stat-top"><div class="stat-icon si-g"><i class="fa-solid fa-circle-check"></i></div></div><div class="stat-lbl">Paid orders</div><div class="stat-val"><%= stats.paidOrders || 0 %></div></div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><h2>Where visitors leave</h2><span style="font-size:11px;color:var(--mu);">Last 7 days</span></div>
+  <div class="sec-body">
+    <% const steps = [
+      { label: "Product views", value: stats.productViews || 0 },
+      { label: "Add to cart", value: stats.addToCart || 0 },
+      { label: "Checkout started", value: stats.checkoutStarted || 0 },
+      { label: "Paid orders", value: stats.paidOrders || 0 },
+    ];
+    const maxStep = Math.max(...steps.map((step) => step.value), 1);
+    %>
+    <div class="top-list">
+      <% steps.forEach((step) => { %>
+        <div class="top-item"><span class="top-name"><%= step.label %></span><div class="bar-wrap"><div class="bar-fill" style="width:<%= Math.max(4, Math.round((step.value / maxStep) * 100)) %>%;"></div></div><span class="top-val"><%= step.value %></span></div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-head"><h2>Recent funnel events</h2></div>
+  <% if (recent && recent.length) { %>
+    <div class="tbl-wrap"><table><thead><tr><th>When</th><th>Step</th><th>Path</th></tr></thead><tbody>
+      <% recent.forEach((event) => { %>
+        <tr>
+          <td class="t-sub"><%= event.createdAt ? new Date(event.createdAt).toLocaleString("en-GB") : "" %></td>
+          <td><%= event.type %></td>
+          <td class="t-sub"><%= event.path || event.productId || event.orderId || "" %></td>
+        </tr>
+      <% }) %>
+    </tbody></table></div>
+  <% } else { %>
+    <div class="admin-empty-state"><h2>No funnel events yet</h2><p>Product views, basket adds, checkout starts and paid orders will appear here.</p></div>
+  <% } %>
+</div>

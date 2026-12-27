@@ -23,17 +23,41 @@
 .ws-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ws-span { grid-column: 1 / -1; }
 .ws-form label, .ws-form fieldset { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
-.ws-form input, .ws-form select, .ws-form textarea { font: inherit; font-weight: 500; border: 1px solid rgba(14,26,43,.2); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.ws-form input:not([type="checkbox"]), .ws-form select, .ws-form textarea { font: inherit; font-weight: 500; border: 1px solid rgba(14,26,43,.2); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.ws-form input[type="checkbox"] { width: 18px; height: 18px; min-height: 18px; padding: 0; flex: 0 0 auto; }
 .ws-brand-picks { display: flex; flex-wrap: wrap; gap: 8px; }
-.ws-brand-picks label { flex-direction: row; align-items: center; font-weight: 600; background: #fff; border-radius: 999px; padding: 6px 10px; border: 1px solid rgba(14,26,43,.12); }
-.ws-check { flex-direction: row; align-items: center; }
+.ws-form .ws-brand-picks label,
+.wholesale-form .ws-brand-picks label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  background: #f7f4ee;
+  border-radius: 999px;
+  padding: 6px 10px;
+  border: 1px solid rgba(14,26,43,.12);
+}
+.ws-optional fieldset { border: 1px solid rgba(14,26,43,.12); border-radius: 12px; padding: 12px; }
+.ws-optional legend { padding: 0 6px; font-weight: 800; }
+.ws-form label.ws-check,
+.wholesale-form label.ws-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
 .ws-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.ws-optional { border: 1px solid rgba(14,26,43,.12); border-radius: 14px; padding: 12px 14px; background: #fff; }
+.ws-optional summary { cursor: pointer; font-weight: 800; color: #0e1a2b; }
+.ws-optional__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.ws-optional small { font-weight: 600; color: #5b6b80; }
 .ws-login, .ws-cta { margin-top: 16px; }
 .ws-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .wholesale-hero__eyebrow { color: #d4a017; }
 @media (max-width: 720px) {
   .wholesale-hero { padding: 120px 20px 40px; min-height: 0; }
-  .ws-points, .ws-faq, .ws-form { grid-template-columns: 1fr; }
+  .ws-points, .ws-faq, .ws-form, .ws-optional__grid { grid-template-columns: 1fr; }
   .wholesale-hero h1 { font-size: 2rem; }
 }
 
@@ -274,7 +298,7 @@
   font-weight: 700;
 }
 
-.wholesale-form input,
+.wholesale-form input:not([type="checkbox"]),
 .wholesale-form select,
 .wholesale-form textarea {
   width: 100%;
@@ -289,6 +313,14 @@
 .wholesale-form textarea {
   min-height: 110px;
   resize: vertical;
+}
+
+.wholesale-form input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  flex: 0 0 auto;
 }
 
 .wholesale-form__full,

@@ -1,4 +1,5 @@
 const { tierOf } = require("./strength");
+const { isCaffeineProduct, caffeineAmount } = require("./caffeineProduct");
 
 const PAGE_SIZE = 24;
 
@@ -88,7 +89,19 @@ function pouchFlavour(product) {
   return titleCase(flavour);
 }
 
+function caffeineMg(product) {
+  if (!isCaffeineProduct(product)) return "";
+  const raw = caffeineAmount(product) || cleanText(product?.caffeine).replace(/mg/i, "").trim();
+  if (!raw || !/\d/.test(raw)) return "";
+  return `${raw}mg`;
+}
+
 function buildProductTitle(product) {
+  if (caffeineMg(product)) {
+    const brand = titleCase(product.brand);
+    const flavour = pouchFlavour(product);
+    return `${brand} ${flavour} ${caffeineMg(product)} Caffeine Pouches | Snus Village London`;
+  }
   if (isVapeProduct(product)) {
     const name = cleanText(product.name) || "Ignite vape";
     const form = /\bpods?\b/i.test(name) ? "" : /\bkit\b/i.test(name) ? "" : " Vape";
@@ -109,6 +122,11 @@ function buildProductTitle(product) {
 
 function buildProductMetaDescription(product) {
   const name = cleanText(product.name);
+  if (caffeineMg(product)) {
+    const brand = titleCase(product.brand);
+    const flavour = pouchFlavour(product);
+    return `Buy ${brand} ${flavour} caffeine pouches (${caffeineMg(product)} caffeine, no nicotine) at Snus Village. Pay & Collect at Edgware Road and local hand delivery. 18+ only.`;
+  }
   if (isVapeProduct(product)) {
     const model = (name.match(/\b(P\d+)\b/i) || [])[1] || "";
     const pod = /\bpods?\b/i.test(name);
@@ -152,6 +170,7 @@ function catalogueFlavours(products, devices) {
 
 function catalogueMgRange(products) {
   const mgs = (products || [])
+    .filter((product) => !isCaffeineProduct(product))
     .map((product) => Number(String(product.nicotine || "").replace(/[^\d.]/g, "")))
     .filter((value) => Number.isFinite(value) && value > 0);
   if (!mgs.length) return "";
@@ -169,7 +188,51 @@ function joinFlavourList(flavours, more) {
 
 // Sentence-case meta description from the products actually on the brand
 // page. New brands pick this up without a hand-written blurb.
+function isWhiteFoxBrand(brand) {
+  return /^white\s*fox$/i.test(cleanText(brand));
+}
+
+function whiteFoxFacts(products) {
+  const list = products || [];
+  const flavours = catalogueFlavours(list, false);
+  const mgText = catalogueMgRange(list);
+  const prices = list
+    .map((product) => Number(product.discountPrice > 0 ? product.discountPrice : product.price))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const uniquePrices = Array.from(new Set(prices.map((value) => value.toFixed(2))));
+  let priceText = "";
+  if (uniquePrices.length === 1) priceText = `£${Number(uniquePrices[0]).toFixed(2).replace(/\.00$/, "")}`;
+  else if (prices.length) priceText = `from £${Math.min(...prices).toFixed(2).replace(/\.00$/, "")}`;
+  return {
+    flavours,
+    flavourText: joinFlavourList(flavours, false),
+    mgText,
+    priceText,
+  };
+}
+
+function whiteFoxMetaDescription(products) {
+  const facts = whiteFoxFacts(products);
+  const bits = ["Buy White Fox snus and nicotine pouches in London"];
+  if (facts.flavourText) bits[0] += `. ${facts.flavourText}`;
+  if (facts.mgText) bits.push(facts.mgText);
+  bits.push("5 shops. 18+.");
+  return truncate(bits.join(". ").replace("London. ", "London. "), 160);
+}
+
+function whiteFoxIntro(products) {
+  const facts = whiteFoxFacts(products);
+  let text = "White Fox is a tobacco-free, all-white nicotine pouch. Snus Village is the official London home of White Fox";
+  if (facts.flavourText) text += ` and stocks ${facts.flavourText}`;
+  if (facts.mgText) text += `, from ${facts.mgText.replace(" to ", " to ")}`;
+  text += ".";
+  if (facts.priceText) text += ` Cans are ${facts.priceText}.`;
+  text += " Visit Oxford Street, 89 Edgware Road (W2 2HX), Camden Town, Angel or Soho, or order online for hand delivery within 2 miles of Edgware Road, or free Pay and Collect from Edgware Road. Adults 18 and over.";
+  return text;
+}
+
 function brandMetaDescription(brand, products) {
+  if (isWhiteFoxBrand(brand)) return whiteFoxMetaDescription(products);
   const list = products || [];
   const label = brandLabel(brand);
   const devices = list.length > 0 && list.every((product) => product.kind === "device");
@@ -199,6 +262,7 @@ function brandMetaDescription(brand, products) {
 }
 
 function brandIntro(brand, products) {
+  if (isWhiteFoxBrand(brand)) return whiteFoxIntro(products);
   const flavours = [];
   const seen = new Set();
   products.forEach((product) => {
@@ -209,6 +273,7 @@ function brandIntro(brand, products) {
     flavours.push(flavour);
   });
   const mgs = products
+    .filter((product) => !isCaffeineProduct(product))
     .map((product) => Number(String(product.nicotine || "").replace(/[^\d.]/g, "")))
     .filter((value) => Number.isFinite(value) && value > 0);
   const count = products.length;
@@ -245,6 +310,8 @@ module.exports = {
   buildProductMetaDescription,
   brandIntro,
   brandMetaDescription,
+  isWhiteFoxBrand,
+  whiteFoxFacts,
   brandLabel,
   cleanText,
 };

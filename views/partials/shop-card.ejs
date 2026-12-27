@@ -31,9 +31,11 @@
   const mgSelected = mgVariants.find((v) => Number(v.stock) > 0) || mgVariants[0];
   const isDevice = p.kind === "device";
   const isVape = p.kind === "vape";
+  const isCaffeine = Boolean(String(p.caffeine || mgSelected.caffeine || "").trim()) || /caffeine/i.test(`${p.sku || ""} ${p.slug || ""} ${p.name || ""}`);
   const hidePouch = isDevice || isVape;
-  const selectedMeta = hidePouch
-    ? { key: "", label: "", color: "#d4a017", pct: 0 }
+  const hideStrength = hidePouch || isCaffeine;
+  const selectedMeta = hideStrength
+    ? { key: "", label: isCaffeine ? "Caffeine" : "", color: isCaffeine ? "#2563eb" : "#d4a017", pct: 0 }
     : {
         key: mgSelected.strengthKey || meta.id,
         label: mgSelected.label || meta.label,
@@ -75,10 +77,10 @@
         <% if (mgSelected.image || (p.images && p.images.length)) { %>
           <img class="<%= looseShot(mgSelected.image || p.images[0], p) ? 'is-loose' : '' %>" src="<%= optimiseImageUrl(mgSelected.image || p.images[0], { width: 320 }) %>" alt="<%= cardName %>" loading="lazy">
         <% } else { %>
-          <span class="sv-art__txt"><span class="sv-art__fl"><%= flavourLabel(p) %></span><% if (p.nicotine) { %> <span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
+          <span class="sv-art__txt"><span class="sv-art__fl"><%= flavourLabel(p) %></span><% if (isCaffeine && (p.caffeine || mgSelected.caffeine)) { %> <span class="sv-art__mg"><%= p.caffeine || mgSelected.caffeine %> mg caffeine</span><% } else if (!isCaffeine && p.nicotine) { %> <span class="sv-art__mg"><%= p.nicotine %> mg</span><% } %></span>
         <% } %>
       </a>
-      <div class="pc-str-strip" style="background:<%= hidePouch ? "#d4a017" : selectedMeta.color %>;"></div>
+      <div class="pc-str-strip" style="background:<%= hideStrength ? selectedMeta.color : selectedMeta.color %>;"></div>
     </div>
       <div class="pc-body">
       <div class="pc-brand"><%= shownBrand %></div>
@@ -93,7 +95,7 @@
         <script type="application/json" class="mg-data"><%- JSON.stringify(mgVariants) %></script>
       <% } %>
       </div>
-      <% if (!hidePouch) { %>
+      <% if (!hideStrength) { %>
       <div class="pc-str-row">
         <div class="pc-str-track"><div class="pc-str-fill" style="width:<%= selectedMeta.pct %>%;background:<%= selectedMeta.color %>;"></div></div>
         <span class="pc-str-label" style="color:<%= selectedMeta.color %>;"><%= selectedMeta.label %></span>
@@ -110,7 +112,7 @@
         <% } else if (isDevice) { %>
         <div class="pc-meta">Heated device</div>
         <% } else { %>
-        <div class="pc-meta"><strong><%= mgSelected.nicotine || p.nicotine ? (mgSelected.nicotine || p.nicotine) + "mg" : "" %></strong>per pouch</div>
+        <div class="pc-meta"><% if (isCaffeine) { %><strong><%= p.caffeine || mgSelected.caffeine || mgSelected.mg || "" %>mg</strong>caffeine<% } else { %><strong><%= mgSelected.nicotine || p.nicotine ? (mgSelected.nicotine || p.nicotine) + "mg" : "" %></strong>per pouch<% } %></div>
         <% } %>
       </div>
     </div>
