@@ -5,7 +5,7 @@
         <img class="brand-mark" src="/images/brands/chips/ignite.png?v=3" alt="Ignite">
       <% } %>
       <div class="ch-eye">Brand</div>
-      <h1 class="ch-title"><%= brandName %></h1>
+      <h1 class="ch-title"><%= /^white\s*fox$/i.test(String(brandName || "")) ? "White Fox snus and nicotine pouches" : brandName %></h1>
       <p class="ch-sub"><%= intro %></p>
     </div>
     <% if (typeof brandVideo !== "undefined" && brandVideo && brandVideo.src) { %>
@@ -77,6 +77,14 @@
         <div class="load-more-info" id="loadMoreInfo"></div>
       </div>
       <%- include("../partials/page-links") %>
+    <% } %>
+    <% if (/^white\s*fox$/i.test(String(brandName || ""))) { %>
+      <section class="wf-facts" style="max-width:860px;margin:36px auto 0;padding:20px 18px;color:#0e1a2b;background:#fff;border:1px solid rgba(14,26,43,.08);border-radius:16px;font-family:Montserrat,Arial,sans-serif;">
+        <h2 style="font-family:Montserrat,sans-serif;font-size:1.35rem;margin:0 0 12px;">White Fox at Snus Village</h2>
+        <p style="margin:0 0 12px;line-height:1.55;">Snus Village sells genuine White Fox. The current shop list is Blue, Double Mint, Peppered Mint and Full Charge. Nicotine on this page runs from 4mg to 16mg per pouch. A standard can is £5.</p>
+        <p style="margin:0 0 12px;line-height:1.55;">White Fox is sold at the five Snus Village shops: Oxford Street, Edgware Road (89 Edgware Road, W2 2HX), Camden Town, Angel and Soho. Online orders are hand delivered only within 2 miles of Edgware Road, or collected free with Pay and Collect from Edgware Road. There is no postal delivery.</p>
+        <p style="margin:0;line-height:1.55;">These products contain nicotine, which is addictive. Sales are for adults aged 18 and over.</p>
+      </section>
     <% } %>
   </div>
 </div>

@@ -110,7 +110,7 @@
         <% } else if (isDevice) { %>
         <div class="pc-meta">Heated device</div>
         <% } else { %>
-        <div class="pc-meta"><strong><%= mgSelected.nicotine || p.nicotine ? (mgSelected.nicotine || p.nicotine) + "mg" : "" %></strong>per pouch</div>
+        <div class="pc-meta"><% if (p.caffeine) { %><strong><%= p.caffeine %>mg</strong>caffeine<% } else { %><strong><%= mgSelected.nicotine || p.nicotine ? (mgSelected.nicotine || p.nicotine) + "mg" : "" %></strong>per pouch<% } %></div>
         <% } %>
       </div>
     </div>

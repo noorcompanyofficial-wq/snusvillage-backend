@@ -64,42 +64,20 @@
 
 <% if (!isApprovedTrader) { %>
 <section class="ws-block" id="apply">
-  <h2>Trade application</h2>
-  <p class="ws-lead">Trade prices on approval. This form is for businesses buying to resell. You must be 18 or over.</p>
+  <h2>Wholesale enquiry</h2>
+  <p class="ws-lead">Trade prices on approval. This short form is for businesses buying to resell. You must be 18 or over. We do not publish trade prices or terms here.</p>
   <form class="wholesale-form ws-form" method="post" action="/wholesale/apply">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div class="ws-honeypot" aria-hidden="true">
       <label>Company url<input type="text" name="company_url" tabindex="-1" autocomplete="off" value=""></label>
     </div>
     <label>Business name<input type="text" name="businessName" required maxlength="120"></label>
-    <label>Company number <small>(optional)</small><input type="text" name="companyNumber" maxlength="20"></label>
     <label>Contact name<input type="text" name="contactName" value="<%= user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '' %>" required maxlength="80"></label>
     <label>Phone<input type="tel" name="phone" required placeholder="07…"></label>
     <label>Email<input type="email" name="email" value="<%= user?.email || '' %>" required></label>
-    <label class="ws-span">Business address<textarea name="businessAddress" required maxlength="240" rows="3"></textarea></label>
-    <label>Business type
-      <select name="businessType" required>
-        <option value="">Select</option>
-        <% (businessTypes || []).forEach((type) => { %><option value="<%= type %>"><%= type %></option><% }) %>
-      </select>
-    </label>
-    <label>Estimated monthly volume
-      <select name="monthlyVolume" required>
-        <option value="">Select</option>
-        <% (monthlyVolumes || []).forEach((volume) => { %><option value="<%= volume %>"><%= volume %></option><% }) %>
-      </select>
-    </label>
-    <fieldset class="ws-span">
-      <legend>Brands of interest</legend>
-      <div class="ws-brand-picks">
-        <% (brands || []).forEach((brand) => { %>
-          <label><input type="checkbox" name="brands" value="<%= brand.name %>"> <%= brand.name %></label>
-        <% }) %>
-      </div>
-    </fieldset>
-    <label class="ws-span">Message<textarea name="message" required maxlength="2000" rows="4"></textarea></label>
+    <label class="ws-span">Message<textarea name="message" required maxlength="2000" rows="4" placeholder="Tell us what you want to stock and how we can reach you."></textarea></label>
     <label class="ws-span ws-check"><input type="checkbox" name="tradeConfirmed" value="yes" required> I am a trade buyer and I am 18 or over.</label>
-    <button class="wholesale-form__submit" type="submit">Submit for review</button>
+    <button class="wholesale-form__submit" type="submit">Send enquiry</button>
   </form>
   <p class="ws-login">Already approved? <a href="/wholesale/register">Create a trader login</a> or <a href="/wholesale/login">log in</a>.</p>
 </section>

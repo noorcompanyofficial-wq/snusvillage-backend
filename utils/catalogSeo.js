@@ -88,7 +88,18 @@ function pouchFlavour(product) {
   return titleCase(flavour);
 }
 
+function caffeineMg(product) {
+  const raw = cleanText(product?.caffeine).replace(/mg/i, "").trim();
+  if (!raw || !/\d/.test(raw)) return "";
+  return `${raw}mg`;
+}
+
 function buildProductTitle(product) {
+  if (caffeineMg(product)) {
+    const brand = titleCase(product.brand);
+    const flavour = pouchFlavour(product);
+    return `${brand} ${flavour} ${caffeineMg(product)} Caffeine Pouches | Snus Village London`;
+  }
   if (isVapeProduct(product)) {
     const name = cleanText(product.name) || "Ignite vape";
     const form = /\bpods?\b/i.test(name) ? "" : /\bkit\b/i.test(name) ? "" : " Vape";
@@ -109,6 +120,11 @@ function buildProductTitle(product) {
 
 function buildProductMetaDescription(product) {
   const name = cleanText(product.name);
+  if (caffeineMg(product)) {
+    const brand = titleCase(product.brand);
+    const flavour = pouchFlavour(product);
+    return `Buy ${brand} ${flavour} caffeine pouches (${caffeineMg(product)} caffeine, no nicotine) at Snus Village. Pay & Collect at Edgware Road and local hand delivery. 18+ only.`;
+  }
   if (isVapeProduct(product)) {
     const model = (name.match(/\b(P\d+)\b/i) || [])[1] || "";
     const pod = /\bpods?\b/i.test(name);
@@ -167,7 +183,22 @@ function joinFlavourList(flavours, more) {
 
 // Sentence-case meta description from the products actually on the brand
 // page. New brands pick this up without a hand-written blurb.
+function isWhiteFoxBrand(brand) {
+  return /^white\s*fox$/i.test(cleanText(brand));
+}
+
+function whiteFoxMetaDescription() {
+  return "Buy White Fox snus and nicotine pouches in London. Blue, Double Mint, Peppered Mint and Full Charge, 4mg to 16mg. 5 shops. 18+.";
+}
+
+function whiteFoxIntro(products) {
+  const count = (products || []).length;
+  const countText = count ? `${count} White Fox cans` : "White Fox cans";
+  return `White Fox is a tobacco-free, all-white nicotine pouch brand. Snus Village is the official London home of White Fox and sells ${countText} in Blue, Double Mint, Peppered Mint and Full Charge, from 4mg to 16mg per pouch. Every listed can is £5. Shop in Oxford Street, Edgware Road, Camden Town, Angel or Soho, or order online for hand delivery within 2 miles of Edgware Road, or free Pay and Collect from Edgware Road. Adults 18 and over.`;
+}
+
 function brandMetaDescription(brand, products) {
+  if (isWhiteFoxBrand(brand)) return whiteFoxMetaDescription();
   const list = products || [];
   const label = brandLabel(brand);
   const devices = list.length > 0 && list.every((product) => product.kind === "device");
@@ -197,6 +228,7 @@ function brandMetaDescription(brand, products) {
 }
 
 function brandIntro(brand, products) {
+  if (isWhiteFoxBrand(brand)) return whiteFoxIntro(products);
   const flavours = [];
   const seen = new Set();
   products.forEach((product) => {
@@ -243,5 +275,6 @@ module.exports = {
   buildProductMetaDescription,
   brandIntro,
   brandMetaDescription,
+  isWhiteFoxBrand,
   cleanText,
 };

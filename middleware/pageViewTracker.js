@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const { isSecureDeployment } = require("../utils/deployEnv");
 const mongoose = require("mongoose");
 const PageView = require("../models/PageView");
+const { recordFunnelEvent } = require("../utils/funnel");
 
 const ignoredPrefixes = [
   "/admin",
@@ -60,6 +61,10 @@ function pageViewTracker(req, res, next) {
   }).catch((err) => {
     console.log("Page view analytics failed:", err.message);
   });
+
+  if (String(req.path || "").startsWith("/products/")) {
+    recordFunnelEvent("product_view", { visitorId, path: req.path }, req);
+  }
 
   return next();
 }

@@ -13,6 +13,7 @@ const Trader = require("../models/Trader");
 const Contact = require("../models/contact");
 const SearchAnalytics = require("../models/SearchAnalytics");
 const PageView = require("../models/PageView");
+const FunnelEvent = require("../models/FunnelEvent");
 const HomepageContent = require("../models/HomepageContent");
 const DiscountCode = require("../models/DiscountCode");
 const PromoRedemption = require("../models/PromoRedemption");
@@ -1304,6 +1305,54 @@ router.get("/analytics", isAdmin, requireAdminRole(PERMISSIONS.analytics), async
 });
 
 
+router.get("/funnel", isAdmin, requireAdminRole(PERMISSIONS.analytics), async (req, res) => {
+  try {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
+    const empty = {
+      productViews: 0,
+      addToCart: 0,
+      checkoutStarted: 0,
+      paidOrders: 0,
+    };
+
+    if (mongoose.connection.readyState !== 1) {
+      return res.render("admin/funnel", {
+        layout: adminLayout(req),
+        stats: empty,
+        recent: [],
+      });
+    }
+
+    const [productViewsFromPages, productViewsFromFunnel, addToCart, checkoutStarted, paidOrders, recent] =
+      await Promise.all([
+        PageView.countDocuments({ path: { $regex: "^/products/" }, createdAt: { $gte: sevenDaysAgo } }),
+        FunnelEvent.countDocuments({ type: "product_view", createdAt: { $gte: sevenDaysAgo } }),
+        FunnelEvent.countDocuments({ type: "add_to_cart", createdAt: { $gte: sevenDaysAgo } }),
+        FunnelEvent.countDocuments({ type: "checkout_started", createdAt: { $gte: sevenDaysAgo } }),
+        Order.countDocuments({ paymentStatus: "paid", createdAt: { $gte: sevenDaysAgo } }),
+        FunnelEvent.find({ createdAt: { $gte: sevenDaysAgo } }).sort({ createdAt: -1 }).limit(30).lean(),
+      ]);
+
+    res.render("admin/funnel", {
+      layout: adminLayout(req),
+      stats: {
+        productViews: Math.max(productViewsFromPages, productViewsFromFunnel),
+        addToCart,
+        checkoutStarted,
+        paidOrders,
+      },
+      recent,
+    });
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Unable to load drop-off tracking");
+    res.redirect("/admin/analytics");
+  }
+});
+
 router.get("/dashboard", isAdmin, async (req, res) => {
   const stats = await getAdminStats();
 
@@ -1671,35 +1720,77 @@ router.get("/settings", isAdmin, requireAdminRole(PERMISSIONS.website), async (r
 
 router.post("/settings", isAdmin, requireAdminRole(PERMISSIONS.website), async (req, res) => {
   try {
-    await StoreSettings.findOneAndUpdate(
+    const previous =
+      mongoose.connection.readyState === 1
+        ? await StoreSettings.findOne({ key: "store" }).lean()
+        : null;
+
+    const reminderEnabled = req.body.abandonedCheckoutReminderEnabled === "on";
+    const wasReminderEnabled = Boolean(previous?.abandonedCheckoutReminderEnabled);
+    let reminderEnabledAt = previous?.abandonedCheckoutReminderEnabledAt || null;
+    if (reminderEnabled && !wasReminderEnabled) {
+      reminderEnabledAt = new Date();
+    }
+    if (!reminderEnabled) {
+      reminderEnabledAt = previous?.abandonedCheckoutReminderEnabledAt || null;
+    }
+
+    const nextSettings = {
+      key: "store",
+      storeName: String(req.body.storeName || "").trim(),
+      storeEmail: String(req.body.storeEmail || "").trim(),
+      storePhone: String(req.body.storePhone || "").trim(),
+      instagramUrl: String(req.body.instagramUrl || "").trim(),
+      deliveryPrice: Math.max(0, Number(req.body.deliveryPrice || 0)),
+      freeDeliveryThreshold: Math.max(0, Number(req.body.freeDeliveryThreshold || 0)),
+      checkoutNotice: String(req.body.checkoutNotice || "").trim(),
+      ageGateMessage: String(req.body.ageGateMessage || "").trim(),
+      clickCollectBranch: String(req.body.clickCollectBranch || "").trim(),
+      clickCollectAddress: String(req.body.clickCollectAddress || "").trim(),
+      clickCollectCity: String(req.body.clickCollectCity || "").trim(),
+      clickCollectPostcode: String(req.body.clickCollectPostcode || "").trim(),
+      maintenanceMode: req.body.maintenanceMode === "on",
+      hideVapesCategory: req.body.hideVapesCategory === "on",
+      maintenanceMessage: String(req.body.maintenanceMessage || "").trim(),
+      promoPopupEnabled: req.body.promoPopupEnabled === "on",
+      promoPopupDelaySeconds: Math.max(0, Number(req.body.promoPopupDelaySeconds || 20)),
+      promoPopupHeading: String(req.body.promoPopupHeading || "").trim(),
+      promoPopupBody: String(req.body.promoPopupBody || "").trim(),
+      promoPopupCode: String(req.body.promoPopupCode || "").trim().toUpperCase(),
+      promoPopupButtonText: String(req.body.promoPopupButtonText || "").trim(),
+      promoPopupButtonLink: String(req.body.promoPopupButtonLink || "").trim() || "/shop",
+      abandonedCheckoutReminderEnabled: reminderEnabled,
+      abandonedCheckoutReminderEnabledAt: reminderEnabledAt,
+    };
+
+    const saved = await StoreSettings.findOneAndUpdate(
       { key: "store" },
-      {
-        key: "store",
-        storeName: String(req.body.storeName || "").trim(),
-        storeEmail: String(req.body.storeEmail || "").trim(),
-        storePhone: String(req.body.storePhone || "").trim(),
-        instagramUrl: String(req.body.instagramUrl || "").trim(),
-        deliveryPrice: Math.max(0, Number(req.body.deliveryPrice || 0)),
-        freeDeliveryThreshold: Math.max(0, Number(req.body.freeDeliveryThreshold || 0)),
-        checkoutNotice: String(req.body.checkoutNotice || "").trim(),
-        ageGateMessage: String(req.body.ageGateMessage || "").trim(),
-        clickCollectBranch: String(req.body.clickCollectBranch || "").trim(),
-        clickCollectAddress: String(req.body.clickCollectAddress || "").trim(),
-        clickCollectCity: String(req.body.clickCollectCity || "").trim(),
-        clickCollectPostcode: String(req.body.clickCollectPostcode || "").trim(),
-        maintenanceMode: req.body.maintenanceMode === "on",
-        hideVapesCategory: req.body.hideVapesCategory === "on",
-        maintenanceMessage: String(req.body.maintenanceMessage || "").trim(),
-        promoPopupEnabled: req.body.promoPopupEnabled === "on",
-        promoPopupDelaySeconds: Math.max(0, Number(req.body.promoPopupDelaySeconds || 20)),
-        promoPopupHeading: String(req.body.promoPopupHeading || "").trim(),
-        promoPopupBody: String(req.body.promoPopupBody || "").trim(),
-        promoPopupCode: String(req.body.promoPopupCode || "").trim().toUpperCase(),
-        promoPopupButtonText: String(req.body.promoPopupButtonText || "").trim(),
-        promoPopupButtonLink: String(req.body.promoPopupButtonLink || "").trim() || "/shop",
-      },
+      nextSettings,
       { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
+
+    const changedFields = Object.keys(nextSettings)
+      .filter((field) => field !== "key")
+      .filter((field) => String(previous?.[field] ?? "") !== String(saved?.[field] ?? nextSettings[field] ?? ""));
+
+    await logAdminAction(req, "settings.update", {
+      targetType: "StoreSettings",
+      targetId: "store",
+      summary: changedFields.length
+        ? `Updated settings: ${changedFields.join(", ")}`
+        : "Saved settings with no field changes",
+      meta: {
+        changedFields,
+        before: changedFields.reduce((acc, field) => {
+          acc[field] = previous?.[field] ?? null;
+          return acc;
+        }, {}),
+        after: changedFields.reduce((acc, field) => {
+          acc[field] = saved?.[field] ?? nextSettings[field] ?? null;
+          return acc;
+        }, {}),
+      },
+    });
 
     global.__snusStoreSettingsCacheBust = Date.now();
 

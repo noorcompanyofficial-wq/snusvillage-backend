@@ -4,7 +4,7 @@ const { mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
 const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 const { notHiddenFilter } = require("../utils/hiddenProducts");
 const { TIERS } = require("../utils/strength");
-const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, brandMetaDescription, cleanText } = require("../utils/catalogSeo");
+const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, brandMetaDescription, cleanText, isWhiteFoxBrand } = require("../utils/catalogSeo");
 
 function brandTitle(name) {
   return cleanText(name)
@@ -66,7 +66,9 @@ router.get("/:slug", async (req, res) => {
     const kitsAndPods = allVapes && products.every((product) => /\b(kit|pods?)\b/i.test(product.name || ""));
 
     res.render("shop/brand", {
-      title: kitsAndPods
+      title: isWhiteFoxBrand(brand)
+        ? "White Fox Snus and Nicotine Pouches UK | Snus Village London"
+        : kitsAndPods
         ? `Buy ${brandTitle(brand)} Kits and Pods UK | Snus Village London`
         : allVapes
           ? `Buy ${brandTitle(brand)} Vapes UK | Snus Village London`

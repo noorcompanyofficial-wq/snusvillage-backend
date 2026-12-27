@@ -69,6 +69,14 @@
   </div>
 
   <div class="sec">
+    <div class="sec-head"><h2>Abandoned checkout reminder</h2><span style="font-size:11px;color:var(--mu);">Off until you turn it on</span></div>
+    <div class="sec-body">
+      <div class="toggle-wrap"><div class="toggle-info"><strong>Send one unpaid-order reminder</strong><span>Emails a customer who started checkout, gave an email, and did not pay. One reminder per order, only for orders started after this is switched on. Paid orders are never emailed.</span></div><label class="toggle"><input type="checkbox" name="abandonedCheckoutReminderEnabled" <%= s.abandonedCheckoutReminderEnabled ? "checked" : "" %>><span class="tslider"></span></label></div>
+      <p style="font-size:11px;color:var(--mu);margin-top:10px;">The reminder waits one hour after checkout starts. Each email includes an opt-out link.<% if (s.abandonedCheckoutReminderEnabledAt) { %> Currently counting from <%= new Date(s.abandonedCheckoutReminderEnabledAt).toLocaleString("en-GB") %>.<% } %></p>
+    </div>
+  </div>
+
+  <div class="sec">
     <div class="sec-head"><h2>Maintenance Mode</h2><span style="font-size:11px;color:var(--mu);">Emergency website notice</span></div>
     <div class="sec-body">
       <div class="toggle-wrap"><div class="toggle-info"><strong>Maintenance Mode Enabled</strong><span>Takes the storefront offline for customers</span></div><label class="toggle"><input type="checkbox" name="maintenanceMode" <%= s.maintenanceMode ? "checked" : "" %>><span class="tslider"></span></label></div>

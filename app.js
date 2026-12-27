@@ -25,6 +25,8 @@ const { ensureValy50 } = require("./utils/valy50");
 const { llmsText, llmsFullText, siteGraph } = require("./utils/siteFacts");
 const { PRODUCTS: IGNITE_PRODUCTS, slugFor: igniteSlug } = require("./utils/igniteProducts");
 const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
+const { correctProductStrengths } = require("./utils/correctProductStrengths");
+const { startAbandonedCheckoutWorker } = require("./utils/abandonedCheckout");
 
 require("dotenv").config();
 
@@ -59,6 +61,8 @@ const defaultStoreSettings = {
   promoPopupCode: "WELCOME10",
   promoPopupButtonText: "Shop Now",
   promoPopupButtonLink: "/shop",
+  abandonedCheckoutReminderEnabled: false,
+  abandonedCheckoutReminderEnabledAt: null,
 };
 
 let cachedStoreSettings = defaultStoreSettings;
@@ -746,6 +750,15 @@ async function startServer() {
           } catch (seedErr) {
             console.error("Templated description update failed:", seedErr.message);
           }
+          try {
+            const strengths = await correctProductStrengths();
+            if (strengths.length) {
+              console.log(`Product strength corrections: ${strengths.map((item) => item.slug).join(", ")}`);
+            }
+          } catch (seedErr) {
+            console.error("Product strength correction failed:", seedErr.message);
+          }
+          startAbandonedCheckoutWorker();
         })
         .catch((err) => {
           console.error("MongoDB connection failed:", err.message);

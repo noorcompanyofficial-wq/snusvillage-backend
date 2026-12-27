@@ -6,6 +6,7 @@ const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
 const { isHiddenProduct } = require("../utils/hiddenProducts");
 const { calculateDiscountForCart } = require("../utils/cartDiscount");
 const { discountIdentityFromRequest } = require("../utils/valy50");
+const { recordFunnelEvent } = require("../utils/funnel");
 
 function databaseReady(res) {
   if (Cart.db.readyState === 1) return true;
@@ -146,6 +147,7 @@ router.post("/add/:productId", async (req, res, next) => {
     }
 
     await cart.save();
+    recordFunnelEvent("add_to_cart", { productId, path: "/cart" }, req);
 
     const wasCapped = addedQuantity < quantity;
     const message = wasCapped
