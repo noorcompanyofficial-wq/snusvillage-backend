@@ -4,13 +4,7 @@ const { mongoBrandKey, mongoBrandRank } = require("../utils/brandOrder");
 const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 const { notHiddenFilter } = require("../utils/hiddenProducts");
 const { TIERS } = require("../utils/strength");
-const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, brandMetaDescription, cleanText } = require("../utils/catalogSeo");
-
-function brandTitle(name) {
-  return cleanText(name)
-    .toLowerCase()
-    .replace(/\b[a-z0-9]/g, (letter) => letter.toUpperCase());
-}
+const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, brandMetaDescription, brandLabel, cleanText } = require("../utils/catalogSeo");
 
 const router = express.Router();
 
@@ -67,10 +61,10 @@ router.get("/:slug", async (req, res) => {
 
     res.render("shop/brand", {
       title: kitsAndPods
-        ? `Buy ${brandTitle(brand)} Kits and Pods UK | Snus Village London`
+        ? `Buy ${brandLabel(brand)} Kits and Pods UK | Snus Village London`
         : allVapes
-          ? `Buy ${brandTitle(brand)} Vapes UK | Snus Village London`
-          : `Buy ${brandTitle(brand)} Nicotine Pouches UK | Snus Village London`,
+          ? `Buy ${brandLabel(brand)} Vapes UK | Snus Village London`
+          : `Buy ${brandLabel(brand)} Nicotine Pouches UK | Snus Village London`,
       description,
       brandVideo: brandSlug(brand) === "ignite"
         ? {

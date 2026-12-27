@@ -20,6 +20,7 @@ const { brandPath } = require("./utils/catalogSeo");
 const { ensureSuaveProducts } = require("./utils/suaveProducts");
 const { ensurePabloProducts } = require("./utils/pabloProducts");
 const { ensureIlumaProducts } = require("./utils/ilumaProducts");
+const { ensureKiProducts } = require("./utils/kiProducts");
 const { ensureIgniteProducts } = require("./utils/igniteProducts");
 const { ensureValy50 } = require("./utils/valy50");
 const { llmsText, llmsFullText, siteGraph } = require("./utils/siteFacts");
@@ -737,6 +738,12 @@ async function startServer() {
             console.log(`Iluma catalog ready: ${iluma.after} products (${iluma.created} created, ${iluma.skipped} already present)`);
           } catch (seedErr) {
             console.error("Iluma catalog seed failed:", seedErr.message);
+          }
+          try {
+            const ki = await ensureKiProducts(mongoose.connection);
+            console.log(`KI Village catalog ready: ${ki.after} products (${ki.created} created, ${ki.skipped} already present)`);
+          } catch (seedErr) {
+            console.error("KI Village catalog seed failed:", seedErr.message);
           }
           try {
             const copy = await ensureTemplatedDescriptions(mongoose.connection);
