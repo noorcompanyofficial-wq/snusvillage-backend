@@ -53,8 +53,21 @@
     .brand-guide{max-width:860px;margin:36px auto 0;padding:22px 18px;background:#f7f4ee;color:#0e1a2b;border-top:3px solid #d4a017;border-radius:16px}
     .brand-guide h2,.brand-guide h3,.brand-guide h4{color:#0e1a2b;margin:16px 0 8px}
     .brand-guide h2{margin-top:0;font-size:1.35rem}
+    .brand-guide h3{font-size:1.05rem}
+    .brand-guide h4{font-size:.98rem;margin-bottom:4px}
     .brand-guide p,.brand-guide li{line-height:1.55}
-    .brand-guide ul{margin:0;padding-left:18px}
+    .brand-guide p{margin:0 0 8px}
+    .brand-guide ul{margin:0 0 4px;padding-left:18px}
+    .brand-guide .brand-guide-label{margin:10px 0 4px;font-weight:700;color:#0e1a2b}
+    .brand-guide .brand-guide-flavours{columns:2;column-gap:28px}
+    .brand-guide .brand-guide-flavours li{break-inside:avoid}
+    @media (max-width:640px){
+      .brand-guide{margin-top:24px;padding:16px 14px}
+      .brand-guide h2{font-size:1.15rem}
+      .brand-guide h3{font-size:1rem;margin-top:12px}
+      .brand-guide p,.brand-guide li{font-size:.92rem;line-height:1.45}
+      .brand-guide .brand-guide-flavours{columns:2;column-gap:16px}
+    }
   </style>
   <% if (typeof brandVideo === "undefined" || !brandVideo || !brandVideo.src) { %>
   <p class="shop-nicotine-warning">This product contains nicotine, which is addictive.</p>
@@ -88,25 +101,33 @@
         <h2><%= brandName %> at Snus Village</h2>
         <p><%= brandGuide.intro %></p>
         <% if (brandGuide.flavours.length) { %>
-          <h3>Flavours in the catalogue</h3>
-          <ul>
+          <h3>Flavours</h3>
+          <ul class="brand-guide-flavours">
             <% brandGuide.flavours.forEach(function (flavour) { %>
               <li><%= flavour %></li>
             <% }) %>
           </ul>
         <% } %>
         <% if (brandGuide.strengths.length || brandGuide.dots.length) { %>
-          <h3>Strengths in the catalogue</h3>
-          <ul>
-            <% brandGuide.strengths.forEach(function (strength) { %>
-              <li><%= strength %></li>
-            <% }) %>
-            <% brandGuide.dots.forEach(function (dot) { %>
-              <li><%= dot %> dot<%= dot === 1 ? "" : "s" %></li>
-            <% }) %>
-          </ul>
+          <h3>Strengths</h3>
+          <% if (brandGuide.strengths.length) { %>
+            <p class="brand-guide-label">Nicotine, mg per pouch</p>
+            <ul>
+              <% brandGuide.strengths.forEach(function (strength) { %>
+                <li><%= strength %></li>
+              <% }) %>
+            </ul>
+          <% } %>
+          <% if (brandGuide.dots.length) { %>
+            <p class="brand-guide-label">Dot rating on the can</p>
+            <ul>
+              <% brandGuide.dots.forEach(function (dot) { %>
+                <li><%= dot %> dot<%= dot === 1 ? "" : "s" %></li>
+              <% }) %>
+            </ul>
+          <% } %>
         <% } %>
-        <h3>Questions</h3>
+        <h3>Frequently asked questions</h3>
         <% brandGuide.faqs.forEach(function (item) { %>
           <h4><%= item.question %></h4>
           <p><%= item.answer %></p>
