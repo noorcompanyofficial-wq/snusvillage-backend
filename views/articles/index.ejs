@@ -1,0 +1,35 @@
+<link rel="stylesheet" href="/css/articles.css?v=articles-20261228b" />
+<style>main { width: 100% !important; max-width: none !important; background: #f7f4ee; }</style>
+
+<section class="ar">
+  <nav class="ar-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span>Articles</span>
+  </nav>
+
+  <header class="ar-hero">
+    <p class="ar-kicker">Guides</p>
+    <h1>Articles</h1>
+    <p>Factual guides from Snus Village for adults aged 18 and over.</p>
+  </header>
+
+  <p class="ar-warn">This product contains nicotine, which is addictive. Adults 18+ only.</p>
+
+  <% if (comingSoon) { %>
+    <div class="ar-empty">
+      <h2>Guides coming soon</h2>
+      <p>Snus Village is preparing factual guides. Check back later.</p>
+    </div>
+  <% } else { %>
+    <div class="ar-list">
+      <% articles.forEach(function (article) { %>
+        <article class="ar-card">
+          <h2><a href="/articles/<%= article.slug %>"><%= article.title %></a></h2>
+          <p><%= article.summary %></p>
+          <a class="ar-btn" href="/articles/<%= article.slug %>">Read the guide</a>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
