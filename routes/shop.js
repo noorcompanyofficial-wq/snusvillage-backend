@@ -87,9 +87,9 @@ router.get("/", async (req, res) => {
 
     if (Product.db.readyState !== 1) {
       return res.render("shop/shop", {
-        title: "Shop Snus & Nicotine Pouches London | Snus Village",
+        title: "Buy Snus UK – Nicotine Pouches Shop | Snus Village London",
         description:
-          "Browse genuine tobacco-free snus and nicotine pouches in London — White Fox, Siberia, VELO, Iceberg & more. Visit our 5 London shops or Pay & Collect at Edgware Road. 18+ only.",
+          "Buy genuine tobacco-free snus and nicotine pouches in the UK: White Fox, Siberia, VELO, Iceberg & more. Order online for Pay & Collect at Edgware Road or visit our 5 London shops. 18+ only.",
         canonical: "https://www.snusvillage.com/shop",
         products: [],
         totalProducts: 0,
@@ -238,9 +238,9 @@ router.get("/", async (req, res) => {
     const canonicalPath = faceted ? "/shop" : shopPagePath(safePage, req.query, false);
 
     res.render("shop/shop", {
-      title: "Shop Snus & Nicotine Pouches London | Snus Village",
+      title: "Buy Snus UK – Nicotine Pouches Shop | Snus Village London",
       description:
-        "Browse genuine tobacco-free snus and nicotine pouches in London — White Fox, Siberia, VELO, Iceberg & more. Visit our 5 London shops or Pay & Collect at Edgware Road. 18+ only.",
+        "Buy genuine tobacco-free snus and nicotine pouches in the UK: White Fox, Siberia, VELO, Iceberg & more. Order online for Pay & Collect at Edgware Road or visit our 5 London shops. 18+ only.",
       canonical: "https://www.snusvillage.com" + canonicalPath,
       robots: faceted ? "noindex, follow" : "index, follow",
       prevUrl: safePage > 1 ? "https://www.snusvillage.com" + shopPagePath(safePage - 1, req.query, faceted) : "",

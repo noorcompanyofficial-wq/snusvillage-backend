@@ -50,6 +50,11 @@
     .brand-video__play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(14,26,43,.55);border:2px solid #d4a017;display:flex;align-items:center;justify-content:center}
     .brand-video__play::before{content:"";border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #d4a017;margin-left:3px}
     .brand-video__note{margin:14px auto 0;padding:0 8px;color:#6b4a12;font-weight:700;font-size:.95rem;line-height:1.45;text-align:center}
+    .brand-guide{max-width:860px;margin:36px auto 0;padding:22px 18px;background:#f7f4ee;color:#0e1a2b;border-top:3px solid #d4a017;border-radius:16px}
+    .brand-guide h2,.brand-guide h3,.brand-guide h4{color:#0e1a2b;margin:16px 0 8px}
+    .brand-guide h2{margin-top:0;font-size:1.35rem}
+    .brand-guide p,.brand-guide li{line-height:1.55}
+    .brand-guide ul{margin:0;padding-left:18px}
   </style>
   <% if (typeof brandVideo === "undefined" || !brandVideo || !brandVideo.src) { %>
   <p class="shop-nicotine-warning">This product contains nicotine, which is addictive.</p>
@@ -77,6 +82,47 @@
         <div class="load-more-info" id="loadMoreInfo"></div>
       </div>
       <%- include("../partials/page-links") %>
+    <% } %>
+    <% if (typeof brandGuide !== "undefined" && brandGuide) { %>
+      <section class="brand-guide">
+        <h2><%= brandName %> at Snus Village</h2>
+        <p><%= brandGuide.intro %></p>
+        <% if (brandGuide.flavours.length) { %>
+          <h3>Flavours in the catalogue</h3>
+          <ul>
+            <% brandGuide.flavours.forEach(function (flavour) { %>
+              <li><%= flavour %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+        <% if (brandGuide.strengths.length || brandGuide.dots.length) { %>
+          <h3>Strengths in the catalogue</h3>
+          <ul>
+            <% brandGuide.strengths.forEach(function (strength) { %>
+              <li><%= strength %></li>
+            <% }) %>
+            <% brandGuide.dots.forEach(function (dot) { %>
+              <li><%= dot %> dot<%= dot === 1 ? "" : "s" %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+        <h3>Questions</h3>
+        <% brandGuide.faqs.forEach(function (item) { %>
+          <h4><%= item.question %></h4>
+          <p><%= item.answer %></p>
+        <% }) %>
+      </section>
+      <script type="application/ld+json"><%- JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: brandGuide.faqs.map(function (item) {
+          return {
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: { "@type": "Answer", text: item.answer }
+          };
+        })
+      }) %></script>
     <% } %>
     <% if (/^white\s*fox$/i.test(String(brandName || ""))) { %>
       <section class="wf-facts" style="max-width:860px;margin:36px auto 0;padding:20px 18px;color:#0e1a2b;background:#fff;border:1px solid rgba(14,26,43,.08);border-radius:16px;font-family:Montserrat,Arial,sans-serif;">

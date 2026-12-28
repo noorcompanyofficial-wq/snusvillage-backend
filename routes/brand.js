@@ -5,6 +5,7 @@ const { prepareCards, EXCLUDE_SLUGS } = require("../utils/mgGroups");
 const { notHiddenFilter } = require("../utils/hiddenProducts");
 const { TIERS } = require("../utils/strength");
 const { PAGE_SIZE, brandSlug, pageNumber, brandIntro, brandMetaDescription, brandLabel, cleanText, isWhiteFoxBrand, whiteFoxFacts } = require("../utils/catalogSeo");
+const { brandGuide } = require("../utils/brandGuide");
 
 const router = express.Router();
 
@@ -81,6 +82,7 @@ router.get("/:slug", async (req, res) => {
       nextUrl: safePage < pageCount ? `https://www.snusvillage.com/brand/${slug}?page=${safePage + 1}` : "",
       brandName: cleanText(brand),
       intro,
+      brandGuide: brandGuide(brand, products),
       whiteFoxFacts: isWhiteFoxBrand(brand) ? whiteFoxFacts(products) : null,
       products: pageProducts,
       wishlistIds: (req.session?.user?.wishlist || []).map((id) => String(id)),
