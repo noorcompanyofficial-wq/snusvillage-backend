@@ -31,6 +31,9 @@
 .sv-art--lg .sv-art__mg{font-size:13px}
 .sv-art--sm .sv-art__fl{font-size:24px}
 .shop-nicotine-warning{max-width:1200px;margin:0 auto;padding:12px 20px 0;color:#6b4a12;font-weight:700;font-size:.9rem}
+.shop-snus-faq{max-width:860px;margin:28px auto 0;padding:20px 18px;background:#f7f4ee;color:#0e1a2b;border-top:3px solid #d4a017;border-radius:16px}
+.shop-snus-faq h2{margin:0 0 10px;font-size:1.25rem;color:#0e1a2b}
+.shop-snus-faq p{margin:0;line-height:1.55}
 </style>
 <div class="shop-v2 shop-hybrid">
 
@@ -203,6 +206,23 @@
           <div class="load-more-info" id="loadMoreInfo"></div>
         </div>
       <% } %>
+
+      <section class="shop-snus-faq" aria-labelledby="shop-snus-faq-title">
+        <h2 id="shop-snus-faq-title">Can you buy snus in the UK?</h2>
+        <p>Traditional tobacco snus cannot legally be sold in the UK. Tobacco-free nicotine pouches, which people often call snus, are sold to adults aged 18 and over. Snus Village sells tobacco-free nicotine pouches.</p>
+      </section>
+      <script type="application/ld+json"><%- JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [{
+          "@type": "Question",
+          name: "Can you buy snus in the UK?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Traditional tobacco snus cannot legally be sold in the UK. Tobacco-free nicotine pouches, which people often call snus, are sold to adults aged 18 and over. Snus Village sells tobacco-free nicotine pouches."
+          }
+        }]
+      }) %></script>
     </div>
   </div>
 
