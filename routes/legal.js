@@ -89,7 +89,7 @@ const pages = {
       {
         heading: "8. Delivery and collection",
         body: [
-          "We deliver orders ourselves by hand within 2 miles of our Edgware Road shop, and offer free Click & Collect from Edgware Road. We do not offer postal delivery. Delivery charges will be shown at checkout where available.",
+          "We deliver orders ourselves by hand within 2 miles of our Edgware Road shop, and offer free Pay & Collect from Edgware Road only. We do not offer postal delivery. Delivery charges will be shown at checkout where available.",
           "Delivery times are estimates and are not guaranteed unless expressly stated. Orders may be delayed by age verification, payment review, stock checks, incorrect address details, traffic, weather, public holidays, or events outside our reasonable control.",
           "Risk in the products passes to you once we hand the products to you, or you collect them from our Edgware Road shop.",
         ],
@@ -104,7 +104,7 @@ const pages = {
       {
         heading: "10. Areas we serve",
         body: [
-          "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX only, and Click & Collect is from the same address. We do not offer UK-wide postal delivery or international delivery.",
+          "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX only, and Pay & Collect is from the same address. We do not offer UK-wide postal delivery or international delivery.",
           "If you are outside the hand-delivery area, please visit one of our London shops or call us on +44 7777 222771 and we will try to help.",
         ],
       },
@@ -317,29 +317,29 @@ const pages = {
     title: "Shipping Policy",
     metaTitle: "Shipping Policy | Snus Village",
     description:
-      "Read the Snus Village shipping policy for hand delivery within 2 miles of Edgware Road, free Click & Collect, charges and order support.",
+      "Read the Snus Village shipping policy for hand delivery within 2 miles of Edgware Road, free Pay & Collect, charges and order support.",
     intro:
-      "This Shipping Policy explains how Snus Village handles hand delivery, Click & Collect, delivery charges, age checks and delivery-related issues. We do not offer postal delivery.",
+      "This Shipping Policy explains how Snus Village handles hand delivery, Pay & Collect, delivery charges, age checks and delivery-related issues. We do not offer postal delivery.",
     sections: [
       {
         heading: "1. Overview",
         body: [
           "Snus Village is operated by X London Group Ltd. By placing an order, you agree to this Shipping Policy.",
-          "We offer two ways to receive your order: Hand Delivery within 2 miles of our Edgware Road shop, and free Click & Collect from Edgware Road. We do not post orders and we do not deliver outside the hand-delivery area.",
+          "We offer two ways to receive your order: Hand Delivery within 2 miles of our Edgware Road shop, and free Pay & Collect from Edgware Road only. We do not post orders and we do not deliver outside the hand-delivery area.",
         ],
       },
       {
         heading: "2. Hand Delivery",
         body: [
           "Hand Delivery is our own delivery service, carried out by the Snus Village team. It is available for addresses within 2 miles of Snus Village, 89 Edgware Road, London W2 2HX.",
-          "Your postcode is checked at checkout. If your address is outside the 2-mile area, hand delivery will not be offered and you can choose Click & Collect instead, or call us on +44 7777 222771 and we will try to help.",
+          "Your postcode is checked at checkout. If your address is outside the 2-mile area, hand delivery will not be offered and you can choose Pay & Collect instead, or call us on +44 7777 222771 and we will try to help.",
           "Delivery times are estimates and are not guaranteed. Delivery may be affected by age verification checks, payment review, stock availability, traffic, weather, public holidays, incorrect address details, or events outside our reasonable control.",
         ],
       },
       {
-        heading: "3. Click & Collect",
+        heading: "3. Pay & Collect",
         body: [
-          "Click & Collect is free. Order online and collect from Snus Village, 89 Edgware Road, London W2 2HX. We will confirm when your order is ready, and you may be asked for identification and proof of age when you collect.",
+          "Pay & Collect is free from Edgware Road only. Order online and collect from Snus Village, 89 Edgware Road, London W2 2HX. We will confirm when your order is ready, and you may be asked for identification and proof of age when you collect.",
         ],
       },
       {
@@ -354,7 +354,7 @@ const pages = {
       {
         heading: "5. Delivery charges",
         body: [
-          "Hand Delivery costs \u00a34.99 for any order, and is free on orders of 100 or more cans. Click & Collect is always free.",
+          "Hand Delivery costs \u00a34.99 for any order, and is free on orders of 100 or more cans. Pay & Collect is free from Edgware Road only.",
           "Delivery charges are displayed at checkout before you complete payment. Charges or free-delivery thresholds may be changed, and any change will be shown at checkout before you pay.",
         ],
       },
@@ -388,7 +388,7 @@ const pages = {
       {
         heading: "10. Uncollected orders",
         body: [
-          "Click & Collect orders should be collected within 7 days of us confirming they are ready. If an order is not collected and we cannot reach you, we may cancel it and refund you minus any reasonable handling or administration costs where permitted by law.",
+          "Pay & Collect orders should be collected within 7 days of us confirming they are ready. If an order is not collected and we cannot reach you, we may cancel it and refund you minus any reasonable handling or administration costs where permitted by law.",
           "An uncollected or refused order is not automatically treated as a valid cancellation or return request.",
         ],
       },
@@ -414,7 +414,7 @@ const pages = {
       {
         heading: "14. Areas we serve",
         body: [
-          "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX only. Click & Collect is from the same address. We do not offer UK-wide postal delivery or international delivery.",
+          "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX only. Pay & Collect is from the same address. We do not offer UK-wide postal delivery or international delivery.",
         ],
       },
       {

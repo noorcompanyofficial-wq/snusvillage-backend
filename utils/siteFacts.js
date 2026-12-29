@@ -39,7 +39,7 @@ const SHOPS = [
     opens: "10:00",
     closes: "01:30",
     hoursText: "10:00am to 1:30am, every day",
-    note: "Flagship shop and Click & Collect point, a short walk from Marble Arch.",
+    note: "Flagship shop and Pay & Collect point, a short walk from Marble Arch.",
   },
   {
     area: "Oxford Street",
