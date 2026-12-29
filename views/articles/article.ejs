@@ -1,0 +1,79 @@
+<link rel="stylesheet" href="/css/articles.css?v=articles-20261228b" />
+<style>main { width: 100% !important; max-width: none !important; background: #f7f4ee; }</style>
+
+<%
+  function renderParts(parts) {
+    return (parts || []).map(function (part) {
+      if (part && part.href) {
+        const href = String(part.href);
+        const safeHref = href.startsWith("/") ? href.replace(/"/g, "&quot;") : "#";
+        const label = String(part.text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        return '<a href="' + safeHref + '">' + label + "</a>";
+      }
+      return String(part && part.text != null ? part.text : part || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }).join("");
+  }
+%>
+
+<article class="ar">
+  <nav class="ar-crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/articles">Articles</a>
+    <span aria-hidden="true">/</span>
+    <span><%= article.title %></span>
+  </nav>
+
+  <% if (preview) { %>
+    <p class="ar-preview">Draft preview. This article is not published.</p>
+  <% } %>
+
+  <header class="ar-hero">
+    <p class="ar-kicker">Guide</p>
+    <h1><%= article.title %></h1>
+    <% if (article.updatedAt) { %>
+      <p class="ar-meta">Updated <%= article.updatedAt %></p>
+    <% } %>
+    <p><%= article.summary %></p>
+  </header>
+
+  <p class="ar-warn">This product contains nicotine, which is addictive. Adults 18+ only.</p>
+
+  <% (article.body || []).forEach(function (section) { %>
+    <section class="ar-block">
+      <% if (section.heading) { %>
+        <h2><%= section.heading %></h2>
+      <% } %>
+      <% (section.paragraphs || []).forEach(function (paragraph) { %>
+        <% if (paragraph && paragraph.parts) { %>
+          <p><%- renderParts(paragraph.parts) %></p>
+        <% } else { %>
+          <p><%= paragraph %></p>
+        <% } %>
+      <% }) %>
+      <% if (section.list && section.list.length) { %>
+        <ul>
+          <% section.list.forEach(function (item) { %>
+            <li><%= item %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+      <% (section.after || []).forEach(function (paragraph) { %>
+        <% if (paragraph && paragraph.parts) { %>
+          <p><%- renderParts(paragraph.parts) %></p>
+        <% } else { %>
+          <p><%= paragraph %></p>
+        <% } %>
+      <% }) %>
+      <% if (section.cta) { %>
+        <p><a class="ar-btn" href="<%= section.cta.href %>"><%= section.cta.label %></a></p>
+      <% } %>
+    </section>
+  <% }) %>
+</article>
