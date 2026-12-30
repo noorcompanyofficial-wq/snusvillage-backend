@@ -197,6 +197,8 @@ const newsletterRoutes = require("./routes/newsletter");
 const wholesaleRoutes = require("./routes/wholesale");
 const wishlistRoutes = require("./routes/wishlist");
 const strengthGuideRoutes = require("./routes/strength-guide");
+const articlesRoutes = require("./routes/articles");
+const { sitemapEntries, hasPublishedArticles } = require("./utils/articles");
 
 // ====== Database connection ======
 
@@ -260,6 +262,12 @@ app.get("/sitemap.xml", async (req, res) => {
       { loc: "/contact", priority: "0.6" },
       { loc: "/wholesale", priority: "0.7" },
       { loc: "/strength-guide", priority: "0.5" },
+      ...sitemapEntries().map((entry) => ({
+        loc: entry.loc,
+        priority: entry.priority,
+        lastmod: entry.lastmod,
+        changefreq: entry.changefreq,
+      })),
       { loc: "/terms-and-conditions", priority: "0.4" },
       { loc: "/privacy-policy", priority: "0.4" },
       { loc: "/shipping-policy", priority: "0.4" },
@@ -291,8 +299,9 @@ app.get("/sitemap.xml", async (req, res) => {
     const urls = [
       ...staticUrls.map((page) => ({
         loc: `${baseUrl}${page.loc}`,
-        lastmod: "",
-        changefreq: page.loc === "/" || page.loc === "/shop" ? "daily" : "monthly",
+        lastmod: page.lastmod || "",
+        changefreq:
+          page.changefreq || (page.loc === "/" || page.loc === "/shop" ? "daily" : "monthly"),
         priority: page.priority,
       })),
       ...Array.from(brandLastmod.entries()).map(([slug, stamp]) => ({
@@ -543,6 +552,7 @@ app.use(async (req, res, next) => {
   res.locals.optimiseImageUrl = optimiseImageUrl;
   res.locals.relTime = relTime;
   res.locals.storeSettings = storeSettings;
+  res.locals.hasPublishedArticles = hasPublishedArticles();
   res.locals.welcomeDiscount = welcomeDiscount;
   res.locals.brandOrder = BRAND_ORDER;
   res.locals.siteGraph = siteGraph();
@@ -671,6 +681,7 @@ app.use("/cart", cartRoutes);
 app.use("/wholesale", wholesaleRoutes);
 app.use("/wishlist", wishlistRoutes);
 app.use("/strength-guide", strengthGuideRoutes);
+app.use("/articles", articlesRoutes);
 
 app.use((req, res) => {
   res.status(404).render("404", {
