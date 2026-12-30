@@ -198,7 +198,7 @@ const wholesaleRoutes = require("./routes/wholesale");
 const wishlistRoutes = require("./routes/wishlist");
 const strengthGuideRoutes = require("./routes/strength-guide");
 const articlesRoutes = require("./routes/articles");
-const { sitemapEntries } = require("./utils/articles");
+const { sitemapEntries, hasPublishedArticles } = require("./utils/articles");
 
 // ====== Database connection ======
 
@@ -552,6 +552,7 @@ app.use(async (req, res, next) => {
   res.locals.optimiseImageUrl = optimiseImageUrl;
   res.locals.relTime = relTime;
   res.locals.storeSettings = storeSettings;
+  res.locals.hasPublishedArticles = hasPublishedArticles();
   res.locals.welcomeDiscount = welcomeDiscount;
   res.locals.brandOrder = BRAND_ORDER;
   res.locals.siteGraph = siteGraph();

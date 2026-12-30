@@ -7,6 +7,7 @@ const {
   hasPublishedArticles,
   findArticle,
   articleUrl,
+  formatArticleDate,
 } = require("../utils/articles");
 const { breadcrumbNode } = require("../utils/siteFacts");
 
@@ -62,6 +63,18 @@ function articleGraph(article) {
           url: SITE_URL,
         },
       },
+      ...(article.faqs && article.faqs.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: article.faqs.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: { "@type": "Answer", text: item.answer },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }
@@ -79,6 +92,7 @@ router.get("/", (req, res) => {
     robots: comingSoon ? "noindex, follow" : "index, follow",
     articles,
     comingSoon,
+    formatArticleDate,
     pageGraph: {
       "@context": "https://schema.org",
       "@graph": [
@@ -112,6 +126,7 @@ router.get("/:slug", async (req, res) => {
     article,
     preview,
     pageGraph: articleGraph(article),
+    formatArticleDate,
   });
 });
 

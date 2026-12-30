@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/css/articles.css?v=articles-20261228b" />
+<link rel="stylesheet" href="/css/articles.css?v=articles-20261230" />
 <style>main { width: 100% !important; max-width: none !important; background: #f7f4ee; }</style>
 
 <section class="ar">
@@ -26,6 +26,9 @@
       <% articles.forEach(function (article) { %>
         <article class="ar-card">
           <h2><a href="/articles/<%= article.slug %>"><%= article.title %></a></h2>
+          <% if (article.updatedAt) { %>
+            <p class="ar-meta">Updated <%= formatArticleDate(article.updatedAt) %></p>
+          <% } %>
           <p><%= article.summary %></p>
           <a class="ar-btn" href="/articles/<%= article.slug %>">Read the guide</a>
         </article>
