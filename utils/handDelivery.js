@@ -43,13 +43,16 @@ function distanceMiles(lat1, lon1, lat2, lon2) {
 const postcodeCache = new Map();
 
 async function lookupPostcode(postcode) {
-  const cleaned = String(postcode || "").trim().toUpperCase().replace(/\s+/g, " ");
+  const cleaned = String(postcode || "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, " ");
   if (!cleaned) return null;
   if (postcodeCache.has(cleaned)) return postcodeCache.get(cleaned);
 
   const response = await fetch(
     `https://api.postcodes.io/postcodes/${encodeURIComponent(cleaned)}`,
-    { headers: { Accept: "application/json" } }
+    { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) }
   );
   // 400/404 mean this is not a real UK postcode. Anything else (429, 5xx,
   // a blocked lookup) is the service failing — do not cache it as "invalid"
@@ -97,9 +100,46 @@ async function checkHandDelivery(postcode) {
 
 const HAND_DELIVERY_LABEL = "Hand Delivery (within 2 miles of Edgware Road)";
 const OUTSIDE_RADIUS_MESSAGE =
-  "Hand delivery is only available within 2 miles of our Edgware Road shop (W2 2HX). Please choose Pay and Collect at Edgware Road, or call us on +44 7777 222771 and we will try to help.";
+  "Hand delivery is only available within 2 miles of our Edgware Road shop (W2 2HX). Please choose Pay & Collect at Edgware Road, or call us on +44 7777 222771 and we will try to help.";
 const INVALID_POSTCODE_MESSAGE =
-  "That postcode could not be found. Please check it, or choose Pay and Collect at Edgware Road.";
+  "That postcode could not be found. Please check it, or choose Pay & Collect at Edgware Road.";
+
+function formatPostcode(postcode) {
+  return String(postcode || "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, " ");
+}
+
+// UK outward code only, e.g. "SW19 5AE" -> "SW19". Never keep the inward half.
+function outwardPostcode(postcode) {
+  const compact = String(postcode || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  if (compact.length < 5) return "";
+  const outward = compact.slice(0, -3);
+  return /^[A-Z]{1,2}[0-9][A-Z0-9]?$/.test(outward) ? outward : "";
+}
+
+function publicHandDeliveryResult(check, postcode) {
+  const reason = check?.reason || "";
+  if (reason === "lookup_unavailable") {
+    return { ok: true, reason, message: "" };
+  }
+  if (reason === "invalid_postcode") {
+    return { ok: false, reason, message: INVALID_POSTCODE_MESSAGE };
+  }
+  if (reason === "outside_radius" || check?.ok === false) {
+    return { ok: false, reason: "outside_radius", message: OUTSIDE_RADIUS_MESSAGE };
+  }
+  const shown = formatPostcode(postcode);
+  return {
+    ok: true,
+    reason: "within_radius",
+    message: shown ? `We can hand deliver to ${shown}.` : "We can hand deliver to this postcode.",
+  };
+}
 
 module.exports = {
   SHOP_POSTCODE,
@@ -113,4 +153,7 @@ module.exports = {
   totalCansInCart,
   distanceMiles,
   checkHandDelivery,
+  formatPostcode,
+  outwardPostcode,
+  publicHandDeliveryResult,
 };

@@ -16,7 +16,10 @@ const {
   HAND_DELIVERY_LABEL,
   OUTSIDE_RADIUS_MESSAGE,
   INVALID_POSTCODE_MESSAGE,
+  outwardPostcode,
+  publicHandDeliveryResult,
 } = require("../utils/handDelivery");
+const { postcodeCheckLimiter } = require("../middleware/rateLimit");
 const StoreSettings = require("../models/StoreSettings");
 const Address = require("../models/Address");
 const User = require("../models/User");
@@ -107,7 +110,7 @@ function getParcel2GoCheckoutLabel() {
 }
 
 function getDeliveryServiceLabel(fulfilmentMethod, deliveryService) {
-  if (fulfilmentMethod === "click_collect") return "Pay and Collect — Edgware Road";
+  if (fulfilmentMethod === "click_collect") return "Pay & Collect — Edgware Road";
   // The only delivery is hand delivery within 2 miles of Edgware Road.
   return HAND_DELIVERY_LABEL;
 }
@@ -234,7 +237,7 @@ async function createExpressQuote(
   // as hand delivery.
   if (deliveryService === "standard") deliveryService = "hand_delivery";
   if (deliveryService !== "hand_delivery") {
-    throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
+    throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay & Collect at Edgware Road.");
   }
 
   let cart;
@@ -536,6 +539,61 @@ function isCheckoutEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 120;
 }
 
+function clipCheckoutField(value) {
+  return String(value || "")
+    .trim()
+    .slice(0, 200);
+}
+
+function saveCheckoutDraft(req) {
+  if (!req.session) return;
+  const fulfilmentMethod = req.body?.fulfilmentMethod === "click_collect" ? "click_collect" : "delivery";
+  req.session.checkoutDraft = {
+    email: clipCheckoutField(req.body?.email),
+    firstName: clipCheckoutField(req.body?.firstName),
+    lastName: clipCheckoutField(req.body?.lastName),
+    phone: clipCheckoutField(req.body?.phone),
+    address: clipCheckoutField(req.body?.address),
+    city: clipCheckoutField(req.body?.city),
+    postcode: clipCheckoutField(req.body?.postcode),
+    fulfilmentMethod,
+  };
+}
+
+function takeCheckoutDraft(req) {
+  const draft = req.session?.checkoutDraft || null;
+  if (req.session?.checkoutDraft) {
+    delete req.session.checkoutDraft;
+  }
+  return draft;
+}
+
+async function recordOutsideAreaDemand(req, postcode) {
+  const postcodeArea = outwardPostcode(postcode);
+  if (!postcodeArea) return;
+
+  if (req.session) {
+    const seen = req.session.outsideAreaSeen || {};
+    if (seen[postcodeArea]) return;
+    req.session.outsideAreaSeen = { ...seen, [postcodeArea]: true };
+  }
+
+  await recordFunnelEvent("delivery_outside_area", { postcodeArea, path: "/checkout" }, req);
+}
+
+function checkoutAgeRecord(checkoutPath) {
+  return {
+    selfDeclared18: true,
+    selfDeclaredAt: new Date(),
+    checkoutPath,
+    handover: {
+      result: "not_recorded",
+      recordedAt: null,
+      recordedBy: "",
+    },
+  };
+}
+
 async function prepareOrder(req) {
   const cart = await getCart(req);
 
@@ -575,7 +633,7 @@ async function prepareOrder(req) {
   const isClickCollect = fulfilmentMethod === "click_collect";
 
   if (!isClickCollect && !["standard", "hand_delivery"].includes(req.body.deliveryService)) {
-    throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
+    throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay & Collect at Edgware Road.");
   }
 
   const deliveryService = isClickCollect ? "standard" : "hand_delivery";
@@ -596,6 +654,9 @@ async function prepareOrder(req) {
     // checked here on the server from the delivery postcode.
     const handCheck = await checkHandDelivery(req.body.postcode);
     if (!handCheck.ok) {
+      if (handCheck.reason === "outside_radius") {
+        await recordOutsideAreaDemand(req, req.body.postcode);
+      }
       throw new CheckoutError(
         handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
       );
@@ -665,6 +726,7 @@ async function prepareOrder(req) {
     total,
     paymentStatus: "pending",
     orderStatus: "new",
+    ageCheck: checkoutAgeRecord("standard"),
   });
 
   if (loyalty && loyalty.pointsUsed > 0) {
@@ -694,8 +756,11 @@ router.get("/", async (req, res, next) => {
     recordFunnelEvent("checkout_started", { path: "/checkout" }, req);
 
     const settings = await getCheckoutStoreSettings();
+    const checkoutDraft = takeCheckoutDraft(req);
+    const restoredFulfilment =
+      checkoutDraft?.fulfilmentMethod === "click_collect" ? "click_collect" : "delivery";
     const { subtotal, shipping, discountAmount, mixAndMatch, total, discountResult, loyalty, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
-      await calculateCheckoutTotals(req, cart, "delivery");
+      await calculateCheckoutTotals(req, cart, restoredFulfilment);
 
     const savedAddresses = req.session?.user?._id
       ? await Address.find({ user: req.session.user._id }).sort({ isDefault: -1, createdAt: -1 }).lean()
@@ -706,6 +771,7 @@ router.get("/", async (req, res, next) => {
       title: "Checkout",
       cart,
       savedAddresses,
+      checkoutDraft,
       subtotal,
       shipping,
       discountAmount,
@@ -726,6 +792,31 @@ router.get("/", async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+});
+
+router.post("/postcode-check", postcodeCheckLimiter, async (req, res) => {
+  try {
+    const postcode = clipCheckoutField(req.body?.postcode);
+    if (!postcode) {
+      return res.json({
+        ok: false,
+        reason: "invalid_postcode",
+        message: INVALID_POSTCODE_MESSAGE,
+      });
+    }
+
+    const handCheck = await checkHandDelivery(postcode);
+    const result = publicHandDeliveryResult(handCheck, postcode);
+
+    if (result.reason === "outside_radius") {
+      await recordOutsideAreaDemand(req, postcode);
+    }
+
+    return res.json(result);
+  } catch (error) {
+    console.log("Checkout postcode check error:", error.message);
+    return res.json({ ok: true, reason: "lookup_unavailable", message: "" });
   }
 });
 
@@ -882,6 +973,9 @@ router.post("/express/create-order", async (req, res) => {
     // Express orders are Hand Delivery too — same 2-mile check.
     const handCheck = await checkHandDelivery(delivery.postcode);
     if (!handCheck.ok) {
+      if (handCheck.reason === "outside_radius") {
+        await recordOutsideAreaDemand(req, delivery.postcode);
+      }
       throw new CheckoutError(
         handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
       );
@@ -957,6 +1051,7 @@ router.post("/express/create-order", async (req, res) => {
       total: totals.total,
       paymentStatus: "pending",
       orderStatus: "new",
+      ageCheck: checkoutAgeRecord("express"),
       sumup: {
         expressAttemptId: attemptId,
         clearCartOnPayment: !productId,
@@ -1066,6 +1161,9 @@ router.post("/place-order", async (req, res, next) => {
     }
 
     if (error instanceof CheckoutError) {
+      if (error.redirectTo === "/checkout") {
+        saveCheckoutDraft(req);
+      }
       req.flash("error", error.message);
       return res.redirect(error.redirectTo);
     }

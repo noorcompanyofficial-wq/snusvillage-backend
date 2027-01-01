@@ -25,34 +25,36 @@
     <div class="ck4-eyebrow">Secure Checkout</div>
     <h1>Complete your <em>order.</em></h1>
 
-    <form action="/checkout/place-order" method="POST" id="checkoutForm">
+    <% const draft = (typeof checkoutDraft !== "undefined" && checkoutDraft) ? checkoutDraft : null; %>
+    <% const restoredCollect = draft && draft.fulfilmentMethod === "click_collect"; %>
+    <form action="/checkout/place-order" method="POST" id="checkoutForm" data-skip-saved-prefill="<%= draft ? "1" : "0" %>">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
       <div class="ck4-section-label"><span>01</span>Contact</div>
-      <input type="email" name="email" placeholder="Email" required>
+      <input type="email" name="email" placeholder="Email" required value="<%= draft?.email || "" %>">
 
       <div class="checkout-row">
-        <input type="text" name="firstName" placeholder="First Name" required>
-        <input type="text" name="lastName" placeholder="Last Name" required>
+        <input type="text" name="firstName" placeholder="First Name" required value="<%= draft?.firstName || "" %>">
+        <input type="text" name="lastName" placeholder="Last Name" required value="<%= draft?.lastName || "" %>">
       </div>
 
-      <input type="text" name="phone" placeholder="Phone" required>
+      <input type="text" name="phone" placeholder="Phone" required value="<%= draft?.phone || "" %>">
 
       <div class="ck4-section-label"><span>02</span>Fulfilment</div>
 
       <div class="checkout-fulfilment-options">
-        <label class="checkout-fulfilment-card is-active" data-fulfilment-card="delivery">
-          <input type="radio" name="fulfilmentMethod" value="delivery" checked>
+        <label class="checkout-fulfilment-card<%= restoredCollect ? "" : " is-active" %>" data-fulfilment-card="delivery">
+          <input type="radio" name="fulfilmentMethod" value="delivery" <%= restoredCollect ? "" : "checked" %>>
           <span>
             <strong>Hand Delivery</strong>
             <small>Pay online — hand delivered within 2 miles of Edgware Road.</small>
           </span>
         </label>
 
-        <label class="checkout-fulfilment-card" data-fulfilment-card="click_collect">
-          <input type="radio" name="fulfilmentMethod" value="click_collect">
+        <label class="checkout-fulfilment-card<%= restoredCollect ? " is-active" : "" %>" data-fulfilment-card="click_collect">
+          <input type="radio" name="fulfilmentMethod" value="click_collect" <%= restoredCollect ? "checked" : "" %>>
           <span>
-            <strong>Pay and Collect</strong>
+            <strong>Pay &amp; Collect</strong>
             <small>Pay online and collect free from Edgware Road only.</small>
           </span>
         </label>
@@ -61,7 +63,7 @@
       <div class="checkout-collect-notice" id="clickCollectNotice" hidden>
         <strong>Edgware Road</strong>
         <span><%= checkoutSettings?.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX" %></span>
-        <small>Pay and Collect is free. Bring your order confirmation and valid ID when you collect.</small>
+        <small>Pay &amp; Collect is free. Bring your order confirmation and valid ID when you collect.</small>
       </div>
 
       <div id="deliveryFields">
@@ -80,7 +82,7 @@
                 data-city="<%= addr.city %>"
                 data-postcode="<%= addr.postcode %>"
                 data-country="<%= addr.country %>"
-                <%= addr.isDefault ? "selected" : "" %>
+                <%= !draft && addr.isDefault ? "selected" : "" %>
               ><%= addr.label %> &mdash; <%= addr.addressLine1 %>, <%= addr.postcode %></option>
             <% }); %>
           </select>
@@ -100,11 +102,18 @@
           <option value="United Kingdom">United Kingdom</option>
         </select>
 
-        <input type="text" name="address" placeholder="Address" required>
+        <input type="text" name="address" placeholder="Address" required value="<%= draft?.address || "" %>">
 
         <div class="checkout-row">
-          <input type="text" name="city" placeholder="City" required>
-          <input type="text" name="postcode" placeholder="Postcode" required>
+          <input type="text" name="city" placeholder="City" required value="<%= draft?.city || "" %>">
+          <input type="text" name="postcode" id="checkoutPostcode" placeholder="Postcode" required value="<%= draft?.postcode || "" %>" autocomplete="postal-code">
+        </div>
+
+        <div class="checkout-postcode-check" id="postcodeCheckWrap" hidden>
+          <p class="checkout-postcode-note" id="postcodeCheckNote" role="status"></p>
+          <button type="button" class="checkout-switch-collect" id="switchToCollectBtn" hidden>
+            Switch to Pay &amp; Collect at Edgware Road
+          </button>
         </div>
       </div>
 
@@ -125,6 +134,8 @@
         <input type="checkbox" name="ageConfirm" value="yes" required>
         <span>I confirm I am 18 or over.</span>
       </label>
+
+      <p class="checkout-pay-block-note" id="checkoutPayBlockNote" hidden role="alert"></p>
 
       <button type="submit" class="pay-now-btn">
         Pay Securely With SumUp
@@ -235,7 +246,11 @@
     <% } %>
 
     <div class="checkout-free-shipping-note" id="checkoutShippingNote">
-      Hand Delivery &pound;4.99 — within 2 miles of Edgware Road. Free on 100+ cans.
+      <% if (typeof checkoutDraft !== "undefined" && checkoutDraft && checkoutDraft.fulfilmentMethod === "click_collect") { %>
+        Pay &amp; Collect at Edgware Road is free.
+      <% } else { %>
+        Hand Delivery &pound;4.99 — within 2 miles of Edgware Road. Free on 100+ cans.
+      <% } %>
     </div>
 
     <div class="checkout-grand-total">
@@ -286,7 +301,7 @@
 
       if (shippingNote) {
         if (isCollect) {
-          shippingNote.textContent = "Pay and Collect at Edgware Road is free.";
+          shippingNote.textContent = "Pay & Collect at Edgware Road is free.";
         } else if (handDeliveryFee === 0) {
           shippingNote.textContent = "Hand Delivery is free on orders of 100+ cans.";
         } else {
@@ -472,9 +487,10 @@
         fillSavedAddress(savedAddressSelect.selectedOptions[0]);
       });
 
-      if (savedAddressSelect.value) {
+      if (savedAddressSelect.value && checkoutForm?.dataset.skipSavedPrefill !== "1") {
         fillSavedAddress(savedAddressSelect.selectedOptions[0]);
       }
     }
   })();
 </script>
+<script src="/js/checkout-postcode.js?v=postcode-check-20270101"></script>
