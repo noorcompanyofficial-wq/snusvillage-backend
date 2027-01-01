@@ -5,7 +5,7 @@ const funnelEventSchema = new mongoose.Schema(
     type: {
       type: String,
       required: true,
-      enum: ["product_view", "add_to_cart", "checkout_started", "paid"],
+      enum: ["product_view", "add_to_cart", "checkout_started", "paid", "delivery_outside_area"],
       index: true,
     },
     visitorId: { type: String, default: "", index: true },
@@ -14,6 +14,7 @@ const funnelEventSchema = new mongoose.Schema(
     productId: { type: String, default: "" },
     orderId: { type: String, default: "" },
     path: { type: String, default: "" },
+    postcodeArea: { type: String, default: "" },
   },
   { timestamps: true }
 );

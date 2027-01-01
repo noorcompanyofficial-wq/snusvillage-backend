@@ -24,6 +24,9 @@ async function recordFunnelEvent(type, details = {}, req = null) {
     const sessionId = details.sessionId || visitor.sessionId;
     const path = details.path || req?.path || "";
     const productId = details.productId ? String(details.productId) : "";
+    const postcodeArea = details.postcodeArea
+      ? String(details.postcodeArea).trim().toUpperCase()
+      : "";
 
     if ((type === "product_view" || type === "checkout_started") && sessionId) {
       const existing = await FunnelEvent.findOne({
@@ -36,6 +39,16 @@ async function recordFunnelEvent(type, details = {}, req = null) {
       if (existing) return;
     }
 
+    if (type === "delivery_outside_area") {
+      if (!postcodeArea) return;
+      if (sessionId) {
+        const existing = await FunnelEvent.findOne({ type, sessionId, postcodeArea })
+          .select("_id")
+          .lean();
+        if (existing) return;
+      }
+    }
+
     await FunnelEvent.create({
       type,
       visitorId: details.visitorId || visitor.visitorId,
@@ -44,6 +57,7 @@ async function recordFunnelEvent(type, details = {}, req = null) {
       productId,
       orderId: details.orderId ? String(details.orderId) : "",
       path,
+      postcodeArea,
     });
   } catch (err) {
     console.log("Funnel event save failed:", err.message);

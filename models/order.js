@@ -222,6 +222,23 @@ const orderSchema = new mongoose.Schema(
       },
     },
 
+    // Checkout 18+ tick and the later ID check at handover. Defaults keep
+    // older orders readable. Do not store ID images, numbers or dates of birth.
+    ageCheck: {
+      selfDeclared18: { type: Boolean, default: false },
+      selfDeclaredAt: { type: Date, default: null },
+      checkoutPath: { type: String, enum: ["standard", "express", ""], default: "" },
+      handover: {
+        result: {
+          type: String,
+          enum: ["not_recorded", "id_checked_passed", "refused_no_id", "refused_under_18"],
+          default: "not_recorded",
+        },
+        recordedAt: { type: Date, default: null },
+        recordedBy: { type: String, default: "" },
+      },
+    },
+
     emailNotifications: {
       orderConfirmationSent: {
         type: Boolean,

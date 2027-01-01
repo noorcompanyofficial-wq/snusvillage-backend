@@ -42,8 +42,25 @@ exports.wholesaleLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 8,
   handler: (req, res) => {
-    req.flash("error", "Too many applications from this connection. Please wait a few minutes and try again.");
+    req.flash(
+      "error",
+      "Too many applications from this connection. Please wait a few minutes and try again."
+    );
     return res.redirect("/wholesale");
+  },
+});
+
+exports.postcodeCheckLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    return res.status(429).json({
+      ok: false,
+      reason: "rate_limited",
+      message: "Too many postcode checks. Please wait a minute and try again.",
+    });
   },
 });
 

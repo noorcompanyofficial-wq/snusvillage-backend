@@ -16,6 +16,7 @@
   <div class="stat stat-amb"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-cart-plus"></i></div></div><div class="stat-lbl">Add to cart</div><div class="stat-val"><%= stats.addToCart || 0 %></div></div>
   <div class="stat stat-blue"><div class="stat-top"><div class="stat-icon si-b"><i class="fa-solid fa-cash-register"></i></div></div><div class="stat-lbl">Checkout started</div><div class="stat-val"><%= stats.checkoutStarted || 0 %></div></div>
   <div class="stat stat-grn"><div class="stat-top"><div class="stat-icon si-g"><i class="fa-solid fa-circle-check"></i></div></div><div class="stat-lbl">Paid orders</div><div class="stat-val"><%= stats.paidOrders || 0 %></div></div>
+  <div class="stat stat-amb"><div class="stat-top"><div class="stat-icon si-a"><i class="fa-solid fa-location-dot"></i></div></div><div class="stat-lbl">Outside 2-mile area</div><div class="stat-val"><%= stats.outsideArea || 0 %></div></div>
 </div>
 
 <div class="sec">
@@ -45,7 +46,7 @@
         <tr>
           <td class="t-sub"><%= event.createdAt ? new Date(event.createdAt).toLocaleString("en-GB") : "" %></td>
           <td><%= event.type %></td>
-          <td class="t-sub"><%= event.path || event.productId || event.orderId || "" %></td>
+          <td class="t-sub"><%= event.postcodeArea || event.path || event.productId || event.orderId || "" %></td>
         </tr>
       <% }) %>
     </tbody></table></div>
@@ -53,3 +54,14 @@
     <div class="admin-empty-state"><h2>No funnel events yet</h2><p>Product views, basket adds, checkout starts and paid orders will appear here.</p></div>
   <% } %>
 </div>
+
+<% if (typeof outsideAreas !== "undefined" && outsideAreas && outsideAreas.length) { %>
+<div class="sec">
+  <div class="sec-head"><h2>Top outside areas</h2><span style="font-size:11px;color:var(--mu);">Outward postcodes only, last 7 days</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Area</th><th>Checks</th></tr></thead><tbody>
+    <% outsideAreas.forEach((row) => { %>
+      <tr><td><%= row._id %></td><td><%= row.count %></td></tr>
+    <% }) %>
+  </tbody></table></div>
+</div>
+<% } %>

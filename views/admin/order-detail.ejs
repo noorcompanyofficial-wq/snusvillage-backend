@@ -4,6 +4,21 @@
   const checklist = order.fulfilmentChecklist || {};
   const discountAmount = Number(order.discount?.amount || 0);
   const paidAt = order.sumup?.paidAt ? new Date(order.sumup.paidAt).toLocaleString("en-GB") : "Not paid yet";
+  const ageCheck = order.ageCheck || {};
+  const handover = ageCheck.handover || {};
+  const handoverResult = handover.result || "not_recorded";
+  const handoverLabels = {
+    not_recorded: "Not recorded",
+    id_checked_passed: "ID checked — passed",
+    refused_no_id: "Refused — no ID",
+    refused_under_18: "Refused — under 18",
+  };
+  function londonTime(value) {
+    return value
+      ? new Date(value).toLocaleString("en-GB", { timeZone: "Europe/London" })
+      : "";
+  }
+  const checkoutAgeRecorded = Boolean(ageCheck.selfDeclared18 && ageCheck.selfDeclaredAt);
 %>
 <%- include("../partials/admin-flash") %>
 
@@ -170,6 +185,27 @@
           <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" name="packed" style="width:auto;min-height:0;" <%= checklist.packed ? "checked" : "" %>> Packed</label>
           <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" name="labelReady" style="width:auto;min-height:0;" <%= checklist.labelReady ? "checked" : "" %>> Label Ready</label>
           <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" name="customerNotified" style="width:auto;min-height:0;" <%= checklist.customerNotified ? "checked" : "" %>> Customer Notified</label>
+        </div>
+        <div style="margin-bottom:14px;padding:12px;border:1px solid var(--bdr);border-radius:8px;background:var(--bg);">
+          <div class="stat-lbl">Age check</div>
+          <% if (checkoutAgeRecorded) { %>
+            <p style="margin:6px 0 10px;font-size:12px;font-weight:600;">Customer confirmed 18+ at checkout: yes, <%= londonTime(ageCheck.selfDeclaredAt) %>, <%= ageCheck.checkoutPath === "express" ? "express" : "standard" %></p>
+          <% } else { %>
+            <p style="margin:6px 0 10px;font-size:12px;font-weight:600;">Customer confirmed 18+ at checkout: Not recorded (order placed before this change)</p>
+          <% } %>
+          <div class="fld">
+            <label for="handoverResult">ID check at handover</label>
+            <select id="handoverResult" name="handoverResult">
+              <% Object.keys(handoverLabels).forEach(function(value) { %>
+                <option value="<%= value %>" <%= handoverResult === value ? "selected" : "" %>><%= handoverLabels[value] %></option>
+              <% }) %>
+            </select>
+          </div>
+          <% if (handover.recordedAt) { %>
+            <p style="margin:8px 0 0;font-size:12px;color:var(--mu);">Recorded by <%= handover.recordedBy || "admin" %> at <%= londonTime(handover.recordedAt) %></p>
+          <% } else { %>
+            <p style="margin:8px 0 0;font-size:12px;color:var(--mu);">No handover ID check recorded yet.</p>
+          <% } %>
         </div>
         <div class="fld"><label>Notes</label><textarea name="adminNotes" rows="3" placeholder="Add internal order notes here..."><%= order.adminNotes || "" %></textarea></div>
         <button type="submit" class="btn btn-red">Save Internal Notes</button>

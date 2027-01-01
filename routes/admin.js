@@ -1316,6 +1316,7 @@ router.get("/funnel", isAdmin, requireAdminRole(PERMISSIONS.analytics), async (r
       addToCart: 0,
       checkoutStarted: 0,
       paidOrders: 0,
+      outsideArea: 0,
     };
 
     if (mongoose.connection.readyState !== 1) {
@@ -1323,16 +1324,24 @@ router.get("/funnel", isAdmin, requireAdminRole(PERMISSIONS.analytics), async (r
         layout: adminLayout(req),
         stats: empty,
         recent: [],
+        outsideAreas: [],
       });
     }
 
-    const [productViewSessions, checkoutSessions, addToCart, paidOrders, recent] =
+    const [productViewSessions, checkoutSessions, addToCart, paidOrders, outsideArea, recent, outsideAreas] =
       await Promise.all([
         FunnelEvent.distinct("sessionId", { type: "product_view", createdAt: { $gte: sevenDaysAgo }, sessionId: { $nin: ["", null] } }),
         FunnelEvent.distinct("sessionId", { type: "checkout_started", createdAt: { $gte: sevenDaysAgo }, sessionId: { $nin: ["", null] } }),
         FunnelEvent.countDocuments({ type: "add_to_cart", createdAt: { $gte: sevenDaysAgo } }),
         Order.countDocuments({ paymentStatus: "paid", createdAt: { $gte: sevenDaysAgo } }),
+        FunnelEvent.countDocuments({ type: "delivery_outside_area", createdAt: { $gte: sevenDaysAgo } }),
         FunnelEvent.find({ createdAt: { $gte: sevenDaysAgo } }).sort({ createdAt: -1 }).limit(30).lean(),
+        FunnelEvent.aggregate([
+          { $match: { type: "delivery_outside_area", createdAt: { $gte: sevenDaysAgo }, postcodeArea: { $nin: ["", null] } } },
+          { $group: { _id: "$postcodeArea", count: { $sum: 1 } } },
+          { $sort: { count: -1, _id: 1 } },
+          { $limit: 10 },
+        ]),
       ]);
 
     res.render("admin/funnel", {
@@ -1342,8 +1351,10 @@ router.get("/funnel", isAdmin, requireAdminRole(PERMISSIONS.analytics), async (r
         addToCart,
         checkoutStarted: checkoutSessions.length,
         paidOrders,
+        outsideArea,
       },
       recent,
+      outsideAreas,
     });
   } catch (err) {
     console.log(err);
@@ -3900,12 +3911,24 @@ router.post("/orders/:id/admin-update", isAdmin, requireAdminRole(PERMISSIONS.or
       customerNotified: req.body.customerNotified === "on",
     };
 
+    const handoverResults = ["not_recorded", "id_checked_passed", "refused_no_id", "refused_under_18"];
     const oldOrder = await Order.findById(req.params.id).lean();
+    const previousHandover = oldOrder?.ageCheck?.handover?.result || "not_recorded";
+    const requestedHandover = String(req.body.handoverResult || previousHandover);
+    const nextHandover = handoverResults.includes(requestedHandover) ? requestedHandover : previousHandover;
 
-    await Order.findByIdAndUpdate(req.params.id, {
+    const update = {
       adminNotes: String(req.body.adminNotes || "").trim(),
       fulfilmentChecklist: checklist,
-    });
+    };
+
+    if (nextHandover !== previousHandover) {
+      update["ageCheck.handover.result"] = nextHandover;
+      update["ageCheck.handover.recordedAt"] = new Date();
+      update["ageCheck.handover.recordedBy"] = req.session?.user?.email || "";
+    }
+
+    await Order.findByIdAndUpdate(req.params.id, update);
 
     await logAdminAction(req, "ORDER_ADMIN_UPDATED", {
       targetType: "Order",
@@ -3916,6 +3939,8 @@ router.post("/orders/:id/admin-update", isAdmin, requireAdminRole(PERMISSIONS.or
         newNotes: String(req.body.adminNotes || "").trim(),
         previousChecklist: oldOrder?.fulfilmentChecklist || {},
         newChecklist: checklist,
+        previousHandoverResult: previousHandover,
+        newHandoverResult: nextHandover,
       },
     });
 

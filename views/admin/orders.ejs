@@ -97,7 +97,7 @@
           <td class="t-sub"><%= (order.items || []).length %> item<%= (order.items || []).length === 1 ? "" : "s" %> &middot; <%= isClickCollect ? "Click & Collect" : "Delivery" %></td>
           <td><span class="t-amt"><%= money(order.total) %></span></td>
           <td><span class="pill p-<%= order.paymentStatus || 'pending' %>"><%= order.paymentStatus || "pending" %></span></td>
-          <td><span class="pill p-<%= order.orderStatus || 'new' %>"><%= order.orderStatus || "new" %></span></td>
+          <td><span class="pill p-<%= order.orderStatus || 'new' %>"><%= order.orderStatus || "new" %></span><% const handoverMissing = !order.ageCheck?.handover?.result || order.ageCheck.handover.result === "not_recorded"; if ((order.orderStatus === "packed" || order.orderStatus === "completed") && handoverMissing) { %> <span class="t-sub">ID check not recorded</span><% } %></td>
           <td><span class="pill p-<%= order.royalMail?.syncStatus || 'not_sent' %>"><%= order.royalMail?.syncStatus || "not_sent" %></span></td>
           <td class="t-sub"><%= new Date(order.createdAt).toLocaleString("en-GB") %></td>
           <td>
