@@ -417,6 +417,8 @@ app.use(
 );
 
 app.use(cookieParser());
+app.use(require("./middleware/locale").localeMiddleware);
+app.get("/lang/:lang", require("./middleware/locale").languageSwitch);
 
 // ====== Session ======
 if (!process.env.MONGO_URI) {
@@ -552,7 +554,7 @@ function relTime(date) {
 // ====== Global Variables ======
 app.use(async (req, res, next) => {
   const siteUrl = (process.env.APP_URL || "https://www.snusvillage.com").replace(/\/$/, "");
-  const cleanPath = req.path === "/" ? "" : req.path;
+  const cleanPath = (res.locals.canonicalPath || req.path) === "/" ? "" : (res.locals.canonicalPath || req.path);
   const storeSettings = await getCachedStoreSettings();
   const welcomeDiscount = await getCachedWelcomeDiscount();
 

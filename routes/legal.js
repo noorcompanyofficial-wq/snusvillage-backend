@@ -3,6 +3,7 @@ const router = express.Router();
 const { faqsFor, faqGraph } = require("../utils/siteFacts");
 const { deliveryFlags } = require("../utils/deliveryFlags");
 const { rewriteLegalValue, shippingPolicyFor, deliveryPage } = require("../utils/legalCopy");
+const { shippingPolicyAr, termsAgeAr, faqsAr } = require("../utils/legalCopyAr");
 const StoreSettings = require("../models/StoreSettings");
 
 async function currentFlags() {
@@ -745,10 +746,15 @@ router.get("/customer-service", async (req, res) => {
 router.get("/delivery", async (req, res) => {
   const flags = await currentFlags();
   const page = deliveryPage(flags);
+  if (req.lang === "ar") {
+    page.title = "التوصيل والاستلام";
+    page.intro = "تزور لندن؟ اطلب عبر الإنترنت واستلم من المتجر في Edgware Road. أحضر بطاقة هوية بصورة؛ نتحقق من العمر (18+) عند الاستلام.";
+    page.sections = shippingPolicyAr(flags).sections;
+  }
   res.render("legal/delivery", {
-    title: "Delivery | Snus Village",
+    title: req.lang === "ar" ? "التوصيل | Snus Village" : "Delivery | Snus Village",
     description: page.intro,
-    canonical: "https://www.snusvillage.com/delivery",
+    canonical: `https://www.snusvillage.com${req.lang === "ar" ? "/ar" : ""}/delivery`,
     page,
     flags,
   });
@@ -761,7 +767,7 @@ router.get("/faq", async (req, res) => {
     description:
       "Answers about Snus Village shops, genuine White Fox and Siberia, can prices, Ignite kits, hand delivery, Pay and Collect, wholesale and the 18+ age check.",
     canonical: "https://www.snusvillage.com/faq",
-    faqs: faqsFor(flags),
+    faqs: req.lang === "ar" ? faqsAr(flags) : faqsFor(flags),
     pageGraph: faqGraph(flags),
   });
 });
@@ -771,7 +777,7 @@ Object.entries(pages).forEach(([path, page]) => {
     const flags = await currentFlags();
     let viewPage = rewriteAgeCopy(page, flags);
     if (path === "/shipping-policy") {
-      viewPage = shippingPolicyFor(flags);
+      viewPage = req.lang === "ar" ? shippingPolicyAr(flags) : shippingPolicyFor(flags);
     }
     if (path === "/terms-and-conditions") {
       viewPage = {
@@ -810,6 +816,15 @@ Object.entries(pages).forEach(([path, page]) => {
           return section;
         }),
       };
+      if (req.lang === "ar") {
+        const age = termsAgeAr(flags);
+        viewPage.title = "الشروط والأحكام";
+        viewPage.intro = "تنطبق هذه الشروط والأحكام على موقع ومتجر Snus Village الذي تديره X London Group Ltd.";
+        viewPage.sections = viewPage.sections.map((section) => {
+          if (String(section.heading || "").startsWith("3.")) return age;
+          return section;
+        });
+      }
     }
     res.render("legal/policy", {
       title: viewPage.metaTitle || `${viewPage.title} | Snus Village`,

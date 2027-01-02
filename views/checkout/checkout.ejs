@@ -2,9 +2,9 @@
 <div class="ck4-crumb">
   <div class="ck4-wrap">
     <nav class="ck4-crumb__nav" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href="<%= lp('/') %>"><%= t('nav.home') %></a>
       <span>/</span>
-      <span>Checkout</span>
+      <span><%= t('checkout.secure') %></span>
     </nav>
   </div>
 </div>
@@ -25,31 +25,31 @@
   data-free-shipping-threshold="<%= typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10 %>"
 >
   <section class="checkout-form-panel">
-    <div class="ck4-eyebrow">Secure Checkout</div>
-    <h1>Complete your <em>order.</em></h1>
+    <div class="ck4-eyebrow"><%= t('checkout.secure') %></div>
+    <h1><%= t('checkout.title') %></h1>
 
-    <form action="/checkout/place-order" method="POST" id="checkoutForm">
+    <form action="<%= lp('/checkout/place-order') %>" method="POST" id="checkoutForm">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-      <div class="ck4-section-label"><span>01</span>Contact</div>
-      <input type="email" name="email" placeholder="Email" required>
+      <div class="ck4-section-label"><span>01</span><%= t('checkout.contact') %></div>
+      <input type="email" name="email" placeholder="<%= t('checkout.email') %>" required>
 
       <div class="checkout-row">
-        <input type="text" name="firstName" placeholder="First Name" required>
-        <input type="text" name="lastName" placeholder="Last Name" required>
+        <input type="text" name="firstName" placeholder="<%= t('checkout.first') %>" required>
+        <input type="text" name="lastName" placeholder="<%= t('checkout.last') %>" required>
       </div>
 
-      <input type="tel" name="phone" id="checkoutPhone" placeholder="Phone, including country code" required>
-      <p class="checkout-field-hint" id="phoneHint">Pay and Collect accepts any country code. UK delivery numbers can stay in local format.</p>
+      <input type="tel" name="phone" id="checkoutPhone" placeholder="<%= t('checkout.phone') %>" required>
+      <p class="checkout-field-hint" id="phoneHint"><%= t('checkout.phoneHint') %></p>
 
-      <div class="ck4-section-label"><span>02</span>Fulfilment</div>
+      <div class="ck4-section-label"><span>02</span><%= t('checkout.fulfilment') %></div>
 
       <div class="checkout-fulfilment-options">
         <label class="checkout-fulfilment-card is-active" data-fulfilment-card="delivery">
           <input type="radio" name="fulfilmentMethod" value="delivery" checked>
           <span>
-            <strong>Hand Delivery</strong>
-            <small>Pay online — hand delivered within 2 miles of Edgware Road.</small>
+            <strong><%= t('checkout.hand') %></strong>
+            <small><%= t('checkout.handSmall') %></small>
           </span>
         </label>
 
@@ -67,7 +67,7 @@
         <label class="checkout-fulfilment-card" data-fulfilment-card="bahrain">
           <input type="radio" name="fulfilmentMethod" value="delivery" data-bahrain="yes">
           <span>
-            <strong>Deliver to Bahrain</strong>
+            <strong><%= t('checkout.bahrain') %></strong>
             <small>Nicotine pouches only, 20mg per pouch or less, maximum 20 cans.<%= bahrainCourierName ? " Courier: " + bahrainCourierName + "." : "" %></small>
           </span>
         </label>
@@ -76,8 +76,8 @@
         <label class="checkout-fulfilment-card" data-fulfilment-card="click_collect">
           <input type="radio" name="fulfilmentMethod" value="click_collect">
           <span>
-            <strong>Pay and Collect</strong>
-            <small>Pay online and collect free from Edgware Road only.</small>
+            <strong><%= t('checkout.collect') %></strong>
+            <small><%= t('checkout.collectSmall') %></small>
           </span>
         </label>
       </div>
@@ -89,13 +89,14 @@
       <div class="checkout-collect-notice" id="clickCollectNotice" hidden>
         <strong>Edgware Road</strong>
         <span><%= checkoutSettings?.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX" %></span>
-        <small>Pay and Collect is free. Bring your order confirmation and photo ID when you collect. We check age (18+) at collection.</small>
+        <small><%= t('checkout.collectNotice') %></small>
+        <small><%= t('checkout.visit') %></small>
         <% if (typeof collectionHoldDays !== "undefined" && collectionHoldDays) { %>
           <small>Orders are held for collection for <%= collectionHoldDays %> day<%= String(collectionHoldDays) === "1" ? "" : "s" %>.</small>
         <% } else { %>
-          <small>Orders are held for collection at Edgware Road.</small>
+          <small><%= t('checkout.held') %></small>
         <% } %>
-        <label class="checkout-field-hint" for="collectionDate">Collection date (optional)</label>
+        <label class="checkout-field-hint" for="collectionDate"><%= t('checkout.collectDate') %></label>
         <input type="date" name="collectionDate" id="collectionDate">
       </div>
 
@@ -141,31 +142,31 @@
         </div>
 
         <select name="country" id="checkoutCountry" required>
-          <option value="United Kingdom">United Kingdom</option>
+          <option value="United Kingdom"><%= t('checkout.uk') %></option>
           <% if (typeof bahrainEnabled !== "undefined" && bahrainEnabled) { %>
-            <option value="Bahrain">Bahrain</option>
+            <option value="Bahrain"><%= t('checkout.bahrainCountry') %></option>
           <% } %>
         </select>
 
         <div id="ukAddressFields">
-          <input type="text" name="address" placeholder="Address" required>
+          <input type="text" name="address" placeholder="<%= t('checkout.address') %>" required>
 
           <div class="checkout-row">
-            <input type="text" name="city" placeholder="City" required>
-            <input type="text" name="postcode" placeholder="Postcode" required>
+            <input type="text" name="city" placeholder="<%= t('checkout.city') %>" required>
+            <input type="text" name="postcode" placeholder="<%= t('checkout.postcode') %>" required>
           </div>
         </div>
 
         <div id="bahrainAddressFields" hidden>
           <div class="checkout-row">
-            <input type="text" name="bahrainBuilding" placeholder="Building">
-            <input type="text" name="bahrainRoad" placeholder="Road">
+            <input type="text" name="bahrainBuilding" placeholder="<%= t('checkout.building') %>">
+            <input type="text" name="bahrainRoad" placeholder="<%= t('checkout.road') %>">
           </div>
           <div class="checkout-row">
-            <input type="text" name="bahrainBlock" placeholder="Block">
-            <input type="text" name="bahrainArea" placeholder="Area">
+            <input type="text" name="bahrainBlock" placeholder="<%= t('checkout.block') %>">
+            <input type="text" name="bahrainArea" placeholder="<%= t('checkout.area') %>">
           </div>
-          <input type="text" name="bahrainPostcode" placeholder="Postcode (optional)">
+          <input type="text" name="bahrainPostcode" placeholder="<%= t('checkout.optionalPostcode') %>">
           <p class="checkout-collect-notice" id="bahrainCustomsNotice"><%= typeof customsNotice !== "undefined" ? customsNotice : "Bahrain customs duty, excise tax and VAT are charged by Bahrain Customs and paid by you on delivery." %></p>
           <% if (typeof bahrainCartProblem !== "undefined" && bahrainCartProblem) { %>
             <p class="checkout-collect-notice" id="bahrainCartNotice"><%= bahrainCartProblem %></p>
@@ -177,10 +178,10 @@
       </div>
 
       <div id="billingFields">
-        <div class="ck4-section-label"><span>03b</span>Card billing address (optional)</div>
-        <p class="checkout-field-hint">You can use a billing address from any country. Pay and Collect does not need a UK postcode.</p>
+        <div class="ck4-section-label"><span>03b</span><%= t('checkout.billing') %></div>
+        <p class="checkout-field-hint"><%= t('checkout.billingHint') %></p>
         <select name="billingCountry" id="billingCountry">
-          <option value="">Billing country (optional)</option>
+          <option value=""><%= t('checkout.billingCountry') %></option>
           <option value="United Kingdom">United Kingdom</option>
           <option value="Bahrain">Bahrain</option>
           <option value="Saudi Arabia">Saudi Arabia</option>
@@ -190,16 +191,16 @@
           <option value="Oman">Oman</option>
           <option value="Other">Other</option>
         </select>
-        <input type="text" name="billingAddress" placeholder="Billing address (optional)">
+        <input type="text" name="billingAddress" placeholder="<%= t('checkout.billingAddress') %>">
         <div class="checkout-row">
-          <input type="text" name="billingCity" placeholder="Billing city (optional)">
-          <input type="text" name="billingPostcode" placeholder="Billing postcode (optional)">
+          <input type="text" name="billingCity" placeholder="<%= t('checkout.billingCity') %>">
+          <input type="text" name="billingPostcode" placeholder="<%= t('checkout.billingPostcode') %>">
         </div>
       </div>
 
-      <div class="ck4-section-label"><span>04</span>Payment</div>
+      <div class="ck4-section-label"><span>04</span><%= t('checkout.payment') %></div>
       <div class="checkout-sumup-notice">
-        <strong>Secure SumUp Payment</strong>
+        <strong><%= t('checkout.sumup') %></strong>
         <span><%= checkoutSettings?.checkoutNotice || "You Will Be Redirected To SumUp To Complete Your Card Payment Securely." %></span>
       </div>
 
@@ -212,7 +213,7 @@
 
       <% if (typeof yotiEnabled !== "undefined" && yotiEnabled) { %>
         <div class="checkout-collect-notice" id="yotiAgeStep">
-          <strong>Yoti age check</strong>
+          <strong><%= t('checkout.yoti') %></strong>
           <% if (yotiPassed) { %>
             <span>Your Yoti age check has been passed. You can continue to payment.</span>
           <% } else if (!yotiConfigured) { %>
@@ -227,7 +228,7 @@
               <input type="hidden" name="firstName" id="yotiFirstName">
               <input type="hidden" name="lastName" id="yotiLastName">
               <input type="hidden" name="country" id="yotiCountry">
-              <button type="submit" class="pay-now-btn">Start Yoti age check</button>
+              <button type="submit" class="pay-now-btn"><%= t('checkout.yotiStart') %></button>
             </form>
             <% if (!(typeof loggedIn !== "undefined" && loggedIn)) { %>
               <small>Create an account if you want this pass kept for later orders. We store the check result and the verified name, not ID images.</small>
@@ -238,17 +239,17 @@
 
       <label class="checkout-age-confirm">
         <input type="checkbox" name="ageConfirm" value="yes" required>
-        <span>I confirm I am 18 or over.</span>
+        <span><%= t('checkout.ageConfirm') %></span>
       </label>
 
       <button type="submit" class="pay-now-btn" <%= (typeof yotiEnabled !== "undefined" && yotiEnabled && !yotiPassed) ? "disabled" : "" %>>
-        Pay Securely With SumUp
+        <%= t('checkout.pay') %>
       </button>
     </form>
   </section>
 
   <aside class="checkout-summary-panel">
-    <div class="ck4-summary-label">Order Summary</div>
+    <div class="ck4-summary-label"><%= t('checkout.summary') %></div>
 
     <% cart.items.forEach(item => { %>
       <% if (item.product) { %>
@@ -321,12 +322,12 @@
     </div>
     <% } %>
     <div class="checkout-total-row">
-      <span>Subtotal</span>
+      <span><%= t('checkout.subtotal') %></span>
       <strong>£<%= subtotal.toFixed(2) %></strong>
     </div>
 
     <div class="checkout-total-row">
-      <span>Shipping</span>
+      <span><%= t('checkout.shipping') %></span>
       <strong id="checkoutShippingAmount"><%= shipping === 0 ? "Free" : "£" + shipping.toFixed(2) %></strong>
     </div>
 
@@ -354,7 +355,7 @@
     </div>
 
     <div class="checkout-grand-total">
-      <span>Total</span>
+      <span><%= t('checkout.total') %></span>
       <strong id="checkoutGrandTotal">£<%= total.toFixed(2) %></strong>
     </div>
   </aside>
@@ -445,12 +446,12 @@
         else if (!isCollect) countrySelect.value = countrySelect.value || "United Kingdom";
       }
       if (phoneInput) {
-        phoneInput.placeholder = isBahrain ? "Phone, +973" : "Phone, including country code";
+        phoneInput.placeholder = isBahrain ? "+973" : (document.documentElement.lang === "ar" ? "الهاتف مع رمز الدولة" : "Phone, including country code");
       }
       if (phoneHint) {
         phoneHint.textContent = isBahrain
-          ? "Bahrain orders need a +973 phone number."
-          : "Pay and Collect accepts any country code. UK delivery numbers can stay in local format.";
+          ? (document.documentElement.lang === "ar" ? "طلبات البحرين تحتاج رقم هاتف يبدأ بـ +973." : "Bahrain orders need a +973 phone number.")
+          : (document.documentElement.lang === "ar" ? "يقبل ادفع واستلم أي رمز دولة. يمكن ترك أرقام التوصيل داخل المملكة المتحدة بالصيغة المحلية." : "Pay and Collect accepts any country code. UK delivery numbers can stay in local format.");
       }
     }
 

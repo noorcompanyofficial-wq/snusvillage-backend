@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'en' %>" dir="<%= typeof dir !== 'undefined' ? dir : 'ltr' %>">
   <head>
     <meta name="csrf-token" content="<%= csrfToken %>" />
     <%- include("../partials/google-tag") %>
@@ -11,7 +11,14 @@
       name="description"
       content="Snus and nicotine pouches in London. 5 London shops. Genuine White Fox and Siberia. Every can £5. Pay &amp; Collect — free from Edgware Road."
     />
-    <link rel="canonical" href="https://www.snusvillage.com/" />
+    <link rel="canonical" href="<%= typeof lang !== 'undefined' && lang === 'ar' ? 'https://www.snusvillage.com/ar' : 'https://www.snusvillage.com/' %>" />
+    <link rel="alternate" hreflang="en" href="https://www.snusvillage.com/" />
+    <link rel="alternate" hreflang="ar" href="https://www.snusvillage.com/ar" />
+    <link rel="alternate" hreflang="x-default" href="https://www.snusvillage.com/" />
+    <% if (typeof lang !== "undefined" && lang === "ar") { %>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" />
+      <link rel="stylesheet" href="/css/rtl.css?v=ar-20270102" />
+    <% } %>
     <script type="application/ld+json"><%- JSON.stringify(siteGraph) %></script>
 
     <!-- Fonts: Montserrat (headings/labels) -->
@@ -226,24 +233,24 @@
         <div class="age-gate__brand-top">
           <img src="/images/logo/snus-village-logo.webp" alt="Snus Village" class="age-gate__logo" />
           <div class="age-gate__brand-name">Snus Village</div>
-          <p class="age-gate__brand-sub">Premium nicotine pouches for adult customers across London and the UK.</p>
+          <p class="age-gate__brand-sub"><%= t('age.brandSub') %></p>
         </div>
         <div class="age-gate__trust">
-          <div class="age-gate__trust-item"><i class="fa-solid fa-shield-halved"></i> Age-restricted products only</div>
-          <div class="age-gate__trust-item"><i class="fa-solid fa-truck-fast"></i> Hand delivery in London</div>
-          <div class="age-gate__trust-item"><i class="fa-solid fa-store"></i> London retail locations</div>
+          <div class="age-gate__trust-item"><i class="fa-solid fa-shield-halved"></i> <%= t('age.restricted') %></div>
+          <div class="age-gate__trust-item"><i class="fa-solid fa-truck-fast"></i> <%= t('age.hand') %></div>
+          <div class="age-gate__trust-item"><i class="fa-solid fa-store"></i> <%= t('age.shops') %></div>
         </div>
       </div>
       <div class="age-gate__form">
-        <div class="age-gate__badge">18+ Only</div>
-        <p class="age-gate__heading" id="ageModalTitle">Confirm<br>your <em>age.</em></p>
-        <p class="age-gate__desc">Snus Village sells age-restricted nicotine products. You must be 18 or over to browse and purchase. <%= (typeof deliveryFlags !== "undefined" && deliveryFlags.yotiEnabled) ? "A Yoti age check is required before payment." : "" %></p>
+        <div class="age-gate__badge"><%= t('age.badge') %></div>
+        <p class="age-gate__heading" id="ageModalTitle"><%= t('age.heading') %></p>
+        <p class="age-gate__desc"><%= t('age.desc') %> <%= (typeof deliveryFlags !== "undefined" && deliveryFlags.yotiEnabled) ? t('age.yoti') : "" %></p>
         <p class="age-gate__error" id="ageError" aria-live="polite"></p>
         <div class="age-gate__actions">
-          <button id="enterSite" class="age-gate__enter" type="button">I am 18 or over — Enter <i class="fa-solid fa-arrow-right"></i></button>
-          <button id="exitSite" class="age-gate__exit" type="button">I am under 18 — exit</button>
+          <button id="enterSite" class="age-gate__enter" type="button"><%= t('age.enter') %> <i class="fa-solid fa-arrow-right"></i></button>
+          <button id="exitSite" class="age-gate__exit" type="button"><%= t('age.exit') %></button>
         </div>
-        <p class="age-gate__note">One tap — no date of birth needed. Your confirmation is remembered for 24 hours, and formal age verification takes place at checkout.</p>
+        <p class="age-gate__note"><%= t('age.note') %></p>
       </div>
     </div>
 
@@ -671,18 +678,18 @@
         <div class="sv2-wrap sv2-hero__wrap">
           <div class="sv2-hero__inner">
             <div class="sv2-hero__eyebrow sv-hero-fade" id="svHeroEyebrow">Snus Village &middot; UK No.1 Specialist Nicotine Store</div>
-            <h1 class="sv2-hero__title">Nicotine Pouches &amp; Snus<br>in London <span class="sv2-hero__line">– Every Can <span>&pound;5</span></span></h1>
-            <p class="sv2-hero__sub sv-hero-fade" id="svHeroSub">VELO, Nordic Spirit, White Fox and all your favourite brands — one simple price, and the more you buy, the less you pay.</p>
-            <p class="sv2-hero__spell">However you spell it (nicotine, <a href="/nikotin-pouches-london">nikotin</a>, nicotin or nikotine pouches, snus or snuss), Snus Village has them at 5 London shops.</p>
+            <h1 class="sv2-hero__title"><%= t('home.title') %></h1>
+            <p class="sv2-hero__sub sv-hero-fade" id="svHeroSub"><%= lang === 'ar' ? 'VELO وNordic Spirit وWhite Fox وكل علاماتك المفضلة — سعر واحد بسيط، وكلما اشتريت أكثر دفعت أقل.' : 'VELO, Nordic Spirit, White Fox and all your favourite brands — one simple price, and the more you buy, the less you pay.' %></p>
+            <p class="sv2-hero__spell"><%= t('home.spell') %></p>
             <div class="sv2-hero__btns">
-              <a href="/shop" class="sv2-btn-dark">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
-              <a href="#shops" class="sv2-btn-light">Visit Our Shops</a>
+              <a href="<%= lp('/shop') %>" class="sv2-btn-dark"><%= t('home.shopNow') %> <i class="fa-solid fa-arrow-right"></i></a>
+              <a href="#shops" class="sv2-btn-light"><%= t('home.visitShops') %></a>
             </div>
-            <div class="sv2-hero__rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 5.0 on Google — Oxford Street shop</div>
+            <div class="sv2-hero__rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <%= t('home.rating') %></div>
             <div class="sv2-hero__chips">
-              <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="coverage">Hand delivery today — 2 miles</button>
-              <a class="sv2-chip sv2-chip--tap" href="/shop" style="text-decoration:none">Pay &amp; Collect — free</a>
-              <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="shops">5 London shops</button>
+              <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="coverage"><%= t('home.chipHand') %></button>
+              <a class="sv2-chip sv2-chip--tap" href="<%= lp('/shop') %>" style="text-decoration:none"><%= t('home.chipCollect') %></a>
+              <button type="button" class="sv2-chip sv2-chip--tap" data-svmap="shops"><%= t('home.chipShops') %></button>
             </div>
           </div>
         </div>
@@ -692,8 +699,8 @@
       <!-- BUNDLE PRICES -->
       <section class="sv2-bundles">
         <div class="sv2-wrap">
-          <div class="sv2-eyebrow">Mix &amp; Match — Any Brands</div>
-          <h2 class="sv2-h2">Simple bundle prices</h2>
+          <div class="sv2-eyebrow"><%= t('home.bundleEye') %></div>
+          <h2 class="sv2-h2"><%= t('home.bundleTitle') %></h2>
           <div class="sv2-bundle-row">
             <a class="sv2-bundle sv35-b1" href="/shop"><div class="sv2-bundle__price">&pound;5</div><div class="sv2-bundle__label">1 can</div><div class="sv2-bundle__save">Save &pound;1.50</div></a>
             <a class="sv2-bundle sv35-b2" href="/bundle/2"><div class="sv2-bundle__price">&pound;9</div><div class="sv2-bundle__label">2 cans</div><div class="sv2-bundle__save">Save &pound;4</div></a>
@@ -703,15 +710,15 @@
             <a class="sv2-bundle sv35-b6" href="/bundle/50"><div class="sv2-bundle__price">&pound;180</div><div class="sv2-bundle__label">50 cans</div><div class="sv2-bundle__save">Save &pound;145</div></a>
             <a class="sv2-bundle sv35-b7" href="/bundle/100"><div class="sv2-bundle__price">&pound;350</div><div class="sv2-bundle__label">100 cans</div><div class="sv2-bundle__save">Save &pound;300 &middot; Best value</div></a>
           </div>
-          <p class="sv2-note">Mix any brands and flavours — your bundle price is worked out automatically in the cart. SIBERIA Red is &pound;7.99 and does not take part in bundles.</p>
+          <p class="sv2-note"><%= t('home.bundleNote') %></p>
         </div>
       </section>
 
       <!-- ALL CATEGORIES — rich brand tiles: brand colours + a real can from the range (v36) -->
       <section class="sv31-cats">
         <div class="sv2-wrap">
-          <div class="sv2-eyebrow">Shop by Category</div>
-          <h2 class="sv2-h2">Every brand. Every can &pound;5.</h2>
+          <div class="sv2-eyebrow"><%= t('home.catEye') %></div>
+          <h2 class="sv2-h2"><%= t('home.catTitle') %></h2>
           <% if (typeof brandCategories !== "undefined" && brandCategories.length) { %>
           <%
             const normBrandName = (typeof normBrand === "function") ? normBrand : (name) => String(name || '').toUpperCase().replace(/Ü/g, 'U').replace(/\s+/g, ' ').trim();
@@ -1252,25 +1259,25 @@
       <!-- HAND DELIVERY + PAY & COLLECT -->
       <section class="sv2-delivery">
         <div class="sv2-wrap">
-          <div class="sv2-eyebrow">Getting Your Order</div>
-          <h2 class="sv2-h2">Hand delivered, or collect in store</h2>
+          <div class="sv2-eyebrow"><%= t('home.deliveryEye') %></div>
+          <h2 class="sv2-h2"><%= t('home.deliveryTitle') %></h2>
           <div class="sv2-del-grid">
             <div class="sv2-del">
               <div class="sv2-del__icon"><i class="fa-solid fa-truck-fast"></i></div>
-              <h3>Hand Delivery</h3>
-              <p><strong>&pound;4.99</strong> for any order within <strong>2 miles of Edgware Road</strong> — and <strong>free on 100+ cans</strong>. We check your postcode at checkout. No postal delivery.</p>
+              <h3><%= t('home.handTitle') %></h3>
+              <p><%= t('home.handBody') %></p>
             </div>
             <div class="sv2-del">
               <div class="sv2-del__icon"><i class="fa-solid fa-store"></i></div>
-              <h3>Pay &amp; Collect</h3>
-              <p><strong>Free</strong> from our <strong>Edgware Road</strong> shop only, 89 Edgware Road. Order online and collect the same day.</p>
+              <h3><%= t('home.collectTitle') %></h3>
+              <p><%= t('home.collectBody') %></p>
             </div>
           </div>
           <div class="sv2-visit">
-            <h3>Visiting London?</h3>
-            <p>Order online and collect in store at Edgware Road. Bring photo ID; we check age (18+) at collection.</p>
-            <p>If you're taking products abroad, check the rules of your destination country.</p>
-            <a href="/delivery">Delivery and collection</a>
+            <h3><%= t('home.visitTitle') %></h3>
+            <p><%= t('home.visitBody') %></p>
+            <p><%= t('home.visitAbroad') %></p>
+            <a href="<%= lp('/delivery') %>"><%= t('home.visitLink') %></a>
           </div>
         </div>
       </section>
@@ -1278,10 +1285,10 @@
       <!-- WHOLESALE -->
       <section class="sv2-wholesale" id="wholesale">
         <div class="sv2-wrap">
-          <div class="sv2-eyebrow">Trade buyers</div>
-          <h2 class="sv2-h2">Wholesale for shops and distributors</h2>
-          <p class="sv2-wholesale__lead">Retailers, convenience stores, vape shops and distributors can apply for trade access. Trade prices are sent after approval.</p>
-          <a class="sv2-btn-dark" href="/wholesale">Apply for wholesale</a>
+          <div class="sv2-eyebrow"><%= t('home.wholesaleEye') %></div>
+          <h2 class="sv2-h2"><%= t('home.wholesaleTitle') %></h2>
+          <p class="sv2-wholesale__lead"><%= t('home.wholesaleLead') %></p>
+          <a class="sv2-btn-dark" href="<%= lp('/wholesale') %>"><%= t('home.wholesaleCta') %></a>
         </div>
       </section>
       <style>
@@ -1295,8 +1302,8 @@
       <!-- SHOPS -->
       <section class="sv2-shops" id="shops">
         <div class="sv2-wrap">
-          <div class="sv2-eyebrow">Find Us In London</div>
-          <h2 class="sv2-h2">Five London shops</h2>
+          <div class="sv2-eyebrow"><%= t('home.shopsEye') %></div>
+          <h2 class="sv2-h2"><%= t('home.shopsTitle') %></h2>
           <div class="sv2-shop-grid">
             <div class="sv2-shop"><div class="sv2-shop__name">Oxford Street</div><div class="sv2-shop__addr">Central London</div><a href="/contact">Ask About Stock &rarr;</a></div>
             <div class="sv2-shop"><div class="sv2-shop__name">Edgware Road</div><div class="sv2-shop__addr">89 Edgware Road, W2 2HX</div><a href="/contact">Ask About Stock &rarr;</a></div>
