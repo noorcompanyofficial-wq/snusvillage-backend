@@ -1,0 +1,68 @@
+html[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", Inter, sans-serif;
+  text-align: right;
+}
+
+html[dir="rtl"] .header .nav-container,
+html[dir="rtl"] .header-tools,
+html[dir="rtl"] .svf__cols-inner,
+html[dir="rtl"] .checkout-page,
+html[dir="rtl"] .ck4-crumb__nav,
+html[dir="rtl"] .cv4-breadcrumb-inner {
+  direction: rtl;
+}
+
+html[dir="rtl"] .header .nav-links,
+html[dir="rtl"] .header .header-tools {
+  flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .sv-cart-count {
+  margin-left: 0;
+  margin-right: 6px;
+}
+
+html[dir="rtl"] .checkout-form-panel,
+html[dir="rtl"] .checkout-summary-panel,
+html[dir="rtl"] .cv4-page,
+html[dir="rtl"] .shop-v2,
+html[dir="rtl"] .legal-page {
+  text-align: right;
+}
+
+html[dir="rtl"] .checkout-page {
+  direction: rtl;
+}
+
+html[dir="rtl"] .sv-lang {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.sv-lang {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-inline-start: 8px;
+}
+
+.sv-lang a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid rgba(212, 160, 23, 0.7);
+  border-radius: 999px;
+  padding: 6px 10px;
+}
+
+.sv-lang a.is-active {
+  background: #d4a017;
+  color: #0e1a2b;
+}
+
+html[dir="rtl"] .fa-arrow-right,
+html[dir="rtl"] .fa-chevron-right {
+  transform: scaleX(-1);
+}

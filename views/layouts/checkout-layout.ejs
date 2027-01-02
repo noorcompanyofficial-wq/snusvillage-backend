@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'en' %>" dir="<%= typeof dir !== 'undefined' ? dir : 'ltr' %>">
   <head>
     <meta name="csrf-token" content="<%= csrfToken %>" />
     <%- include('../partials/google-tag') %>
@@ -22,6 +22,11 @@
     <meta name="description" content="<%= pageDescription %>">
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="<%= pageUrl %>">
+    <% if (typeof hreflangEn !== "undefined" && typeof hreflangAr !== "undefined") { %>
+      <link rel="alternate" hreflang="en" href="<%= hreflangEn %>">
+      <link rel="alternate" hreflang="ar" href="<%= hreflangAr %>">
+      <link rel="alternate" hreflang="x-default" href="<%= hreflangEn %>">
+    <% } %>
 
     <meta property="og:title" content="<%= pageTitle %>">
     <meta property="og:description" content="<%= pageDescription %>">
@@ -35,7 +40,10 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap">
+    <% if (typeof lang !== "undefined" && lang === "ar") { %>
+      <link rel="stylesheet" href="/css/rtl.css?v=ar-20270102" />
+    <% } %>
 
     <link rel="stylesheet" href="/css/header.css?v=brand-menu-20261204" />
     <link rel="stylesheet" href="/css/footer.css?v=iconcentre-20261203" />

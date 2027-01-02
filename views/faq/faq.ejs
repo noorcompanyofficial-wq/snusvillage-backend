@@ -1,9 +1,9 @@
 <div class="ab4-crumb">
   <div class="ab4-wrap">
     <nav class="ab4-crumb__nav" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href="<%= lp('/') %>"><%= t('nav.home') %></a>
       <span>/</span>
-      <span>FAQ</span>
+      <span><%= t('nav.faq') %></span>
     </nav>
   </div>
 </div>
@@ -11,12 +11,12 @@
 <section class="ab4-hero">
   <div class="ab4-wrap ab4-hero__inner">
     <div class="ab4-hero__copy">
-      <div class="ab4-eyebrow">FAQ</div>
-      <h1>Straight answers<br>about <em>Snus Village.</em></h1>
-      <p>Shops, genuine White Fox and Siberia, prices, hand delivery, Pay and Collect, wholesale and the 18+ check. Nicotine is addictive. These answers make no health claims.</p>
+      <div class="ab4-eyebrow"><%= t('nav.faq') %></div>
+      <h1><%= t('faq.title') %></h1>
+      <p><%= t('faq.lead') %></p>
       <div class="ab4-hero__btns">
-        <a href="/shop" class="ab4-btn ab4-btn--red">Shop</a>
-        <a href="/about" class="ab4-btn ab4-btn--outline">About the shops</a>
+        <a href="<%= lp('/shop') %>" class="ab4-btn ab4-btn--red"><%= t('faq.shop') %></a>
+        <a href="<%= lp('/about') %>" class="ab4-btn ab4-btn--outline"><%= t('faq.about') %></a>
       </div>
     </div>
   </div>

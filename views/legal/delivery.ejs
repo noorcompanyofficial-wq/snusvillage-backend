@@ -1,16 +1,16 @@
 <section class="legal-page">
   <div class="legal-hero">
     <span>Snus Village Delivery</span>
-    <h1>Delivery and collection</h1>
+    <h1><%= t('delivery.title') %></h1>
     <p><%= page.intro %></p>
   </div>
 
   <div class="legal-shell">
     <article class="legal-content">
       <section class="legal-section">
-        <h2>Visiting London?</h2>
-        <p>Visiting London? Order online and collect in store at Edgware Road. Bring photo ID; we check age (18+) at collection.</p>
-        <p>If you're taking products abroad, check the rules of your destination country.</p>
+        <h2><%= t('home.visitTitle') %></h2>
+        <p><%= t('delivery.visit') %></p>
+        <p><%= t('delivery.abroad') %></p>
       </section>
       <% page.sections.forEach((section) => { %>
         <section class="legal-section">

@@ -203,12 +203,12 @@
             <div class="pd2-str-marker" style="left:<%= productTier.pct %>%;"></div>
           </div>
           <div class="pd2-str-scale">
-            <span>Light</span><span>Normal</span><span>Strong</span><span>Extra strong</span>
+            <span><%= t('nav.light') %></span><span><%= t('nav.normal') %></span><span><%= t('nav.strong') %></span><span><%= t('nav.extra') %></span>
           </div>
           <% } %>
           <div class="pd2-str-specs">
-            <div class="pd2-str-spec"><div class="pd2-str-spec-label">Nicotine</div><div class="pd2-str-spec-val"><%= product.nicotine || "N/A" %> <span class="pd2-str-spec-unit">mg</span></div></div>
-            <div class="pd2-str-spec"><div class="pd2-str-spec-label">Per Can</div><div class="pd2-str-spec-val"><%= pouchesPerCan %> <span class="pd2-str-spec-unit">pouches</span></div></div>
+            <div class="pd2-str-spec"><div class="pd2-str-spec-label"><%= t('product.nicotine') %></div><div class="pd2-str-spec-val"><%= product.nicotine || "N/A" %> <span class="pd2-str-spec-unit">mg</span></div></div>
+            <div class="pd2-str-spec"><div class="pd2-str-spec-label"><%= t('product.perCan') %></div><div class="pd2-str-spec-val"><%= pouchesPerCan %> <span class="pd2-str-spec-unit"><%= t('product.pouches') %></span></div></div>
             <% if (product.format) { %>
               <div class="pd2-str-spec"><div class="pd2-str-spec-label">Format</div><div class="pd2-str-spec-val" style="font-size:13px;"><%= product.format %></div></div>
             <% } %>
@@ -229,7 +229,7 @@
 
         <div class="pd2-stock-row">
           <span class="pd2-sdot <%= inStock ? 'pd2-s-ok' : 'pd2-s-out' %>"></span>
-          <span class="pd2-stock-text" style="color:<%= inStock ? 'var(--pd2-grn)' : '#dc2626' %>;"><%= inStock ? "In stock" : "Sold out" %></span>
+          <span class="pd2-stock-text" style="color:<%= inStock ? 'var(--pd2-grn)' : '#dc2626' %>;"><%= inStock ? t('product.inStock') : t('product.soldOut') %></span>
           <span class="pd2-stock-where">Online &middot; Edgware Road Pay &amp; Collect</span>
         </div>
 
@@ -244,7 +244,7 @@
         <% } else if (suave) { %>
           <p class="pd2-nicotine-warning">18+ only. This product contains nicotine which is a highly addictive substance.</p>
         <% } else if (!descriptionHasNicotineWarning) { %>
-          <p class="pd2-nicotine-warning">This product contains nicotine, which is addictive.</p>
+          <p class="pd2-nicotine-warning"><%= t('product.warning') %></p>
         <% } %>
 
         <% if (Number(activePrice) === 5) { %>
@@ -277,7 +277,7 @@
               <button type="button" data-qty-inc>+</button>
             </div>
             <button class="pd2-add-cart add-cart" id="pdAddBtn" data-id="<%= product._id %>" data-quantity-input="#pdQuantity" <%= inStock ? "" : "disabled" %>>
-              <% if (inStock) { %><i class="fa-solid fa-cart-shopping"></i> Add to Cart<% } else { %>Sold out<% } %>
+              <% if (inStock) { %><i class="fa-solid fa-cart-shopping"></i> <%= t('product.add') %><% } else { %><%= t('product.soldOut') %><% } %>
             </button>
           </div>
 
@@ -318,7 +318,7 @@
 
       <div class="pd2-tab-pane is-active" id="pd2-tab-desc">
         <div class="pd2-desc-grid">
-          <div class="pd2-desc-body"><%= product.description %></div>
+          <div class="pd2-desc-body"><% if (typeof lang !== "undefined" && lang === "ar") { %><%= product.name %> من <%= product.brand %>. <% if (product.nicotine) { %><%= product.nicotine %>mg لكل كيس. <% } %><%= t('product.warning') %> للبالغين 18+ فقط.<% } else { %><%= product.description %><% } %></div>
           <% if (highlights.length) { %>
             <div class="pd2-desc-highlights">
               <h4>Highlights</h4>
@@ -369,9 +369,9 @@
 
       <div class="pd2-tab-pane" id="pd2-tab-delivery">
         <div class="pd2-del-grid">
-          <div class="pd2-del-card"><div class="pd2-del-icon">🚚</div><h4>Hand Delivery</h4><p>Only within 2 miles of Edgware Road &middot; <strong>&pound;4.99</strong><br/><strong style="color:var(--pd2-grn);">Free</strong> on orders of 100+ cans</p></div>
-          <div class="pd2-del-card"><div class="pd2-del-icon">🏪</div><h4>Pay and Collect</h4><p><strong>Free</strong> at Edgware Road only<br/>Ready the same day</p></div>
-          <div class="pd2-del-card"><div class="pd2-del-icon">🛡️</div><h4>Age Verification</h4><p>Required at checkout<br/>18+ only, ID may be checked on delivery</p></div>
+          <div class="pd2-del-card"><div class="pd2-del-icon">🚚</div><h4><%= t('product.hand') %></h4><p><%= t('product.handDetail') %></p></div>
+          <div class="pd2-del-card"><div class="pd2-del-icon">🏪</div><h4><%= t('product.collect') %></h4><p><%= t('product.collectDetail') %></p><p><%= t('product.visit') %></p></div>
+          <div class="pd2-del-card"><div class="pd2-del-icon">🛡️</div><h4><%= t('product.age') %></h4><p><%= t('product.ageDetail') %></p></div>
         </div>
       </div>
 

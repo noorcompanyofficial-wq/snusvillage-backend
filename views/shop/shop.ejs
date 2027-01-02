@@ -40,14 +40,14 @@
   <div class="coll-hero">
     <div class="ch-inner">
       <div class="ch-text">
-        <div class="ch-eye">Collection</div>
-        <h1 class="ch-title"><%= query?.mix ? "Mix & Match — All Pouches" : (suaveStory ? "Suave" : (query?.brand || query?.category || "All Nicotine Pouches")) %></h1>
-        <p class="ch-sub">The UK&rsquo;s best selection of nicotine pouches in every strength. Tobacco-free, smoke-free &mdash; hand-delivered in London or collect in-store.</p>
+        <div class="ch-eye"><%= t('shop.collection') %></div>
+        <h1 class="ch-title"><%= query?.mix ? t('shop.mix') : (suaveStory ? "Suave" : (query?.brand || query?.category || t('shop.all'))) %></h1>
+        <p class="ch-sub"><%= t('shop.sub') %></p>
         <div class="ch-stats">
-          <div class="ch-stat"><strong><%= catalogueTotals.products %></strong><span>Products</span></div>
-          <div class="ch-stat"><strong><%= catalogueTotals.brands %></strong><span>Brands</span></div>
-          <div class="ch-stat"><strong><%= catalogueTotals.strengths %></strong><span>Strengths</span></div>
-          <div class="ch-stat"><strong>5</strong><span>London Stores</span></div>
+          <div class="ch-stat"><strong><%= catalogueTotals.products %></strong><span><%= t('shop.products') %></span></div>
+          <div class="ch-stat"><strong><%= catalogueTotals.brands %></strong><span><%= t('shop.brands') %></span></div>
+          <div class="ch-stat"><strong><%= catalogueTotals.strengths %></strong><span><%= t('shop.strengths') %></span></div>
+          <div class="ch-stat"><strong>5</strong><span><%= t('shop.stores') %></span></div>
         </div>
       </div>
     </div>
@@ -56,14 +56,14 @@
   <% if (suaveStory) { %>
     <%- include("../partials/suave-story") %>
   <% } else { %>
-  <p class="shop-nicotine-warning">This product contains nicotine, which is addictive.</p>
+  <p class="shop-nicotine-warning"><%= t('shop.warning') %></p>
   <% } %>
 
   <div class="breadcrumb">
     <div class="breadcrumb-inner">
-      <a href="/">Home</a>
+      <a href="<%= lp('/') %>"><%= t('nav.home') %></a>
       <i class="fa-solid fa-chevron-right"></i>
-      <span>Shop All</span>
+      <span><%= t('shop.shopAll') %></span>
     </div>
   </div>
 

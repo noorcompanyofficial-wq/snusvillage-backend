@@ -2,18 +2,18 @@
   <nav class="navbar">
     <div class="nav-container">
       <ul class="nav-links nav-links--primary" id="navLinks">
-        <li><a href="/">Home</a></li>
+        <li><a href="<%= lp('/') %>"> <%= t('nav.home') %></a></li>
 
         <li class="nav-mega-item">
-          <a href="/shop">Brands</a>
+          <a href="<%= lp('/shop') %>"><%= t('nav.brands') %></a>
 
           <div class="nav-mega">
             <div class="nav-mega__inner">
               <div class="nav-mega__intro">
-                <span>Shop By Brand</span>
-                <h3>Every brand. One price &mdash; &pound;5.</h3>
-                <p>All 16 brands on the Snus Village shelf &mdash; every can &pound;5, and you can mix &amp; match across all of them.</p>
-                <a href="/shop">View All Brands</a>
+                <span><%= t('nav.shopByBrand') %></span>
+                <h3><%= t('nav.everyBrand') %></h3>
+                <p><%= t('nav.brandIntro') %></p>
+                <a href="<%= lp('/shop') %>"><%= t('nav.viewBrands') %></a>
               </div>
 
               <div class="nav-mega__grid nav-mega__grid--brands">
@@ -39,77 +39,77 @@
                   const orderedNavBrands = (typeof sortBrands === "function") ? sortBrands(navBrandLinks, (b) => b.name) : navBrandLinks;
                 %>
                 <% orderedNavBrands.forEach((b) => { %>
-                  <a href="<%= brandPath(b.name) %>"><%= b.label %> <small><%= b.count %> cans</small></a>
+                  <a href="<%= lp(brandPath(b.name)) %>"><%= b.label %> <small><%= b.count %> <%= t('nav.cans') %></small></a>
                 <% }) %>
-                <a href="<%= brandPath('ILUMA') %>">Iluma <small>Devices</small></a>
-                <a href="<%= brandPath('IGNITE') %>">Ignite <small>Vapes</small></a>
+                <a href="<%= lp(brandPath('ILUMA')) %>">Iluma <small><%= t('nav.devices') %></small></a>
+                <a href="<%= lp(brandPath('IGNITE')) %>">Ignite <small><%= t('nav.vapesSmall') %></small></a>
               </div>
             </div>
           </div>
         </li>
 
         <li class="nav-mega-item">
-          <a href="/shop">Flavours</a>
+          <a href="<%= lp('/shop') %>"><%= t('nav.flavours') %></a>
 
           <div class="nav-mega">
             <div class="nav-mega__inner">
               <div class="nav-mega__intro">
-                <span>Shop By Flavour</span>
-                <h3>Find Your Favourite Flavour</h3>
-                <p>Mint, fruit, cola, berry, ice and more &mdash; every can &pound;5, whatever the flavour.</p>
-                <a href="/shop">View All Flavours</a>
+                <span><%= t('nav.shopByFlavour') %></span>
+                <h3><%= t('nav.findFlavour') %></h3>
+                <p><%= t('nav.flavourIntro') %></p>
+                <a href="<%= lp('/shop') %>"><%= t('nav.viewFlavours') %></a>
               </div>
 
               <div class="nav-mega__grid">
-                <a href="/shop">Mint</a>
-                <a href="/shop">Ice Mint</a>
-                <a href="/shop">Blueberry</a>
-                <a href="/shop">Berry</a>
-                <a href="/shop">Cola</a>
-                <a href="/shop">Lemon</a>
-                <a href="/shop">Pineapple</a>
-                <a href="/shop">Mango</a>
-                <a href="/shop">Watermelon</a>
-                <a href="/shop">Grape</a>
-                <a href="/shop">Cherry</a>
-                <a href="/shop">Tropical</a>
-                <a href="/shop">Fruit</a>
+                <a href="<%= lp('/shop') %>">Mint</a>
+                <a href="<%= lp('/shop') %>">Ice Mint</a>
+                <a href="<%= lp('/shop') %>">Blueberry</a>
+                <a href="<%= lp('/shop') %>">Berry</a>
+                <a href="<%= lp('/shop') %>">Cola</a>
+                <a href="<%= lp('/shop') %>">Lemon</a>
+                <a href="<%= lp('/shop') %>">Pineapple</a>
+                <a href="<%= lp('/shop') %>">Mango</a>
+                <a href="<%= lp('/shop') %>">Watermelon</a>
+                <a href="<%= lp('/shop') %>">Grape</a>
+                <a href="<%= lp('/shop') %>">Cherry</a>
+                <a href="<%= lp('/shop') %>">Tropical</a>
+                <a href="<%= lp('/shop') %>">Fruit</a>
               </div>
             </div>
           </div>
         </li>
 
         <li class="nav-mega-item">
-          <a href="/strength-guide">Strength</a>
+          <a href="<%= lp('/strength-guide') %>"><%= t('nav.strength') %></a>
 
           <div class="nav-mega nav-mega--strength">
             <div class="nav-mega__inner">
               <div class="nav-mega__intro">
-                <span>Shop By Strength</span>
-                <h3>Choose Your Strength</h3>
-                <p>From mellow to extreme &mdash; find your level. Every can &pound;5.</p>
-                <a href="/shop">View All Strengths</a>
+                <span><%= t('nav.shopByStrength') %></span>
+                <h3><%= t('nav.chooseStrength') %></h3>
+                <p><%= t('nav.strengthIntro') %></p>
+                <a href="<%= lp('/shop') %>"><%= t('nav.viewStrengths') %></a>
               </div>
 
               <div class="nav-mega__grid nav-mega__grid--strength">
-                <a href="/strength-guide">
-                  <strong>Light</strong>
-                  <small>Up to 6mg</small>
+                <a href="<%= lp('/strength-guide') %>">
+                  <strong><%= t('nav.light') %></strong>
+                  <small><%= t('nav.lightHint') %></small>
                 </a>
 
-                <a href="/strength-guide">
-                  <strong>Normal</strong>
-                  <small>Over 6mg and under 12mg</small>
+                <a href="<%= lp('/strength-guide') %>">
+                  <strong><%= t('nav.normal') %></strong>
+                  <small><%= t('nav.normalHint') %></small>
                 </a>
 
-                <a href="/strength-guide">
-                  <strong>Strong</strong>
-                  <small>12–20mg</small>
+                <a href="<%= lp('/strength-guide') %>">
+                  <strong><%= t('nav.strong') %></strong>
+                  <small><%= t('nav.strongHint') %></small>
                 </a>
 
-                <a href="/strength-guide">
-                  <strong>Extra strong</strong>
-                  <small>Over 20mg</small>
+                <a href="<%= lp('/strength-guide') %>">
+                  <strong><%= t('nav.extra') %></strong>
+                  <small><%= t('nav.extraHint') %></small>
                 </a>
               </div>
             </div>
@@ -117,38 +117,38 @@
         </li>
 
         <% if (currentPath !== "/" && (!storeSettings || storeSettings.hideVapesCategory === false)) { %>
-          <li><a href="/collections/vapes">Vapes</a></li>
+          <li><a href="<%= lp('/collections/vapes') %>"><%= t('nav.vapes') %></a></li>
         <% } %>
-        <li><a href="/about">About</a></li>
-        <li><a href="/faq">FAQ</a></li>
-        <li><a href="/wholesale">Wholesale</a></li>
+        <li><a href="<%= lp('/about') %>"><%= t('nav.about') %></a></li>
+        <li><a href="<%= lp('/faq') %>"><%= t('nav.faq') %></a></li>
+        <li><a href="<%= lp('/wholesale') %>"><%= t('nav.wholesale') %></a></li>
       </ul>
 
       <div class="logo">
-        <a href="/">
+        <a href="<%= lp('/') %>">
           <img src="/images/logo/snus-village-logo.webp" alt="Snus Village" />
           <span>
             <strong>Snus Village</strong>
-            <small>UK No.1 Nicotine Store</small>
+            <small><%= t('nav.storeLine') %></small>
           </span>
         </a>
       </div>
 
       <div class="header-tools">
         <button type="button" class="sv-search-toggle" id="svSearchToggle" aria-label="Search products"><i class="fa-solid fa-magnifying-glass"></i></button>
-        <form class="header-search" action="/shop" method="GET">
-          <label for="headerSearch">Search products</label>
-          <input id="headerSearch" type="search" name="search" placeholder="Search products" />
-          <button type="submit">Search</button>
+        <form class="header-search" action="<%= lp('/shop') %>" method="GET">
+          <label for="headerSearch"><%= t('nav.search') %></label>
+          <input id="headerSearch" type="search" name="search" placeholder="<%= t('nav.search') %>" />
+          <button type="submit"><%= t('nav.search') %></button>
         </form>
 
-        <a class="header-cart" href="/cart">Cart <span class="sv-cart-count" id="svCartCount" hidden>0</span></a>
-
+        <a class="header-cart" href="<%= lp('/cart') %>"><%= t('nav.cart') %> <span class="sv-cart-count" id="svCartCount" hidden>0</span></a>
+        <%- include('./lang-switch') %>
 
         <% if (user) { %>
-          <a class="customer-nav__link" href="/auth/dashboard">Account</a>
+          <a class="customer-nav__link" href="<%= lp('/auth/dashboard') %>"><%= t('nav.account') %></a>
         <% } else { %>
-          <a class="customer-nav__link" href="/auth/login">Login</a>
+          <a class="customer-nav__link" href="<%= lp('/auth/login') %>"><%= t('nav.login') %></a>
         <% } %>
       </div>
 

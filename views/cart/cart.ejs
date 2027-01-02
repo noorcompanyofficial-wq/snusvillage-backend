@@ -11,18 +11,18 @@
   <!-- Dark nav breadcrumb strip -->
   <div class="cv4-breadcrumb-bar">
     <div class="cv4-breadcrumb-inner">
-      <a href="/">Home</a>
+      <a href="<%= lp('/') %>"><%= t('cart.home') %></a>
       <span class="cv4-sep">›</span>
-      <strong>Your Cart</strong>
+      <strong><%= t('cart.title') %></strong>
     </div>
   </div>
 
   <% if (!cart || !cart.items || cart.items.length === 0) { %>
     <div class="cv4-empty">
       <div class="cv4-empty__icon"><i class="fa-solid fa-bag-shopping"></i></div>
-      <h2>Your cart is empty</h2>
-      <p>Add products from the shop to start your order.</p>
-      <a href="/shop" class="cv4-btn cv4-btn--primary">Shop Products</a>
+      <h2><%= t('cart.empty') %></h2>
+      <p><%= t('cart.emptyLead') %></p>
+      <a href="<%= lp('/shop') %>" class="cv4-btn cv4-btn--primary"><%= t('cart.shop') %></a>
     </div>
 
   <% } else { %>
@@ -63,7 +63,7 @@
           <form action="/cart/clear" method="POST">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button type="submit" class="cv4-clear-btn">
-              <i class="fa-solid fa-trash-can"></i> Clear Cart
+              <i class="fa-solid fa-trash-can"></i> <%= lang === 'ar' ? 'إفراغ السلة' : 'Clear Cart' %>
             </button>
           </form>
         </div>
@@ -116,18 +116,18 @@
           <% }) %>
         </div>
 
-        <a href="/shop" class="cv4-continue-link">
-          <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+        <a href="<%= lp('/shop') %>" class="cv4-continue-link">
+          <i class="fa-solid fa-arrow-left"></i> <%= t('cart.shop') %>
         </a>
       </div>
 
       <!-- Summary column -->
       <aside class="cv4-summary">
-        <h2 class="cv4-summary__title">Order Summary</h2>
+        <h2 class="cv4-summary__title"><%= t('checkout.summary') %></h2>
 
         <div class="cv4-summary__rows">
           <div class="cv4-summary__row">
-            <span>Subtotal</span>
+            <span><%= t('checkout.subtotal') %></span>
             <strong>£<%= subtotal.toFixed(2) %></strong>
           </div>
           <% if (mm.amount > 0) { %>
@@ -142,9 +142,9 @@
           </div>
           <% } %>
           <div class="cv4-summary__row">
-            <span>Hand Delivery</span>
+            <span><%= t('cart.hand') %></span>
             <strong>
-              <% if (deliveryFee === 0) { %>Free
+              <% if (deliveryFee === 0) { %><%= t('cart.free') %>
               <% } else { %>£<%= deliveryFee.toFixed(2) %><% } %>
             </strong>
           </div>
@@ -156,7 +156,7 @@
           <% } %>
           <% if (deliveryFee > 0) { %>
             <div class="cv4-summary__shipping-note">
-              Hand delivery is only within 2 miles of Edgware Road (&pound;4.99, free on 100+ cans). Pay and Collect at Edgware Road is free.
+              <%= t('cart.note') %>
             </div>
           <% } else { %>
             <div class="cv4-summary__shipping-note cv4-summary__shipping-note--free">
@@ -202,7 +202,7 @@
         </div>
 
         <div class="cv4-summary__total">
-          <span>Total</span>
+          <span><%= t('checkout.total') %></span>
           <strong>£<%= cartTotal.toFixed(2) %></strong>
         </div>
 
@@ -216,7 +216,7 @@
           <p class="cv4-express__title"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Express checkout</p>
           <label class="cv4-express__age" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;font-size:13px;">
             <input type="checkbox" id="cartExpressAgeConfirm" value="yes">
-            <span>I confirm I am 18 or over.</span>
+            <span><%= t('checkout.ageConfirm') %></span>
           </label>
           <div id="cartExpressCheckoutContainer" class="cv4-express__container"></div>
           <p
@@ -229,8 +229,8 @@
           <div class="cv4-express__divider"><span>Or continue to checkout</span></div>
         </div>
 
-        <a href="/checkout" class="cv4-btn cv4-btn--primary cv4-btn--full">
-          <i class="fa-solid fa-lock"></i> Secure Checkout
+        <a href="<%= lp('/checkout') %>" class="cv4-btn cv4-btn--primary cv4-btn--full">
+          <i class="fa-solid fa-lock"></i> <%= t('checkout.secure') %>
         </a>
 
         <div class="cv4-summary__payments">

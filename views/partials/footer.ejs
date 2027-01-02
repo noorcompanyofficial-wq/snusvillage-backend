@@ -5,9 +5,9 @@
     <div class="svf__nl-band-inner">
 
       <div class="svf__nl-left">
-        <div class="svf__nl-kicker">Stay Informed</div>
-        <h2 class="svf__nl-heading">New stock.<br>Real updates.</h2>
-        <p class="svf__nl-sub">Drops, restocks, delivery changes and store news &mdash; direct to your inbox. Adult customers only.</p>
+        <div class="svf__nl-kicker"><%= t('footer.stay') %></div>
+        <h2 class="svf__nl-heading"><%= t('footer.newsTitle') %></h2>
+        <p class="svf__nl-sub"><%= t('footer.newsSub') %></p>
       </div>
 
       <div class="svf__nl-right" id="newsletter">
@@ -30,15 +30,15 @@
           <div class="svf__nl-input-row">
             <label for="svfEmail" class="svf__sr-only">Email address</label>
             <input id="svfEmail" name="email" type="email" placeholder="your@email.com" autocomplete="email" required>
-            <button type="submit" aria-label="Subscribe">Subscribe <i class="fa-solid fa-arrow-right"></i></button>
+            <button type="submit" aria-label="<%= t('footer.subscribe') %>"><%= t('footer.subscribe') %> <i class="fa-solid fa-arrow-right"></i></button>
           </div>
           <label class="svf__nl-consent">
             <input type="checkbox" name="marketingConsent" required>
-            <span>I am 18+ and agree to receive marketing emails. Unsubscribe anytime.</span>
+            <span><%= t('footer.consent') %></span>
           </label>
         </form>
 
-        <p class="svf__nl-privacy">Your data is handled under our <a href="/privacy-policy">Privacy Policy</a>.</p>
+        <p class="svf__nl-privacy"><%= t('footer.privacy') %> <a href="<%= lp('/privacy-policy') %>"><%= t('footer.privacyPolicy') %></a></p>
       </div>
 
     </div>
@@ -59,55 +59,55 @@
 
       <div class="svf__col">
         <div class="svf__col-num">01</div>
-        <div class="svf__col-head">Shop</div>
-        <a href="/shop">All Products</a>
-        <a href="/nikotin-pouches-london">Nikotin pouches</a>
-        <a href="<%= brandPath('WHITE FOX') %>">White Fox</a>
-        <a href="<%= brandPath('77') %>">77</a>
-        <a href="<%= brandPath('SIBERIA') %>">Siberia</a>
-        <a href="<%= brandPath('PABLO') %>">Pablo</a>
-        <a href="<%= brandPath('SUAVE') %>">Suave</a>
-        <a href="<%= brandPath('KI VILLAGE') %>">KI Village</a>
-        <a href="<%= brandPath('ILUMA') %>">Iluma</a>
-        <a href="<%= brandPath('IGNITE') %>">Ignite</a>
+        <div class="svf__col-head"><%= t('footer.shop') %></div>
+        <a href="<%= lp('/shop') %>"><%= t('footer.all') %></a>
+        <a href="<%= lp('/nikotin-pouches-london') %>">Nikotin pouches</a>
+        <a href="<%= lp(brandPath('WHITE FOX')) %>">White Fox</a>
+        <a href="<%= lp(brandPath('77')) %>">77</a>
+        <a href="<%= lp(brandPath('SIBERIA')) %>">Siberia</a>
+        <a href="<%= lp(brandPath('PABLO')) %>">Pablo</a>
+        <a href="<%= lp(brandPath('SUAVE')) %>">Suave</a>
+        <a href="<%= lp(brandPath('KI VILLAGE')) %>">KI Village</a>
+        <a href="<%= lp(brandPath('ILUMA')) %>">Iluma</a>
+        <a href="<%= lp(brandPath('IGNITE')) %>">Ignite</a>
         <% (typeof igniteProductLinks !== "undefined" ? igniteProductLinks : []).forEach(function (item) { %>
           <a href="<%= item.href %>"><%= item.label %></a>
         <% }) %>
-        <a href="/strength-guide">Light Pouches</a>
-        <a href="/strength-guide">Normal Pouches</a>
-        <a href="/strength-guide">Strong Pouches</a>
-        <a href="/strength-guide">Extra Strong Pouches</a>
-        <a href="/wholesale">Wholesale</a>
+        <a href="<%= lp('/strength-guide') %>"><%= t('nav.light') %></a>
+        <a href="<%= lp('/strength-guide') %>"><%= t('nav.normal') %></a>
+        <a href="<%= lp('/strength-guide') %>"><%= t('nav.strong') %></a>
+        <a href="<%= lp('/strength-guide') %>"><%= t('nav.extra') %></a>
+        <a href="<%= lp('/wholesale') %>"><%= t('nav.wholesale') %></a>
       </div>
 
       <div class="svf__col">
         <div class="svf__col-num">02</div>
-        <div class="svf__col-head">Help &amp; FAQ</div>
-        <a href="/faq">FAQ</a>
+        <div class="svf__col-head"><%= t('footer.help') %></div>
+        <a href="<%= lp('/faq') %>"><%= t('nav.faq') %></a>
         <% if (typeof hasPublishedArticles !== "undefined" && hasPublishedArticles) { %>
-          <a href="/articles">Articles</a>
+          <a href="<%= lp('/articles') %>">Articles</a>
         <% } %>
-        <a href="/customer-service">FAQ &amp; Support</a>
-        <a href="/customer-service#orders">Orders &amp; Payments</a>
-        <a href="/customer-service#delivery">Delivery &amp; Tracking</a>
-        <a href="/customer-service#returns">Returns &amp; Damaged</a>
-        <a href="/contact">Contact Form</a>
+        <a href="<%= lp('/customer-service') %>">FAQ &amp; Support</a>
+        <a href="<%= lp('/customer-service') %>#orders">Orders &amp; Payments</a>
+        <a href="<%= lp('/customer-service') %>#delivery">Delivery &amp; Tracking</a>
+        <a href="<%= lp('/customer-service') %>#returns">Returns &amp; Damaged</a>
+        <a href="<%= lp('/contact') %>"><%= t('footer.contact') %></a>
       </div>
 
       <div class="svf__col">
         <div class="svf__col-num">03</div>
-        <div class="svf__col-head">Legal</div>
-        <a href="/terms-and-conditions">Terms &amp; Conditions</a>
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/cookies-policy">Cookies Policy</a>
-        <a href="/delivery">Delivery</a>
-        <a href="/shipping-policy">Shipping Policy</a>
+        <div class="svf__col-head"><%= t('footer.legal') %></div>
+        <a href="<%= lp('/terms-and-conditions') %>"><%= t('footer.terms') %></a>
+        <a href="<%= lp('/privacy-policy') %>"><%= t('footer.privacyPolicy') %></a>
+        <a href="<%= lp('/cookies-policy') %>"><%= t('footer.cookies') %></a>
+        <a href="<%= lp('/delivery') %>"><%= t('footer.delivery') %></a>
+        <a href="<%= lp('/shipping-policy') %>"><%= t('footer.shipping') %></a>
       </div>
 
       <div class="svf__col">
         <div class="svf__col-num">04</div>
-        <div class="svf__col-head">About</div>
-        <p class="svf__about-text">London's home for premium nicotine pouches. Trusted brands, clear advice, and hand delivery across London.</p>
+        <div class="svf__col-head"><%= t('footer.about') %></div>
+        <p class="svf__about-text"><%= t('footer.aboutText') %></p>
         <div class="svf__socials">
           <a href="<%= typeof storeSettings !== "undefined" && storeSettings?.instagramUrl ? storeSettings.instagramUrl : 'https://www.instagram.com/snusvillage.uk/' %>" class="svf__social" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i></a>
           <a href="https://www.facebook.com/profile.php?id=61574431891818" class="svf__social" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f"></i></a>
@@ -117,9 +117,9 @@
           <a href="https://www.snapchat.com/add/svg.village" class="svf__social" aria-label="Snapchat" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-snapchat"></i></a>
         </div>
         <div class="svf__badges">
-          <div class="svf__badge"><i class="fa-solid fa-truck-fast"></i> Hand Delivery in London</div>
-          <div class="svf__badge"><i class="fa-solid fa-lock"></i> Secure Checkout</div>
-          <div class="svf__badge"><i class="fa-solid fa-shield-halved"></i> Age Verified</div>
+          <div class="svf__badge"><i class="fa-solid fa-truck-fast"></i> <%= t('footer.hand') %></div>
+          <div class="svf__badge"><i class="fa-solid fa-lock"></i> <%= t('footer.secure') %></div>
+          <div class="svf__badge"><i class="fa-solid fa-shield-halved"></i> <%= t('footer.verified') %></div>
         </div>
       </div>
 

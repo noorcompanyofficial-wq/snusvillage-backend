@@ -1,0 +1,10 @@
+<%
+  const currentLang = typeof lang !== "undefined" ? lang : "en";
+  const bare = typeof localePath !== "undefined" ? localePath : (typeof currentPath !== "undefined" ? currentPath : "/");
+  const nextEn = (typeof lp === "function") ? bare.replace(/^\/ar/, "") || "/" : "/";
+  const cleanBare = String(bare || "/").replace(/^\/ar(?=\/|$)/, "") || "/";
+%>
+<nav class="sv-lang" aria-label="<%= typeof t === 'function' ? t('switcher.label') : 'Language' %>">
+  <a href="/lang/en?next=<%= encodeURIComponent(cleanBare) %>" class="<%= currentLang === 'en' ? 'is-active' : '' %>" hreflang="en">English</a>
+  <a href="/lang/ar?next=<%= encodeURIComponent(cleanBare === '/' ? '/ar' : '/ar' + cleanBare) %>" class="<%= currentLang === 'ar' ? 'is-active' : '' %>" hreflang="ar">العربية</a>
+</nav>
