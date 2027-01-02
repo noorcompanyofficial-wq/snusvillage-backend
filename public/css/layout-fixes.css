@@ -256,8 +256,9 @@ body > .cart {
 
 /* 7. One header size on laptop and desktop, with the logo fully inside the viewport. */
 @media (min-width: 901px) {
-  body,
-  main { padding-top: 118px !important; }
+  /* The fixed header is cleared by body padding. Main must not add a second offset. */
+  body { padding-top: 118px !important; }
+  main { padding-top: 0 !important; }
   .header .navbar,
   .navbar,
   .header .navbar .nav-container,
