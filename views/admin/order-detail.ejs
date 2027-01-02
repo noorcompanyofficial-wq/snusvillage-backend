@@ -94,8 +94,10 @@
         <div><div class="stat-lbl">City</div><strong><%= order.delivery?.city || "No city" %></strong></div>
         <div><div class="stat-lbl">Postcode</div><strong><%= order.delivery?.postcode || "No postcode" %></strong></div>
         <% if (isClickCollect) { %><div><div class="stat-lbl">Collection Branch</div><strong><%= order.fulfilment?.collectionBranch || "N/A" %></strong></div><% } %>
+        <% if (isClickCollect && order.fulfilment?.collectionDate) { %><div><div class="stat-lbl">Collection Date</div><strong><%= order.fulfilment.collectionDate %></strong></div><% } %>
+        <% if (order.delivery?.country) { %><div><div class="stat-lbl">Country</div><strong><%= order.delivery.country %></strong></div><% } %>
       </div>
-      <% if (order.fulfilment?.deliveryService === "postal") { %>
+      <% if (order.fulfilment?.deliveryService === "postal" || order.fulfilment?.deliveryService === "bahrain") { %>
         <form action="/admin/orders/<%= order._id %>/postal-dispatch" method="POST" style="margin-top:12px;">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <label>Royal Mail tracking number</label>

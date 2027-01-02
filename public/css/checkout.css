@@ -338,6 +338,15 @@ body {
   line-height: 1.5;
 }
 
+.checkout-field-hint {
+  margin: -4px 0 8px;
+  color: var(--ck-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#ukAddressFields[hidden],
+#bahrainAddressFields[hidden],
 .checkout-collect-notice[hidden],
 #clickCollectNotice[hidden],
 .checkout-delivery-service-options[hidden],

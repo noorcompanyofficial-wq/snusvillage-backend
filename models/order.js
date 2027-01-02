@@ -43,6 +43,17 @@ const orderSchema = new mongoose.Schema(
       address: String,
       city: String,
       postcode: String,
+      building: { type: String, default: "" },
+      road: { type: String, default: "" },
+      block: { type: String, default: "" },
+      area: { type: String, default: "" },
+    },
+
+    billing: {
+      country: { type: String, default: "" },
+      address: { type: String, default: "" },
+      city: { type: String, default: "" },
+      postcode: { type: String, default: "" },
     },
 
     fulfilment: {
@@ -53,7 +64,7 @@ const orderSchema = new mongoose.Schema(
       },
       deliveryService: {
         type: String,
-        enum: ["standard", "next_day", "collection", "hand_delivery", "postal"],
+        enum: ["standard", "next_day", "collection", "hand_delivery", "postal", "bahrain"],
         default: "standard",
       },
       deliveryServiceLabel: {
@@ -69,6 +80,10 @@ const orderSchema = new mongoose.Schema(
         default: "",
       },
       collectionAddress: {
+        type: String,
+        default: "",
+      },
+      collectionDate: {
         type: String,
         default: "",
       },
@@ -204,6 +219,8 @@ const orderSchema = new mongoose.Schema(
       method: { type: String, default: "" },
       sessionId: { type: String, default: "" },
       checkedAt: { type: Date, default: null },
+      verifiedFirstName: { type: String, default: "" },
+      verifiedLastName: { type: String, default: "" },
     },
 
     postal: {

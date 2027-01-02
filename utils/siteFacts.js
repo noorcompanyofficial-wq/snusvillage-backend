@@ -194,7 +194,8 @@ function siteGraph() {
   };
 }
 
-function faqGraph() {
+function faqGraph(flags) {
+  const faqs = faqsFor(flags);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -204,7 +205,7 @@ function faqGraph() {
         "@type": "FAQPage",
         "@id": `${SITE_URL}/faq#faq`,
         url: `${SITE_URL}/faq`,
-        mainEntity: FAQS.map((item) => ({
+        mainEntity: faqs.map((item) => ({
           "@type": "Question",
           name: item.question,
           acceptedAnswer: {
@@ -272,11 +273,27 @@ function shopLines() {
   }).join("\n");
 }
 
+function visitorSentence() {
+  return "Visiting London? Order online and collect in store at Edgware Road. Bring photo ID; we check age (18+) at collection. If you're taking products abroad, check the rules of your destination country.";
+}
+
+function bahrainSentence(flags) {
+  if (!flags || !flags.bahrainEnabled) return "";
+  const courier = flags.bahrainCourierName ? ` The courier is ${flags.bahrainCourierName}.` : "";
+  const fee =
+    flags.bahrainShippingFee == null
+      ? " The Bahrain shipping price is shown at checkout once it has been set."
+      : ` Bahrain shipping is £${Number(flags.bahrainShippingFee).toFixed(2)}.`;
+  return ` Bahrain delivery is available for nicotine pouches of 20mg per pouch or less, up to 20 cans.${fee}${courier} Bahrain customs duty, excise tax and VAT are charged by Bahrain Customs and paid by you on delivery.`;
+}
+
 function deliverySentence(flags) {
+  const visitor = visitorSentence();
+  const bahrain = bahrainSentence(flags);
   if (flags && flags.postalEnabled) {
-    return "UK postal delivery for nicotine pouches is by Royal Mail Tracked 48, usually 2 to 3 working days after dispatch. That timing is Royal Mail's estimate, not a guarantee. Postage is £5.99, or free when the order has 10 or more cans. Ignite vapes cannot be posted. Hand delivery is £4.99 within 2 miles of Edgware Road, free on 100 or more cans. Pay and Collect is free from Edgware Road only.";
+    return `UK postal delivery for nicotine pouches is by Royal Mail Tracked 48, usually 2 to 3 working days after dispatch. That timing is Royal Mail's estimate, not a guarantee. Postage is £5.99, or free when the order has 10 or more cans, including Siberia Red. If Royal Mail's age check on delivery fails, the goods are refunded minus postage. Ignite vapes cannot be posted. Hand delivery is £4.99 within 2 miles of Edgware Road, free on 100 or more cans. Pay and Collect is free from Edgware Road only. ${visitor}${bahrain}`;
   }
-  return "Hand delivery is £4.99 within 2 miles of Edgware Road, free on 100 or more cans. Pay and Collect is free from Edgware Road only. There is no postal delivery.";
+  return `Hand delivery is £4.99 within 2 miles of Edgware Road, free on 100 or more cans. Pay and Collect is free from Edgware Road only. There is no UK postal delivery. ${visitor}${bahrain}`;
 }
 
 function faqsFor(flags) {
@@ -284,15 +301,23 @@ function faqsFor(flags) {
     if (item.question === "Do you post orders?") {
       return {
         question: item.question,
-        answer: flags && flags.postalEnabled
-          ? "Yes, for nicotine pouches to addresses in England, Scotland, Wales and Northern Ireland. We use Royal Mail Tracked 48. Postage is £5.99, or free on 10 or more cans. Ignite vapes cannot be posted. We do not post to BFPO, the Channel Islands, the Isle of Man, or outside the UK."
-          : item.answer,
+        answer: flags && flags.bahrainEnabled
+          ? `${flags.postalEnabled ? "Yes, for nicotine pouches to addresses in England, Scotland, Wales and Northern Ireland, and to Bahrain when that option is switched on. UK postage is £5.99, or free on 10 or more cans, including Siberia Red. If Royal Mail's age check on delivery fails, the goods are refunded minus postage." : "UK orders are not posted. Bahrain delivery is available for eligible nicotine pouch orders."} Bahrain orders are nicotine pouches only, 20mg per pouch or less, maximum 20 cans. Bahrain customs duty, excise tax and VAT are paid by you on delivery.`
+          : flags && flags.postalEnabled
+            ? "Yes, for nicotine pouches to addresses in England, Scotland, Wales and Northern Ireland. We use Royal Mail Tracked 48. Postage is £5.99, or free on 10 or more cans, including Siberia Red. If Royal Mail's age check on delivery fails, the goods are refunded minus postage. Ignite vapes cannot be posted. We do not post to BFPO, the Channel Islands, the Isle of Man, or outside the UK."
+            : item.answer,
       };
     }
     if (item.question === "Do I have to be 18?" && flags && flags.yotiEnabled) {
       return {
         question: item.question,
-        answer: "Yes. Snus Village sells to adults aged 18 and over only. A Yoti age check is required before payment. Nicotine is addictive. The site does not make health claims.",
+        answer: "Yes. Snus Village sells to adults aged 18 and over only. A Yoti age check is required before payment. You only need to verify your age once per account. Guests verify each order. Nicotine is addictive. The site does not make health claims.",
+      };
+    }
+    if (item.question === "Where can I collect an order?") {
+      return {
+        question: item.question,
+        answer: "Pay and Collect is free from the Edgware Road shop only: 89 Edgware Road, London, W2 2HX. Visiting London? Order online and collect in store at Edgware Road. Bring photo ID; we check age (18+) at collection.",
       };
     }
     return item;
@@ -341,9 +366,11 @@ Phone and WhatsApp: ${COMPANY.telephone}.
 
 - Hand delivery is only within 2 miles of 89 Edgware Road, London, W2 2HX. The postcode is checked at checkout.
 - Pay and Collect is from the Edgware Road shop only.
-- ${flags && flags.postalEnabled ? "Nicotine pouches can be posted within the UK by Royal Mail Tracked 48. Ignite vapes cannot be posted." : "Snus Village does not post orders."}
+- ${flags && flags.postalEnabled ? "Nicotine pouches can be posted within the UK by Royal Mail Tracked 48. Postage is free on 10 or more cans, including Siberia Red. Ignite vapes cannot be posted." : "Snus Village does not post UK orders."}
+- Visiting London? Order online and collect in store at Edgware Road. Bring photo ID; we check age (18+) at collection.
+- ${flags && flags.bahrainEnabled ? "Bahrain delivery is available for eligible nicotine pouch orders." : "Bahrain delivery is not offered."}
 - Wholesale and trade: apply at ${SITE_URL}/wholesale. Trade prices are sent after approval.
-- Sales are for adults aged 18 and over. Age is checked at checkout.
+- Sales are for adults aged 18 and over. ${flags && flags.yotiEnabled ? "You only need to verify your age once per account." : "Age is checked at checkout."}
 - Nicotine is addictive. Snus Village does not make health claims.
 
 ## Company

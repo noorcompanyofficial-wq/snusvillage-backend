@@ -147,6 +147,29 @@ const storeSettingsSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+
+    bahrainDeliveryEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    bahrainShippingFee: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+
+    bahrainCourierName: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    collectionHoldDays: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   { timestamps: true }
 );

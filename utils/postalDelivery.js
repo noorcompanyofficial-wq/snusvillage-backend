@@ -1,4 +1,4 @@
-const { standardCans } = require("./mixAndMatch");
+const { totalCans } = require("./mixAndMatch");
 const { POSTAL_FEE, POSTAL_FREE_CANS } = require("./deliveryFlags");
 
 const UK_NATIONS = new Set(["England", "Scotland", "Wales", "Northern Ireland"]);
@@ -20,7 +20,8 @@ function cartHasIgnite(cart) {
 }
 
 function postalFeeFor(cart) {
-  return standardCans(cart) >= POSTAL_FREE_CANS ? 0 : POSTAL_FEE;
+  // Every pouch can counts, including Siberia Red. Bundle pricing is separate.
+  return totalCans(cart) >= POSTAL_FREE_CANS ? 0 : POSTAL_FEE;
 }
 
 function normalisePostcode(postcode) {

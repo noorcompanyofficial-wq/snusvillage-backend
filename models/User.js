@@ -39,6 +39,9 @@ const userSchema = new mongoose.Schema({
     method: { type: String, default: "" },
     sessionId: { type: String, default: "" },
     checkedAt: { type: Date, default: null },
+    verifiedFirstName: { type: String, default: "" },
+    verifiedLastName: { type: String, default: "" },
+    revokedAt: { type: Date, default: null },
   },
 
   // DIDIT KYC

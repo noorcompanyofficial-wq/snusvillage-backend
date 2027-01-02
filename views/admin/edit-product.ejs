@@ -45,6 +45,7 @@
           </select>
         </div>
         <div class="fld"><label>Nicotine</label><input type="text" name="nicotine" value="<%= product.nicotine || '' %>"></div>
+        <div class="fld"><label>Mg per pouch</label><input type="number" name="mgPerPouch" min="0" step="0.1" value="<%= product.mgPerPouch == null ? '' : product.mgPerPouch %>" placeholder="Leave blank if unknown"></div>
         <div class="fld"><label>Pouches Per Can</label><input type="number" name="pouchesPerCan" min="0" step="1" value="<%= product.pouchesPerCan || 20 %>"></div>
       </div>
       <div class="fld fspan"><label>Description</label><textarea name="description" rows="4" required><%= product.description || '' %></textarea></div>

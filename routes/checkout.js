@@ -8,12 +8,28 @@ const Product = require("../models/Products");
 const DiscountCode = require("../models/DiscountCode");
 const { calculateDiscountForCart, recordPromoRedemption } = require("../utils/cartDiscount");
 const { VALY50_CODE, discountIdentityFromRequest } = require("../utils/valy50");
-const { mixAndMatchFor, MIX_AND_MATCH_TIERS, standardCans } = require("../utils/mixAndMatch");
+const { mixAndMatchFor, MIX_AND_MATCH_TIERS, totalCans } = require("../utils/mixAndMatch");
 const { deliveryFlags } = require("../utils/deliveryFlags");
 const { cartHasIgnite, postalFeeFor, checkPostalAddress, IGNITE_MESSAGE, POSTAL_LABEL } = require("../utils/postalDelivery");
 const {
+  bahrainCartProblem,
+  bahrainCartEligible,
+  isBahrainPhone,
+  isInternationalPhone,
+  bahrainAddressFromBody,
+  bahrainAddressOk,
+  formatBahrainAddress,
+  CUSTOMS_NOTICE,
+  FEE_UNSET_MESSAGE,
+  YOTI_REQUIRED_MESSAGE,
+  PHONE_MESSAGE,
+  ADDRESS_MESSAGE,
+  BAHRAIN_COUNTRY,
+} = require("../utils/bahrainDelivery");
+const {
   yotiConfigured,
   passStillValid,
+  namesMatch,
   createYotiSession,
   getYotiResult,
   hostedUrl,
@@ -116,13 +132,16 @@ function getParcel2GoCheckoutLabel() {
   return process.env.PARCEL2GO_CHECKOUT_LABEL || "Evri ParcelShop Delivery (via Parcel2Go)";
 }
 
-function getDeliveryServiceLabel(fulfilmentMethod, deliveryService) {
+function getDeliveryServiceLabel(fulfilmentMethod, deliveryService, courierName = "") {
   if (fulfilmentMethod === "click_collect") return "Pay and Collect — Edgware Road";
+  if (deliveryService === "bahrain") {
+    return courierName ? `Bahrain delivery — ${courierName}` : "Bahrain delivery";
+  }
   if (deliveryService === "postal") return POSTAL_LABEL;
   return HAND_DELIVERY_LABEL;
 }
 
-function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryService = "standard") {
+function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryService = "standard", bahrainFee = null) {
   const subtotal = cart.items.reduce((sum, item) => {
     const price = item.priceAtTime || item.product?.price || 0;
     return sum + price * item.quantity;
@@ -137,6 +156,8 @@ function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryServic
   if (fulfilmentMethod !== "click_collect") {
     if (deliveryService === "postal") {
       shipping = postalFeeFor(cart);
+    } else if (deliveryService === "bahrain") {
+      shipping = Number.isFinite(Number(bahrainFee)) ? Number(bahrainFee) : 0;
     } else {
       // Hand Delivery: £4.99 for any order size, free when the cart holds 100+ cans.
       shipping = handDeliveryFeeFor(totalCansInCart(cart));
@@ -156,9 +177,9 @@ function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryServic
   };
 }
 
-async function calculateCheckoutTotals(req, cart, fulfilmentMethod = "delivery", deliveryService = "standard") {
+async function calculateCheckoutTotals(req, cart, fulfilmentMethod = "delivery", deliveryService = "standard", bahrainFee = null) {
   const { subtotal, shipping, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
-    calculateCartTotals(cart, fulfilmentMethod, deliveryService);
+    calculateCartTotals(cart, fulfilmentMethod, deliveryService, bahrainFee);
   const discountResult = await calculateDiscountForCart(
     cart,
     req.session.checkoutDiscountCode,
@@ -549,14 +570,27 @@ function isCheckoutEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 120;
 }
 
-async function currentAgeCheck(req) {
-  if (passStillValid(req.session?.yotiAgeCheck)) return req.session.yotiAgeCheck;
+async function currentAgeCheck(req, names = {}) {
   const userId = getUserId(req);
-  if (!userId) return null;
-  const user = await User.findById(userId).select("yotiAgeCheck").lean();
-  if (passStillValid(user?.yotiAgeCheck)) {
-    req.session.yotiAgeCheck = user.yotiAgeCheck;
-    return user.yotiAgeCheck;
+  if (userId) {
+    const user = await User.findById(userId).select("yotiAgeCheck").lean();
+    if (passStillValid(user?.yotiAgeCheck)) {
+      const record = user.yotiAgeCheck;
+      const checkingName = Boolean(names.firstName || names.lastName);
+      if (
+        !checkingName ||
+        namesMatch(record.verifiedFirstName, record.verifiedLastName, names.firstName, names.lastName)
+      ) {
+        req.session.yotiAgeCheck = record;
+        return record;
+      }
+      return { ...record, nameMismatch: true };
+    }
+  }
+
+  // Guests verify each order. A session pass is only reused for the current checkout.
+  if (!userId && passStillValid(req.session?.yotiAgeCheck) && req.session?.yotiGuestCheckout) {
+    return req.session.yotiAgeCheck;
   }
   return null;
 }
@@ -578,6 +612,9 @@ async function prepareOrder(req) {
   requireCheckoutField(req.body.phone, "Please enter your phone number.");
   if (!isCheckoutEmail(req.body.email.trim())) {
     throw new CheckoutError("Please enter a valid email address.");
+  }
+  if (!isInternationalPhone(req.body.phone)) {
+    throw new CheckoutError("Please enter a phone number, including the country code.");
   }
 
   for (const item of cart.items) {
@@ -601,9 +638,11 @@ async function prepareOrder(req) {
 
   const settings = await getCheckoutStoreSettings();
   const flags = deliveryFlags(settings);
-  const wantsPostal = !isClickCollect && req.body.deliveryService === "postal";
+  const country = String(req.body.country || "United Kingdom").trim();
+  const wantsBahrain = !isClickCollect && flags.bahrainEnabled && country === BAHRAIN_COUNTRY;
+  const wantsPostal = !isClickCollect && !wantsBahrain && req.body.deliveryService === "postal";
 
-  if (!isClickCollect && !wantsPostal && !["standard", "hand_delivery"].includes(req.body.deliveryService)) {
+  if (!isClickCollect && !wantsPostal && !wantsBahrain && !["standard", "hand_delivery"].includes(req.body.deliveryService)) {
     throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
   }
 
@@ -616,36 +655,64 @@ async function prepareOrder(req) {
     }
   }
 
-  const deliveryService = isClickCollect ? "standard" : wantsPostal ? "postal" : "hand_delivery";
+  if (wantsBahrain) {
+    if (!flags.postalEnabled && !flags.bahrainEnabled) {
+      throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
+    }
+    const cartProblem = bahrainCartProblem(cart);
+    if (cartProblem) throw new CheckoutError(cartProblem);
+    if (flags.bahrainShippingFee == null) throw new CheckoutError(FEE_UNSET_MESSAGE);
+    if (!flags.yotiEnabled || !yotiConfigured()) throw new CheckoutError(YOTI_REQUIRED_MESSAGE);
+    if (!isBahrainPhone(req.body.phone)) throw new CheckoutError(PHONE_MESSAGE);
+  }
+
+  if (!flags.bahrainEnabled && country && country !== "United Kingdom") {
+    throw new CheckoutError("Please choose a United Kingdom delivery address, or Pay and Collect at Edgware Road.");
+  }
+
+  const deliveryService = isClickCollect ? "standard" : wantsBahrain ? "bahrain" : wantsPostal ? "postal" : "hand_delivery";
   const { subtotal, shipping, discountAmount, total, discountResult, loyalty } =
-    await calculateCheckoutTotals(req, cart, fulfilmentMethod, deliveryService);
+    await calculateCheckoutTotals(req, cart, fulfilmentMethod, deliveryService, flags.bahrainShippingFee);
 
   if (!discountResult.ok) {
     throw new CheckoutError(discountResult.message);
   }
 
-  if (flags.yotiEnabled) {
-    const ageRecord = await currentAgeCheck(req);
+  const needsYoti = flags.yotiEnabled || wantsBahrain;
+  if (needsYoti) {
+    const ageRecord = await currentAgeCheck(req, {
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
+    });
+    if (ageRecord?.nameMismatch) {
+      throw new CheckoutError("The name on this order does not match the name on your saved age check. Please complete a new Yoti age check.");
+    }
     if (!passStillValid(ageRecord)) {
       throw new CheckoutError("Please complete the Yoti age check before payment.");
     }
     req.ageCheckRecord = ageRecord;
   }
 
+  let bahrainAddress = null;
   if (!isClickCollect) {
-    requireCheckoutField(req.body.address, "Please enter your delivery address.");
-    requireCheckoutField(req.body.city, "Please enter your delivery city.");
-    requireCheckoutField(req.body.postcode, "Please enter your delivery postcode.");
-
-    if (wantsPostal) {
-      const postalCheck = await checkPostalAddress(req.body.postcode);
-      if (!postalCheck.ok) throw new CheckoutError(postalCheck.message);
+    if (wantsBahrain) {
+      bahrainAddress = bahrainAddressFromBody(req.body);
+      if (!bahrainAddressOk(bahrainAddress)) throw new CheckoutError(ADDRESS_MESSAGE);
     } else {
-      const handCheck = await checkHandDelivery(req.body.postcode);
-      if (!handCheck.ok) {
-        throw new CheckoutError(
-          handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
-        );
+      requireCheckoutField(req.body.address, "Please enter your delivery address.");
+      requireCheckoutField(req.body.city, "Please enter your delivery city.");
+      requireCheckoutField(req.body.postcode, "Please enter your delivery postcode.");
+
+      if (wantsPostal) {
+        const postalCheck = await checkPostalAddress(req.body.postcode);
+        if (!postalCheck.ok) throw new CheckoutError(postalCheck.message);
+      } else {
+        const handCheck = await checkHandDelivery(req.body.postcode);
+        if (!handCheck.ok) {
+          throw new CheckoutError(
+            handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
+          );
+        }
       }
     }
   }
@@ -675,24 +742,43 @@ async function prepareOrder(req) {
       phone: String(req.body.phone).trim(),
     },
     delivery: {
-      country: "United Kingdom",
+      country: isClickCollect ? "United Kingdom" : wantsBahrain ? BAHRAIN_COUNTRY : "United Kingdom",
       address: isClickCollect
         ? (settings.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX")
-        : String(req.body.address).trim(),
-      city: isClickCollect ? (settings.clickCollectCity || "London") : String(req.body.city).trim(),
+        : wantsBahrain
+          ? formatBahrainAddress(bahrainAddress)
+          : String(req.body.address).trim(),
+      city: isClickCollect
+        ? (settings.clickCollectCity || "London")
+        : wantsBahrain
+          ? bahrainAddress.area
+          : String(req.body.city).trim(),
       postcode: isClickCollect
         ? (settings.clickCollectPostcode || "W2 2HX")
-        : String(req.body.postcode).trim(),
+        : wantsBahrain
+          ? bahrainAddress.postcode
+          : String(req.body.postcode).trim(),
+      building: wantsBahrain ? bahrainAddress.building : "",
+      road: wantsBahrain ? bahrainAddress.road : "",
+      block: wantsBahrain ? bahrainAddress.block : "",
+      area: wantsBahrain ? bahrainAddress.area : "",
+    },
+    billing: {
+      country: String(req.body.billingCountry || "").trim(),
+      address: String(req.body.billingAddress || "").trim(),
+      city: String(req.body.billingCity || "").trim(),
+      postcode: String(req.body.billingPostcode || "").trim(),
     },
     fulfilment: {
       method: fulfilmentMethod,
       deliveryService: isClickCollect ? "collection" : deliveryService,
-      deliveryServiceLabel: getDeliveryServiceLabel(fulfilmentMethod, deliveryService),
+      deliveryServiceLabel: getDeliveryServiceLabel(fulfilmentMethod, deliveryService, flags.bahrainCourierName),
       deliveryCutoff: "",
       collectionBranch: isClickCollect ? "Edgware Road" : "",
       collectionAddress: isClickCollect
         ? (settings.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX")
         : "",
+      collectionDate: isClickCollect ? String(req.body.collectionDate || "").trim() : "",
     },
     items: orderItems,
     subtotal,
@@ -709,9 +795,11 @@ async function prepareOrder(req) {
           method: req.ageCheckRecord.method || "",
           sessionId: req.ageCheckRecord.sessionId || "",
           checkedAt: req.ageCheckRecord.checkedAt || null,
+          verifiedFirstName: req.ageCheckRecord.verifiedFirstName || "",
+          verifiedLastName: req.ageCheckRecord.verifiedLastName || "",
         }
       : undefined,
-    postal: wantsPostal ? { status: "awaiting_dispatch" } : undefined,
+    postal: wantsPostal || wantsBahrain ? { status: "awaiting_dispatch" } : undefined,
     loyalty: {
       pointsRedeemed: loyalty ? loyalty.pointsUsed : 0,
       pointsDiscount: loyalty ? loyalty.pointsDiscount : 0,
@@ -735,6 +823,10 @@ async function prepareOrder(req) {
 
   if (req.session) {
     req.session.loyaltyPounds = 0;
+    if (!getUserId(req)) {
+      req.session.yotiAgeCheck = null;
+      req.session.yotiGuestCheckout = false;
+    }
   }
 
   return order;
@@ -752,7 +844,7 @@ router.get("/", async (req, res, next) => {
 
     const settings = await getCheckoutStoreSettings();
     const flags = deliveryFlags(settings);
-    const ageCheck = flags.yotiEnabled ? await currentAgeCheck(req) : null;
+    const ageCheck = flags.yotiEnabled || flags.bahrainEnabled ? await currentAgeCheck(req) : null;
     const { subtotal, shipping, discountAmount, mixAndMatch, total, discountResult, loyalty, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
       await calculateCheckoutTotals(req, cart, "delivery");
 
@@ -786,10 +878,20 @@ router.get("/", async (req, res, next) => {
       postalAvailable: flags.postalEnabled && !cartHasIgnite(cart),
       igniteBlocksPostal: flags.postalEnabled && cartHasIgnite(cart),
       postalFee: postalFeeFor(cart),
-      standardCanCount: standardCans(cart),
+      pouchCanCount: totalCans(cart),
+      bahrainEnabled: flags.bahrainEnabled,
+      bahrainAvailable: flags.bahrainEnabled && bahrainCartEligible(cart) && flags.bahrainShippingFee != null,
+      bahrainCartProblem: flags.bahrainEnabled ? bahrainCartProblem(cart) : "",
+      bahrainFee: flags.bahrainShippingFee,
+      bahrainCourierName: flags.bahrainCourierName,
+      bahrainFeeUnset: flags.bahrainEnabled && flags.bahrainShippingFee == null,
+      customsNotice: CUSTOMS_NOTICE,
+      collectionHoldDays: flags.collectionHoldDays,
       yotiEnabled: flags.yotiEnabled,
       yotiConfigured: yotiConfigured(),
-      yotiPassed: Boolean(ageCheck),
+      yotiPassed: Boolean(ageCheck && !ageCheck.nameMismatch),
+      yotiNameMismatch: Boolean(ageCheck?.nameMismatch),
+      loggedIn: Boolean(getUserId(req)),
     });
   } catch (error) {
     next(error);
@@ -933,8 +1035,11 @@ router.post("/express/create-order", async (req, res) => {
 
     const expressSettings = await getCheckoutStoreSettings();
     if (deliveryFlags(expressSettings).yotiEnabled) {
-      const ageRecord = await currentAgeCheck(req);
-      if (!passStillValid(ageRecord)) {
+      const ageRecord = await currentAgeCheck(req, {
+        firstName: customer.firstName,
+        lastName: customer.lastName,
+      });
+      if (ageRecord?.nameMismatch || !passStillValid(ageRecord)) {
         throw new CheckoutError("Please complete the Yoti age check before payment.");
       }
     }
@@ -1092,12 +1197,18 @@ router.post("/yoti/start", async (req, res) => {
       return res.redirect("/checkout");
     }
     const base = `${req.protocol}://${req.get("host")}`;
+    const bahrainOrder = String(req.body.country || req.session?.checkoutCountry || "") === "Bahrain";
     const session = await createYotiSession({
       callbackUrl: `${base}/checkout/yoti/return`,
       cancelUrl: `${base}/checkout`,
       referenceId: String(req.session?.cartId || "checkout").slice(0, 40),
+      issuingCountry: bahrainOrder ? "" : "GBR",
     });
     req.session.yotiPendingSessionId = session.id;
+    req.session.yotiPendingName = {
+      firstName: String(req.body.firstName || "").trim(),
+      lastName: String(req.body.lastName || "").trim(),
+    };
     return res.redirect(hostedUrl(session.id));
   } catch (error) {
     console.log("Yoti start error:", error.message);
@@ -1114,10 +1225,11 @@ router.get("/yoti/return", async (req, res) => {
       return res.redirect("/checkout");
     }
     const result = await getYotiResult(sessionId);
-    const record = resultRecord(result);
+    const record = resultRecord(result, req.session?.yotiPendingName || {});
     req.session.yotiAgeCheck = record;
+    req.session.yotiGuestCheckout = !getUserId(req);
     const userId = getUserId(req);
-    if (userId) {
+    if (userId && record.status === "pass") {
       await User.findByIdAndUpdate(userId, { yotiAgeCheck: record });
     }
     if (record.status !== "pass") {
