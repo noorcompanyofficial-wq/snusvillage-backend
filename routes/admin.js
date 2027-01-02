@@ -1760,6 +1760,9 @@ router.post("/settings", isAdmin, requireAdminRole(PERMISSIONS.website), async (
       promoPopupButtonLink: String(req.body.promoPopupButtonLink || "").trim() || "/shop",
       abandonedCheckoutReminderEnabled: reminderEnabled,
       abandonedCheckoutReminderEnabledAt: reminderEnabledAt,
+      postalDeliveryEnabled: req.body.postalDeliveryEnabled === "on",
+      yotiAgeCheckEnabled: req.body.yotiAgeCheckEnabled === "on",
+      postalDispatchCutoff: String(req.body.postalDispatchCutoff || "").trim(),
     };
 
     const saved = await StoreSettings.findOneAndUpdate(
@@ -2026,6 +2029,10 @@ router.get("/orders", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req,
 
     if (["delivery", "click_collect"].includes(fulfilmentMethod)) {
       filter["fulfilment.method"] = fulfilmentMethod;
+    }
+
+    if (fulfilmentMethod === "postal") {
+      filter["fulfilment.deliveryService"] = "postal";
     }
 
     if (["not_sent", "sent", "failed"].includes(royalMailStatus)) {
@@ -3928,6 +3935,36 @@ router.post("/orders/:id/admin-update", isAdmin, requireAdminRole(PERMISSIONS.or
   }
 });
 
+
+router.post("/orders/:id/postal-dispatch", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order || order.fulfilment?.deliveryService !== "postal") {
+      req.flash("error", "That order is not a postal order.");
+      return res.redirect("/admin/orders?fulfilmentMethod=postal");
+    }
+    const trackingNumber = String(req.body.trackingNumber || "").trim();
+    if (!trackingNumber) {
+      req.flash("error", "Enter the Royal Mail tracking number.");
+      return res.redirect(`/admin/orders/${order._id}`);
+    }
+    order.postal = order.postal || {};
+    order.postal.trackingNumber = trackingNumber;
+    order.postal.status = "dispatched";
+    order.postal.dispatchedAt = new Date();
+    order.orderStatus = "shipped";
+    const { sendPostalDispatchEmail } = require("../utils/orderEmails");
+    const emailResult = await sendPostalDispatchEmail(order);
+    if (emailResult.ok) order.postal.dispatchEmailSentAt = new Date();
+    await order.save();
+    req.flash("success", emailResult.ok ? "Postal order marked dispatched and the customer was emailed." : "Postal order marked dispatched. The dispatch email was not sent.");
+    return res.redirect(`/admin/orders/${order._id}`);
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Unable to dispatch that postal order.");
+    return res.redirect("/admin/orders?fulfilmentMethod=postal");
+  }
+});
 
 router.get("/orders/:id", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req, res) => {
   try {

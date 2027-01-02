@@ -64,6 +64,9 @@ const defaultStoreSettings = {
   promoPopupButtonLink: "/shop",
   abandonedCheckoutReminderEnabled: false,
   abandonedCheckoutReminderEnabledAt: null,
+  postalDeliveryEnabled: false,
+  yotiAgeCheckEnabled: false,
+  postalDispatchCutoff: "",
 };
 
 let cachedStoreSettings = defaultStoreSettings;
@@ -239,12 +242,16 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
-app.get("/llms.txt", (req, res) => {
-  res.type("text/plain; charset=utf-8").send(llmsText());
+app.get("/llms.txt", async (req, res) => {
+  const { deliveryFlags } = require("./utils/deliveryFlags");
+  const flags = deliveryFlags(await getCachedStoreSettings());
+  res.type("text/plain; charset=utf-8").send(llmsText(flags));
 });
 
-app.get("/llms-full.txt", (req, res) => {
-  res.type("text/plain; charset=utf-8").send(llmsFullText());
+app.get("/llms-full.txt", async (req, res) => {
+  const { deliveryFlags } = require("./utils/deliveryFlags");
+  const flags = deliveryFlags(await getCachedStoreSettings());
+  res.type("text/plain; charset=utf-8").send(llmsFullText(flags));
 });
 
 app.get("/sitemap.xml", async (req, res) => {
@@ -552,6 +559,8 @@ app.use(async (req, res, next) => {
   res.locals.optimiseImageUrl = optimiseImageUrl;
   res.locals.relTime = relTime;
   res.locals.storeSettings = storeSettings;
+  res.locals.deliveryFlags = require("./utils/deliveryFlags").deliveryFlags(storeSettings);
+  req.app.locals.postalEnabled = res.locals.deliveryFlags.postalEnabled;
   res.locals.hasPublishedArticles = hasPublishedArticles();
   res.locals.welcomeDiscount = welcomeDiscount;
   res.locals.brandOrder = BRAND_ORDER;

@@ -77,6 +77,15 @@
   </div>
 
   <div class="sec">
+    <div class="sec-head"><h2>Postal delivery and Yoti</h2><span style="font-size:11px;color:var(--mu);">Both stay off until the matching environment switch is also on</span></div>
+    <div class="sec-body">
+      <div class="toggle-wrap"><div class="toggle-info"><strong>UK postal delivery</strong><span>Needs POSTAL_DELIVERY_ENABLED=true as well. Pouches only, Royal Mail Tracked 48.</span></div><label class="toggle"><input type="checkbox" name="postalDeliveryEnabled" <%= s.postalDeliveryEnabled ? "checked" : "" %>><span class="tslider"></span></label></div>
+      <div class="toggle-wrap"><div class="toggle-info"><strong>Yoti age check</strong><span>Needs YOTI_AGE_CHECK_ENABLED=true as well. Required before payment on every online order.</span></div><label class="toggle"><input type="checkbox" name="yotiAgeCheckEnabled" <%= s.yotiAgeCheckEnabled ? "checked" : "" %>><span class="tslider"></span></label></div>
+      <div class="fld fspan" style="margin-top:14px;"><label>Postal dispatch cut-off (not set)</label><input name="postalDispatchCutoff" value="<%= s.postalDispatchCutoff || "" %>" placeholder="Leave blank until the owner confirms a cut-off"></div>
+    </div>
+  </div>
+
+  <div class="sec">
     <div class="sec-head"><h2>Maintenance Mode</h2><span style="font-size:11px;color:var(--mu);">Emergency website notice</span></div>
     <div class="sec-body">
       <div class="toggle-wrap"><div class="toggle-info"><strong>Maintenance Mode Enabled</strong><span>Takes the storefront offline for customers</span></div><label class="toggle"><input type="checkbox" name="maintenanceMode" <%= s.maintenanceMode ? "checked" : "" %>><span class="tslider"></span></label></div>

@@ -272,14 +272,41 @@ function shopLines() {
   }).join("\n");
 }
 
-function llmsText() {
+function deliverySentence(flags) {
+  if (flags && flags.postalEnabled) {
+    return "UK postal delivery for nicotine pouches is by Royal Mail Tracked 48, usually 2 to 3 working days after dispatch. That timing is Royal Mail's estimate, not a guarantee. Postage is £5.99, or free when the order has 10 or more cans. Ignite vapes cannot be posted. Hand delivery is £4.99 within 2 miles of Edgware Road, free on 100 or more cans. Pay and Collect is free from Edgware Road only.";
+  }
+  return "Hand delivery is £4.99 within 2 miles of Edgware Road, free on 100 or more cans. Pay and Collect is free from Edgware Road only. There is no postal delivery.";
+}
+
+function faqsFor(flags) {
+  return FAQS.map((item) => {
+    if (item.question === "Do you post orders?") {
+      return {
+        question: item.question,
+        answer: flags && flags.postalEnabled
+          ? "Yes, for nicotine pouches to addresses in England, Scotland, Wales and Northern Ireland. We use Royal Mail Tracked 48. Postage is £5.99, or free on 10 or more cans. Ignite vapes cannot be posted. We do not post to BFPO, the Channel Islands, the Isle of Man, or outside the UK."
+          : item.answer,
+      };
+    }
+    if (item.question === "Do I have to be 18?" && flags && flags.yotiEnabled) {
+      return {
+        question: item.question,
+        answer: "Yes. Snus Village sells to adults aged 18 and over only. A Yoti age check is required before payment. Nicotine is addictive. The site does not make health claims.",
+      };
+    }
+    return item;
+  });
+}
+
+function llmsText(flags) {
   return `Snus Village is a specialist tobacco-free nicotine pouch store in London, the official London home of White Fox and Siberia. It sells genuine products only, to adults aged 18 and over. It stocks about 13 pouch brands.
 
 Shops: Edgware Road at 89 Edgware Road, London, W2 2HX, open 10:00am to 1:30am daily; Oxford Street, open 9:30am to 11:45pm daily; Camden Town; Angel in Islington; Soho.
 
 Standard cans are £5, or 2 for £9, 3 for £12 and 5 for £20 (also 10 for £38, 50 for £180 and 100 for £350). Siberia Red is £7.99 and is outside those bundles. Ignite P15 kits are £5.99 and Ignite P45 kits are £7.99. Ignite P15 pods are £3.99 and Ignite P45 pods are £4.99. Ignite items are outside the can bundles.
 
-Hand delivery is £4.99 within 2 miles of Edgware Road, free on 100 or more cans. Pay and Collect is free from Edgware Road only. There is no postal delivery. Trade buyers apply at ${SITE_URL}/wholesale. Nicotine is addictive. This site makes no health claims.
+${deliverySentence(flags)} Trade buyers apply at ${SITE_URL}/wholesale. Nicotine is addictive. This site makes no health claims.
 
 Operated by ${COMPANY.legalName}, company ${COMPANY.companyNumber}, registered office ${COMPANY.registeredOffice}.
 
@@ -289,10 +316,10 @@ FAQ: ${SITE_URL}/faq
 `;
 }
 
-function llmsFullText() {
+function llmsFullText(flags) {
   return `# Snus Village
 
-${llmsText()}
+${llmsText(flags)}
 ## Shops
 
 ${shopLines()}
@@ -314,7 +341,7 @@ Phone and WhatsApp: ${COMPANY.telephone}.
 
 - Hand delivery is only within 2 miles of 89 Edgware Road, London, W2 2HX. The postcode is checked at checkout.
 - Pay and Collect is from the Edgware Road shop only.
-- Snus Village does not post orders.
+- ${flags && flags.postalEnabled ? "Nicotine pouches can be posted within the UK by Royal Mail Tracked 48. Ignite vapes cannot be posted." : "Snus Village does not post orders."}
 - Wholesale and trade: apply at ${SITE_URL}/wholesale. Trade prices are sent after approval.
 - Sales are for adults aged 18 and over. Age is checked at checkout.
 - Nicotine is addictive. Snus Village does not make health claims.
@@ -350,6 +377,7 @@ module.exports = {
   SOCIALS,
   SHOPS,
   FAQS,
+  faqsFor,
   siteGraph,
   faqGraph,
   aboutGraph,

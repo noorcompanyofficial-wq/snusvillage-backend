@@ -53,7 +53,7 @@ const orderSchema = new mongoose.Schema(
       },
       deliveryService: {
         type: String,
-        enum: ["standard", "next_day", "collection", "hand_delivery"],
+        enum: ["standard", "next_day", "collection", "hand_delivery", "postal"],
         default: "standard",
       },
       deliveryServiceLabel: {
@@ -197,6 +197,20 @@ const orderSchema = new mongoose.Schema(
     adminNotes: {
       type: String,
       default: "",
+    },
+
+    ageCheck: {
+      status: { type: String, default: "" },
+      method: { type: String, default: "" },
+      sessionId: { type: String, default: "" },
+      checkedAt: { type: Date, default: null },
+    },
+
+    postal: {
+      status: { type: String, default: "" },
+      trackingNumber: { type: String, default: "" },
+      dispatchedAt: { type: Date, default: null },
+      dispatchEmailSentAt: { type: Date, default: null },
     },
 
     fulfilmentChecklist: {

@@ -95,6 +95,15 @@
         <div><div class="stat-lbl">Postcode</div><strong><%= order.delivery?.postcode || "No postcode" %></strong></div>
         <% if (isClickCollect) { %><div><div class="stat-lbl">Collection Branch</div><strong><%= order.fulfilment?.collectionBranch || "N/A" %></strong></div><% } %>
       </div>
+      <% if (order.fulfilment?.deliveryService === "postal") { %>
+        <form action="/admin/orders/<%= order._id %>/postal-dispatch" method="POST" style="margin-top:12px;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Royal Mail tracking number</label>
+          <input name="trackingNumber" value="<%= order.postal?.trackingNumber || "" %>" required>
+          <p>Dispatch status: <%= order.postal?.status || "awaiting_dispatch" %></p>
+          <button type="submit" class="btn btn-sm btn-blue">Mark dispatched and email tracking</button>
+        </form>
+      <% } %>
     </div>
 
     <div class="sec">
