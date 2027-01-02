@@ -29,6 +29,13 @@ const productSchema = new mongoose.Schema(
       require: true,
     },
 
+    // Confirmed milligrams of nicotine per pouch. Leave empty when unknown.
+    mgPerPouch: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+
     caffeine: {
       type: String,
       default: "",

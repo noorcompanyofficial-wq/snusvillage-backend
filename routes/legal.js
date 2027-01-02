@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { faqsFor, faqGraph } = require("../utils/siteFacts");
 const { deliveryFlags } = require("../utils/deliveryFlags");
+const { rewriteLegalValue, shippingPolicyFor, deliveryPage } = require("../utils/legalCopy");
 const StoreSettings = require("../models/StoreSettings");
 
 async function currentFlags() {
@@ -12,23 +13,7 @@ async function currentFlags() {
 }
 
 function rewriteAgeCopy(value, flags) {
-  const ageLine = flags.yotiEnabled
-    ? "A Yoti age check is required before payment."
-    : "Customers confirm they are 18 or over at checkout. We may ask for ID at handover or collection.";
-  if (typeof value === "string") {
-    return value
-      .replace(/Didit/g, flags.yotiEnabled ? "Yoti" : "the checkout age confirmation")
-      .replace(/Formal age verification is required at checkout\./g, ageLine);
-  }
-  if (Array.isArray(value)) return value.map((item) => rewriteAgeCopy(item, flags));
-  if (value && typeof value === "object") {
-    const next = {};
-    Object.keys(value).forEach((key) => {
-      next[key] = rewriteAgeCopy(value[key], flags);
-    });
-    return next;
-  }
-  return value;
+  return rewriteLegalValue(value, flags);
 }
 
 const company = {
@@ -745,14 +730,27 @@ const customerServiceFaq = {
   ],
 };
 
-router.get("/customer-service", (req, res) => {
+router.get("/customer-service", async (req, res) => {
+  const flags = await currentFlags();
   res.render("legal/customer-service", {
     title: "Customer Service | Snus Village",
     description:
       "Find Snus Village customer service answers for orders, delivery, age verification, returns and account support.",
     canonical: "https://www.snusvillage.com/customer-service",
-    page: customerServiceFaq,
+    page: rewriteAgeCopy(customerServiceFaq, flags),
     company,
+  });
+});
+
+router.get("/delivery", async (req, res) => {
+  const flags = await currentFlags();
+  const page = deliveryPage(flags);
+  res.render("legal/delivery", {
+    title: "Delivery | Snus Village",
+    description: page.intro,
+    canonical: "https://www.snusvillage.com/delivery",
+    page,
+    flags,
   });
 });
 
@@ -764,7 +762,7 @@ router.get("/faq", async (req, res) => {
       "Answers about Snus Village shops, genuine White Fox and Siberia, can prices, Ignite kits, hand delivery, Pay and Collect, wholesale and the 18+ age check.",
     canonical: "https://www.snusvillage.com/faq",
     faqs: faqsFor(flags),
-    pageGraph: faqGraph(),
+    pageGraph: faqGraph(flags),
   });
 });
 
@@ -772,19 +770,45 @@ Object.entries(pages).forEach(([path, page]) => {
   router.get(path, async (req, res) => {
     const flags = await currentFlags();
     let viewPage = rewriteAgeCopy(page, flags);
-    if (path === "/shipping-policy" && flags.postalEnabled) {
+    if (path === "/shipping-policy") {
+      viewPage = shippingPolicyFor(flags);
+    }
+    if (path === "/terms-and-conditions") {
       viewPage = {
-        title: "Shipping Policy",
-        metaTitle: "Shipping Policy | Snus Village",
-        description: "UK postal delivery for nicotine pouches, hand delivery within 2 miles of Edgware Road, and free Pay and Collect from Edgware Road.",
-        intro: "This Shipping Policy explains Royal Mail Tracked 48 for nicotine pouches, hand delivery, Pay and Collect, charges and age checks.",
-        sections: [
-          { heading: "1. Overview", body: ["Snus Village is operated by X London Group Ltd. By placing an order, you agree to this Shipping Policy.", "Nicotine pouches can be posted to addresses in England, Scotland, Wales and Northern Ireland. Hand delivery within 2 miles of 89 Edgware Road and free Pay and Collect from Edgware Road remain available."] },
-          { heading: "2. Royal Mail Tracked 48", body: ["Postal orders are sent by Royal Mail Tracked 48 from our Edgware Road shop. Royal Mail usually delivers 2 to 3 working days after dispatch. That timing is Royal Mail's estimate, not a guarantee.", "Postage is £5.99 per order. Postage is free when the order has 10 or more £5 cans.", "Only nicotine pouches can be posted. Ignite vapes, kits and pods cannot be posted. If the cart contains an Ignite item, postal delivery is not offered. Those items are available for hand delivery or Pay and Collect in London.", "We post only within the UK. We do not post to BFPO, the Channel Islands, the Isle of Man, or any address outside the UK."] },
-          { heading: "3. Age check on delivery", body: ["An adult aged 18 or over must show ID if asked at delivery. Parcels cannot be left in a safe place, with a neighbour, or at a locker.", "If the age check fails, the parcel is returned to us. We refund the goods and keep the postage."] },
-          { heading: "4. Hand delivery and Pay and Collect", body: ["Hand delivery is £4.99 within 2 miles of 89 Edgware Road, London W2 2HX, and free on orders of 100 or more cans.", "Pay and Collect is free from Edgware Road only."] },
-          { heading: "5. Returns", body: ["Returns are accepted for unopened and sealed items only. The customer pays return postage unless the item is faulty or wrong. Send return requests to hello@snusvillage.com."] },
-        ],
+        ...viewPage,
+        sections: viewPage.sections.map((section) => {
+          if (section.heading === "8. Delivery and collection") {
+            return {
+              ...section,
+              body: [
+                flags.postalEnabled
+                  ? "We offer hand delivery within 2 miles of Edgware Road, free Pay and Collect from Edgware Road, and UK postal delivery for nicotine pouches."
+                  : "We deliver orders ourselves by hand within 2 miles of our Edgware Road shop, and offer free Pay and Collect from Edgware Road only.",
+                flags.bahrainEnabled
+                  ? "When Bahrain delivery is switched on, eligible nicotine pouch orders can be sent to Bahrain. Bahrain customs duty, excise tax and VAT are charged by Bahrain Customs and paid by you on delivery."
+                  : "We do not offer international postal delivery.",
+                "Visiting London? Order online and collect in store at Edgware Road. Bring photo ID; we check age (18+) at collection.",
+                "Delivery times are estimates and are not guaranteed unless expressly stated. Orders may be delayed by age checks, payment review, stock checks, incorrect address details, traffic, weather, public holidays, or events outside our reasonable control.",
+                "Risk in the products passes to you once we hand the products to you, or you collect them from our Edgware Road shop.",
+              ],
+            };
+          }
+          if (section.heading === "10. Areas we serve") {
+            return {
+              ...section,
+              body: [
+                flags.postalEnabled
+                  ? "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX. Pay and Collect is from the same address. UK postal delivery is available for nicotine pouches."
+                  : "Hand Delivery is available within 2 miles of 89 Edgware Road, London W2 2HX only, and Pay and Collect is from the same address.",
+                flags.bahrainEnabled
+                  ? "Bahrain delivery is available for eligible nicotine pouch orders when that option is switched on."
+                  : "We do not offer international postal delivery.",
+                "If you are outside the hand-delivery area, you can use Pay and Collect at Edgware Road, visit one of our London shops, or call us on +44 7777 222771.",
+              ],
+            };
+          }
+          return section;
+        }),
       };
     }
     res.render("legal/policy", {

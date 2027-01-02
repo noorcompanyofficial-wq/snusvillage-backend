@@ -43,11 +43,26 @@
       <div><div class="stat-lbl">Role</div><strong><%= account.role || "user" %></strong></div>
       <div><div class="stat-lbl">Email Verified</div><strong><%= account.isVerified ? "Yes" : "No" %></strong></div>
       <div><div class="stat-lbl">Age Verified</div><strong><%= account.isAgeVerified ? "Yes" : "No" %></strong></div>
+      <div><div class="stat-lbl">Yoti pass</div><strong><%= account.yotiAgeCheck?.status === "pass" && !account.yotiAgeCheck?.revokedAt ? "Passed" : (account.yotiAgeCheck?.revokedAt ? "Revoked" : "Not passed") %></strong></div>
+      <div><div class="stat-lbl">Verified name</div><strong><%= [account.yotiAgeCheck?.verifiedFirstName, account.yotiAgeCheck?.verifiedLastName].filter(Boolean).join(" ") || "None" %></strong></div>
       <div><div class="stat-lbl">Didit Status</div><strong><%= account.didit?.status || account.diditStatus || "Not Started" %></strong></div>
       <div><div class="stat-lbl">Trader Status</div><strong><%= account.traderStatus || "none" %></strong></div>
       <div><div class="stat-lbl">Joined</div><strong><%= account.createdAt ? new Date(account.createdAt).toLocaleString("en-GB") : "N/A" %></strong></div>
     </div>
   </div>
+
+  <% if (account.yotiAgeCheck?.status === "pass" && !account.yotiAgeCheck?.revokedAt) { %>
+    <div class="sec">
+      <div class="sec-head"><h2>Yoti age check</h2></div>
+      <div class="sec-body">
+        <p style="color:var(--mu);font-size:12px;">This account has a stored Yoti pass. Revoking it means the customer must complete a new check before the next payment. ID images are not stored.</p>
+        <form action="/admin/users/<%= account._id %>/revoke-yoti" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-red" onclick="return confirm('Revoke this Yoti pass?')">Revoke Yoti pass</button>
+        </form>
+      </div>
+    </div>
+  <% } %>
 
   <% if (["owner", "admin"].includes(user?.role || "")) { %>
     <div class="sec">

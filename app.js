@@ -27,6 +27,7 @@ const { llmsText, llmsFullText, siteGraph } = require("./utils/siteFacts");
 const { PRODUCTS: IGNITE_PRODUCTS, slugFor: igniteSlug } = require("./utils/igniteProducts");
 const { ensureTemplatedDescriptions } = require("./utils/templatedDescriptions");
 const { correctProductStrengths } = require("./utils/correctProductStrengths");
+const { ensureMgPerPouch } = require("./utils/mgPerPouch");
 const { startAbandonedCheckoutWorker } = require("./utils/abandonedCheckout");
 
 require("dotenv").config();
@@ -67,6 +68,10 @@ const defaultStoreSettings = {
   postalDeliveryEnabled: false,
   yotiAgeCheckEnabled: false,
   postalDispatchCutoff: "",
+  bahrainDeliveryEnabled: false,
+  bahrainShippingFee: null,
+  bahrainCourierName: "",
+  collectionHoldDays: "",
 };
 
 let cachedStoreSettings = defaultStoreSettings;
@@ -277,6 +282,7 @@ app.get("/sitemap.xml", async (req, res) => {
       })),
       { loc: "/terms-and-conditions", priority: "0.4" },
       { loc: "/privacy-policy", priority: "0.4" },
+      { loc: "/delivery", priority: "0.5" },
       { loc: "/shipping-policy", priority: "0.4" },
       { loc: "/cookies-policy", priority: "0.4" },
     ];
@@ -561,6 +567,7 @@ app.use(async (req, res, next) => {
   res.locals.storeSettings = storeSettings;
   res.locals.deliveryFlags = require("./utils/deliveryFlags").deliveryFlags(storeSettings);
   req.app.locals.postalEnabled = res.locals.deliveryFlags.postalEnabled;
+  req.app.locals.bahrainEnabled = res.locals.deliveryFlags.bahrainEnabled;
   res.locals.hasPublishedArticles = hasPublishedArticles();
   res.locals.welcomeDiscount = welcomeDiscount;
   res.locals.brandOrder = BRAND_ORDER;
@@ -776,6 +783,12 @@ async function startServer() {
             );
           } catch (seedErr) {
             console.error("Templated description update failed:", seedErr.message);
+          }
+          try {
+            const mg = await ensureMgPerPouch(mongoose.connection);
+            if (mg.updated) console.log(`Copied confirmed mg-per-pouch values onto ${mg.updated} products`);
+          } catch (seedErr) {
+            console.error("mg-per-pouch backfill failed:", seedErr.message);
           }
           try {
             const strengths = await correctProductStrengths();

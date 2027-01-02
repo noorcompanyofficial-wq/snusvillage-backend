@@ -1763,6 +1763,12 @@ router.post("/settings", isAdmin, requireAdminRole(PERMISSIONS.website), async (
       postalDeliveryEnabled: req.body.postalDeliveryEnabled === "on",
       yotiAgeCheckEnabled: req.body.yotiAgeCheckEnabled === "on",
       postalDispatchCutoff: String(req.body.postalDispatchCutoff || "").trim(),
+      bahrainDeliveryEnabled: req.body.bahrainDeliveryEnabled === "on",
+      bahrainShippingFee: String(req.body.bahrainShippingFee || "").trim() === ""
+        ? null
+        : Math.max(0, Number(req.body.bahrainShippingFee)),
+      bahrainCourierName: String(req.body.bahrainCourierName || "").trim(),
+      collectionHoldDays: String(req.body.collectionHoldDays || "").trim(),
     };
 
     const saved = await StoreSettings.findOneAndUpdate(
@@ -2414,6 +2420,37 @@ router.get("/users/:id", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), asyn
 
 
 
+
+router.post("/users/:id/revoke-yoti", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), async (req, res) => {
+  try {
+    const account = await User.findById(req.params.id);
+    if (!account) {
+      req.flash("error", "User not found");
+      return res.redirect("/admin/users");
+    }
+    account.yotiAgeCheck = {
+      status: "revoked",
+      method: account.yotiAgeCheck?.method || "",
+      sessionId: account.yotiAgeCheck?.sessionId || "",
+      checkedAt: account.yotiAgeCheck?.checkedAt || null,
+      verifiedFirstName: account.yotiAgeCheck?.verifiedFirstName || "",
+      verifiedLastName: account.yotiAgeCheck?.verifiedLastName || "",
+      revokedAt: new Date(),
+    };
+    await account.save();
+    await logAdminAction(req, "user.yoti.revoke", {
+      targetType: "User",
+      targetId: String(account._id),
+      summary: `Revoked Yoti pass for ${account.email}`,
+    });
+    req.flash("success", "Yoti pass revoked.");
+    res.redirect(`/admin/users/${account._id}`);
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Unable to revoke the Yoti pass.");
+    res.redirect("/admin/users");
+  }
+});
 
 router.post("/users/:id/role", isAdmin, requireAdminRole(PERMISSIONS.ownerAdmin), async (req, res) => {
   try {
@@ -3452,6 +3489,7 @@ router.post("/products/add", isAdmin, requireAdminRole(PERMISSIONS.products), up
       description,
       strength,
       nicotine,
+      mgPerPouch: String(req.body.mgPerPouch || "").trim() === "" ? null : Number(req.body.mgPerPouch),
       pouchesPerCan: Number(pouchesPerCan || 20),
       brand,
       flavour,
@@ -3576,6 +3614,7 @@ router.post("/products/edit/:id", isAdmin, requireAdminRole(PERMISSIONS.products
       description,
       strength,
       nicotine,
+      mgPerPouch: String(req.body.mgPerPouch || "").trim() === "" ? null : Number(req.body.mgPerPouch),
       pouchesPerCan: Number(pouchesPerCan || 20),
       brand,
       flavour,
@@ -3939,13 +3978,13 @@ router.post("/orders/:id/admin-update", isAdmin, requireAdminRole(PERMISSIONS.or
 router.post("/orders/:id/postal-dispatch", isAdmin, requireAdminRole(PERMISSIONS.orders), async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
-    if (!order || order.fulfilment?.deliveryService !== "postal") {
+    if (!order || !["postal", "bahrain"].includes(order.fulfilment?.deliveryService)) {
       req.flash("error", "That order is not a postal order.");
       return res.redirect("/admin/orders?fulfilmentMethod=postal");
     }
     const trackingNumber = String(req.body.trackingNumber || "").trim();
     if (!trackingNumber) {
-      req.flash("error", "Enter the Royal Mail tracking number.");
+      req.flash("error", "Enter the tracking number.");
       return res.redirect(`/admin/orders/${order._id}`);
     }
     order.postal = order.postal || {};

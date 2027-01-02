@@ -19,6 +19,8 @@
   data-points="<%= (typeof loyalty !== "undefined" && loyalty) ? Number(loyalty.pointsDiscount || 0).toFixed(2) : "0.00" %>"
   data-total-cans="<%= (typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.cans + (mixAndMatch.excludedCans || 0)) : 0 %>"
   data-postal-fee="<%= typeof postalFee !== "undefined" ? Number(postalFee).toFixed(2) : "0.00" %>"
+  data-bahrain-fee="<%= typeof bahrainFee === "number" ? Number(bahrainFee).toFixed(2) : "" %>"
+  data-bahrain-courier="<%= typeof bahrainCourierName !== "undefined" ? bahrainCourierName : "" %>"
   data-total="<%= total.toFixed(2) %>"
   data-free-shipping-threshold="<%= typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10 %>"
 >
@@ -37,7 +39,8 @@
         <input type="text" name="lastName" placeholder="Last Name" required>
       </div>
 
-      <input type="text" name="phone" placeholder="Phone" required>
+      <input type="tel" name="phone" id="checkoutPhone" placeholder="Phone, including country code" required>
+      <p class="checkout-field-hint" id="phoneHint">Pay and Collect accepts any country code. UK delivery numbers can stay in local format.</p>
 
       <div class="ck4-section-label"><span>02</span>Fulfilment</div>
 
@@ -55,7 +58,17 @@
           <input type="radio" name="fulfilmentMethod" value="delivery" data-postal="yes">
           <span>
             <strong>Royal Mail Tracked 48</strong>
-            <small>UK postal delivery for nicotine pouches. <%= postalFee === 0 ? "Free on this order." : "£5.99, free on 10 or more cans." %></small>
+            <small>UK postal delivery for nicotine pouches. <%= postalFee === 0 ? "Free on this order." : "£5.99, free on 10 or more cans, including Siberia Red." %></small>
+          </span>
+        </label>
+        <% } %>
+
+        <% if (typeof bahrainEnabled !== "undefined" && bahrainEnabled) { %>
+        <label class="checkout-fulfilment-card" data-fulfilment-card="bahrain">
+          <input type="radio" name="fulfilmentMethod" value="delivery" data-bahrain="yes">
+          <span>
+            <strong>Deliver to Bahrain</strong>
+            <small>Nicotine pouches only, 20mg per pouch or less, maximum 20 cans.<%= bahrainCourierName ? " Courier: " + bahrainCourierName + "." : "" %></small>
           </span>
         </label>
         <% } %>
@@ -76,7 +89,14 @@
       <div class="checkout-collect-notice" id="clickCollectNotice" hidden>
         <strong>Edgware Road</strong>
         <span><%= checkoutSettings?.clickCollectAddress || "SNUS VILLAGE, EDGWARE ROAD, TYBURNIA, London, W2 2HX" %></span>
-        <small>Pay and Collect is free. Bring your order confirmation and valid ID when you collect.</small>
+        <small>Pay and Collect is free. Bring your order confirmation and photo ID when you collect. We check age (18+) at collection.</small>
+        <% if (typeof collectionHoldDays !== "undefined" && collectionHoldDays) { %>
+          <small>Orders are held for collection for <%= collectionHoldDays %> day<%= String(collectionHoldDays) === "1" ? "" : "s" %>.</small>
+        <% } else { %>
+          <small>Orders are held for collection at Edgware Road.</small>
+        <% } %>
+        <label class="checkout-field-hint" for="collectionDate">Collection date (optional)</label>
+        <input type="date" name="collectionDate" id="collectionDate">
       </div>
 
       <div id="deliveryFields">
@@ -120,15 +140,60 @@
           <% } %>
         </div>
 
-        <select name="country" required>
+        <select name="country" id="checkoutCountry" required>
           <option value="United Kingdom">United Kingdom</option>
+          <% if (typeof bahrainEnabled !== "undefined" && bahrainEnabled) { %>
+            <option value="Bahrain">Bahrain</option>
+          <% } %>
         </select>
 
-        <input type="text" name="address" placeholder="Address" required>
+        <div id="ukAddressFields">
+          <input type="text" name="address" placeholder="Address" required>
 
+          <div class="checkout-row">
+            <input type="text" name="city" placeholder="City" required>
+            <input type="text" name="postcode" placeholder="Postcode" required>
+          </div>
+        </div>
+
+        <div id="bahrainAddressFields" hidden>
+          <div class="checkout-row">
+            <input type="text" name="bahrainBuilding" placeholder="Building">
+            <input type="text" name="bahrainRoad" placeholder="Road">
+          </div>
+          <div class="checkout-row">
+            <input type="text" name="bahrainBlock" placeholder="Block">
+            <input type="text" name="bahrainArea" placeholder="Area">
+          </div>
+          <input type="text" name="bahrainPostcode" placeholder="Postcode (optional)">
+          <p class="checkout-collect-notice" id="bahrainCustomsNotice"><%= typeof customsNotice !== "undefined" ? customsNotice : "Bahrain customs duty, excise tax and VAT are charged by Bahrain Customs and paid by you on delivery." %></p>
+          <% if (typeof bahrainCartProblem !== "undefined" && bahrainCartProblem) { %>
+            <p class="checkout-collect-notice" id="bahrainCartNotice"><%= bahrainCartProblem %></p>
+          <% } %>
+          <% if (typeof bahrainFeeUnset !== "undefined" && bahrainFeeUnset) { %>
+            <p class="checkout-collect-notice">Bahrain delivery is not available to book yet because the international shipping price has not been set.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div id="billingFields">
+        <div class="ck4-section-label"><span>03b</span>Card billing address (optional)</div>
+        <p class="checkout-field-hint">You can use a billing address from any country. Pay and Collect does not need a UK postcode.</p>
+        <select name="billingCountry" id="billingCountry">
+          <option value="">Billing country (optional)</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Bahrain">Bahrain</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="United Arab Emirates">United Arab Emirates</option>
+          <option value="Kuwait">Kuwait</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Oman">Oman</option>
+          <option value="Other">Other</option>
+        </select>
+        <input type="text" name="billingAddress" placeholder="Billing address (optional)">
         <div class="checkout-row">
-          <input type="text" name="city" placeholder="City" required>
-          <input type="text" name="postcode" placeholder="Postcode" required>
+          <input type="text" name="billingCity" placeholder="Billing city (optional)">
+          <input type="text" name="billingPostcode" placeholder="Billing postcode (optional)">
         </div>
       </div>
 
@@ -153,11 +218,20 @@
           <% } else if (!yotiConfigured) { %>
             <span>The Yoti age check is switched on, but the Yoti keys are not configured yet. Payment stays blocked until the check can run.</span>
           <% } else { %>
-            <span>Complete a Yoti document or digital ID check before payment.</span>
-            <form action="/checkout/yoti/start" method="POST">
+            <span>Complete a Yoti document or digital ID check before payment. You only need to verify your age once per account. Guests verify each order, or can create an account to keep the pass.</span>
+            <% if (typeof yotiNameMismatch !== "undefined" && yotiNameMismatch) { %>
+              <span>The name on this order does not match the saved age check. Please complete a new check.</span>
+            <% } %>
+            <form action="/checkout/yoti/start" method="POST" id="yotiStartForm">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="firstName" id="yotiFirstName">
+              <input type="hidden" name="lastName" id="yotiLastName">
+              <input type="hidden" name="country" id="yotiCountry">
               <button type="submit" class="pay-now-btn">Start Yoti age check</button>
             </form>
+            <% if (!(typeof loggedIn !== "undefined" && loggedIn)) { %>
+              <small>Create an account if you want this pass kept for later orders. We store the check result and the verified name, not ID images.</small>
+            <% } %>
           <% } %>
         </div>
       <% } %>
@@ -308,6 +382,14 @@
     const totalCans = Number(checkoutPage?.dataset.totalCans || 0);
     const handDeliveryFee = totalCans >= 100 ? 0 : 4.99;
     const postalFee = Number(checkoutPage?.dataset.postalFee || 0);
+    const bahrainFeeRaw = checkoutPage?.dataset.bahrainFee;
+    const bahrainFee = bahrainFeeRaw === "" || bahrainFeeRaw == null ? null : Number(bahrainFeeRaw);
+    const bahrainCourier = checkoutPage?.dataset.bahrainCourier || "";
+    const countrySelect = document.getElementById("checkoutCountry");
+    const ukAddressFields = document.getElementById("ukAddressFields");
+    const bahrainAddressFields = document.getElementById("bahrainAddressFields");
+    const phoneHint = document.getElementById("phoneHint");
+    const phoneInput = document.getElementById("checkoutPhone");
 
     function formatMoney(value) {
       return "£" + Number(value || 0).toFixed(2);
@@ -316,7 +398,8 @@
     function updateShipping(selected) {
       const isCollect = selected === "click_collect";
       const isPostal = selected === "postal";
-      const shipping = isCollect ? 0 : isPostal ? postalFee : handDeliveryFee;
+      const isBahrain = selected === "bahrain";
+      const shipping = isCollect ? 0 : isBahrain ? (bahrainFee == null ? 0 : bahrainFee) : isPostal ? postalFee : handDeliveryFee;
       const total = Math.max(0, subtotal + shipping - mixDiscount - codeDiscount - pointsDiscount);
 
       if (shippingAmount) {
@@ -331,7 +414,11 @@
         if (isCollect) {
           shippingNote.textContent = "Pay and Collect at Edgware Road is free.";
         } else if (isPostal) {
-          shippingNote.textContent = postalFee === 0 ? "Royal Mail Tracked 48 is free on orders of 10 or more cans." : "Royal Mail Tracked 48 is £5.99. Free on 10 or more cans.";
+          shippingNote.textContent = postalFee === 0 ? "Royal Mail Tracked 48 is free on orders of 10 or more cans, including Siberia Red." : "Royal Mail Tracked 48 is £5.99. Free on 10 or more cans, including Siberia Red.";
+        } else if (isBahrain) {
+          shippingNote.textContent = bahrainFee == null
+            ? "Bahrain shipping price is not set yet."
+            : ("Bahrain delivery" + (bahrainCourier ? " by " + bahrainCourier : "") + " is " + (bahrainFee === 0 ? "free" : formatMoney(bahrainFee)) + ". Customs duty, excise tax and VAT are paid by you on delivery.");
         } else if (handDeliveryFee === 0) {
           shippingNote.textContent = "Hand Delivery is free on orders of 100+ cans.";
         } else {
@@ -340,17 +427,45 @@
       }
     }
 
+    function setCountryFields(isBahrain, isCollect) {
+      if (ukAddressFields) ukAddressFields.hidden = isCollect || isBahrain;
+      if (bahrainAddressFields) bahrainAddressFields.hidden = isCollect || !isBahrain;
+      const ukInputs = ukAddressFields ? ukAddressFields.querySelectorAll("input") : [];
+      const bhInputs = bahrainAddressFields ? bahrainAddressFields.querySelectorAll("input") : [];
+      ukInputs.forEach((input) => {
+        if (isCollect || isBahrain) input.removeAttribute("required");
+        else input.setAttribute("required", "required");
+      });
+      bhInputs.forEach((input) => {
+        if (isCollect || !isBahrain || input.name === "bahrainPostcode") input.removeAttribute("required");
+        else input.setAttribute("required", "required");
+      });
+      if (countrySelect) {
+        if (isBahrain) countrySelect.value = "Bahrain";
+        else if (!isCollect) countrySelect.value = countrySelect.value || "United Kingdom";
+      }
+      if (phoneInput) {
+        phoneInput.placeholder = isBahrain ? "Phone, +973" : "Phone, including country code";
+      }
+      if (phoneHint) {
+        phoneHint.textContent = isBahrain
+          ? "Bahrain orders need a +973 phone number."
+          : "Pay and Collect accepts any country code. UK delivery numbers can stay in local format.";
+      }
+    }
+
     function updateFulfilment() {
       const checked = document.querySelector('input[name="fulfilmentMethod"]:checked');
-      const selected = checked?.dataset.postal === "yes" ? "postal" : (checked?.value || "delivery");
+      const selected = checked?.dataset.bahrain === "yes" ? "bahrain" : checked?.dataset.postal === "yes" ? "postal" : (checked?.value || "delivery");
       const isCollect = selected === "click_collect";
+      const isBahrain = selected === "bahrain" || (!isCollect && countrySelect?.value === "Bahrain" && selected !== "postal");
       const postalRadio = document.querySelector('input[name="deliveryService"][value="postal"]');
       const handRadio = document.querySelector('input[name="deliveryService"][value="hand_delivery"]');
       if (postalRadio && handRadio) {
         postalRadio.disabled = selected !== "postal";
         postalRadio.checked = selected === "postal";
-        handRadio.checked = selected !== "postal";
-        handRadio.disabled = selected === "postal";
+        handRadio.checked = selected !== "postal" && selected !== "bahrain";
+        handRadio.disabled = selected === "postal" || selected === "bahrain";
       }
 
       if (deliveryFields) {
@@ -380,6 +495,8 @@
         card.classList.toggle("is-active", card.dataset.fulfilmentCard === selected || (selected === "delivery" && card.dataset.fulfilmentCard === "delivery"));
       });
 
+      setCountryFields(isBahrain, isCollect);
+
       deliveryServiceRadios.forEach((radio) => {
         radio.disabled = isCollect;
       });
@@ -390,6 +507,29 @@
     radios.forEach((radio) => {
       radio.addEventListener("change", updateFulfilment);
     });
+
+    if (countrySelect) {
+      countrySelect.addEventListener("change", function () {
+        const bahrainCard = document.querySelector('[data-fulfilment-card="bahrain"] input');
+        const deliveryCard = document.querySelector('[data-fulfilment-card="delivery"] input');
+        if (countrySelect.value === "Bahrain" && bahrainCard) bahrainCard.checked = true;
+        if (countrySelect.value === "United Kingdom" && deliveryCard && document.querySelector('[data-fulfilment-card="bahrain"] input')?.checked) {
+          deliveryCard.checked = true;
+        }
+        updateFulfilment();
+      });
+    }
+
+    const yotiStartForm = document.getElementById("yotiStartForm");
+    if (yotiStartForm) {
+      yotiStartForm.addEventListener("submit", function () {
+        const first = document.querySelector('#checkoutForm [name="firstName"]');
+        const last = document.querySelector('#checkoutForm [name="lastName"]');
+        document.getElementById("yotiFirstName").value = first ? first.value : "";
+        document.getElementById("yotiLastName").value = last ? last.value : "";
+        document.getElementById("yotiCountry").value = countrySelect ? countrySelect.value : "";
+      });
+    }
 
     deliveryServiceRadios.forEach((radio) => {
       radio.addEventListener("change", function () {
