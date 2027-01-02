@@ -8,7 +8,17 @@ const Product = require("../models/Products");
 const DiscountCode = require("../models/DiscountCode");
 const { calculateDiscountForCart, recordPromoRedemption } = require("../utils/cartDiscount");
 const { VALY50_CODE, discountIdentityFromRequest } = require("../utils/valy50");
-const { mixAndMatchFor, MIX_AND_MATCH_TIERS } = require("../utils/mixAndMatch");
+const { mixAndMatchFor, MIX_AND_MATCH_TIERS, standardCans } = require("../utils/mixAndMatch");
+const { deliveryFlags } = require("../utils/deliveryFlags");
+const { cartHasIgnite, postalFeeFor, checkPostalAddress, IGNITE_MESSAGE, POSTAL_LABEL } = require("../utils/postalDelivery");
+const {
+  yotiConfigured,
+  passStillValid,
+  createYotiSession,
+  getYotiResult,
+  hostedUrl,
+  resultRecord,
+} = require("../utils/yotiAge");
 const {
   handDeliveryFeeFor,
   totalCansInCart,
@@ -108,7 +118,7 @@ function getParcel2GoCheckoutLabel() {
 
 function getDeliveryServiceLabel(fulfilmentMethod, deliveryService) {
   if (fulfilmentMethod === "click_collect") return "Pay and Collect — Edgware Road";
-  // The only delivery is hand delivery within 2 miles of Edgware Road.
+  if (deliveryService === "postal") return POSTAL_LABEL;
   return HAND_DELIVERY_LABEL;
 }
 
@@ -125,9 +135,12 @@ function calculateCartTotals(cart, fulfilmentMethod = "delivery", deliveryServic
   let shipping = 0;
 
   if (fulfilmentMethod !== "click_collect") {
-    // Hand Delivery only (postal delivery removed 3 Dec 2026):
-    // £4.99 for any order size, free when the cart holds 100+ cans.
-    shipping = handDeliveryFeeFor(totalCansInCart(cart));
+    if (deliveryService === "postal") {
+      shipping = postalFeeFor(cart);
+    } else {
+      // Hand Delivery: £4.99 for any order size, free when the cart holds 100+ cans.
+      shipping = handDeliveryFeeFor(totalCansInCart(cart));
+    }
   }
 
   const total = subtotal + shipping;
@@ -536,6 +549,18 @@ function isCheckoutEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 120;
 }
 
+async function currentAgeCheck(req) {
+  if (passStillValid(req.session?.yotiAgeCheck)) return req.session.yotiAgeCheck;
+  const userId = getUserId(req);
+  if (!userId) return null;
+  const user = await User.findById(userId).select("yotiAgeCheck").lean();
+  if (passStillValid(user?.yotiAgeCheck)) {
+    req.session.yotiAgeCheck = user.yotiAgeCheck;
+    return user.yotiAgeCheck;
+  }
+  return null;
+}
+
 async function prepareOrder(req) {
   const cart = await getCart(req);
 
@@ -574,12 +599,24 @@ async function prepareOrder(req) {
   const fulfilmentMethod = req.body.fulfilmentMethod;
   const isClickCollect = fulfilmentMethod === "click_collect";
 
-  if (!isClickCollect && !["standard", "hand_delivery"].includes(req.body.deliveryService)) {
+  const settings = await getCheckoutStoreSettings();
+  const flags = deliveryFlags(settings);
+  const wantsPostal = !isClickCollect && req.body.deliveryService === "postal";
+
+  if (!isClickCollect && !wantsPostal && !["standard", "hand_delivery"].includes(req.body.deliveryService)) {
     throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
   }
 
-  const deliveryService = isClickCollect ? "standard" : "hand_delivery";
-  const settings = await getCheckoutStoreSettings();
+  if (wantsPostal) {
+    if (!flags.postalEnabled) {
+      throw new CheckoutError("Please choose Hand Delivery within 2 miles of Edgware Road, or Pay and Collect at Edgware Road.");
+    }
+    if (cartHasIgnite(cart)) {
+      throw new CheckoutError(IGNITE_MESSAGE);
+    }
+  }
+
+  const deliveryService = isClickCollect ? "standard" : wantsPostal ? "postal" : "hand_delivery";
   const { subtotal, shipping, discountAmount, total, discountResult, loyalty } =
     await calculateCheckoutTotals(req, cart, fulfilmentMethod, deliveryService);
 
@@ -587,18 +624,29 @@ async function prepareOrder(req) {
     throw new CheckoutError(discountResult.message);
   }
 
+  if (flags.yotiEnabled) {
+    const ageRecord = await currentAgeCheck(req);
+    if (!passStillValid(ageRecord)) {
+      throw new CheckoutError("Please complete the Yoti age check before payment.");
+    }
+    req.ageCheckRecord = ageRecord;
+  }
+
   if (!isClickCollect) {
     requireCheckoutField(req.body.address, "Please enter your delivery address.");
     requireCheckoutField(req.body.city, "Please enter your delivery city.");
     requireCheckoutField(req.body.postcode, "Please enter your delivery postcode.");
 
-    // Hand Delivery is only offered within 2 miles of Edgware Road —
-    // checked here on the server from the delivery postcode.
-    const handCheck = await checkHandDelivery(req.body.postcode);
-    if (!handCheck.ok) {
-      throw new CheckoutError(
-        handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
-      );
+    if (wantsPostal) {
+      const postalCheck = await checkPostalAddress(req.body.postcode);
+      if (!postalCheck.ok) throw new CheckoutError(postalCheck.message);
+    } else {
+      const handCheck = await checkHandDelivery(req.body.postcode);
+      if (!handCheck.ok) {
+        throw new CheckoutError(
+          handCheck.reason === "invalid_postcode" ? INVALID_POSTCODE_MESSAGE : OUTSIDE_RADIUS_MESSAGE
+        );
+      }
     }
   }
 
@@ -655,6 +703,15 @@ async function prepareOrder(req) {
       value: discountResult.discount ? discountResult.discount.value : 0,
       amount: discountAmount,
     },
+    ageCheck: req.ageCheckRecord
+      ? {
+          status: req.ageCheckRecord.status,
+          method: req.ageCheckRecord.method || "",
+          sessionId: req.ageCheckRecord.sessionId || "",
+          checkedAt: req.ageCheckRecord.checkedAt || null,
+        }
+      : undefined,
+    postal: wantsPostal ? { status: "awaiting_dispatch" } : undefined,
     loyalty: {
       pointsRedeemed: loyalty ? loyalty.pointsUsed : 0,
       pointsDiscount: loyalty ? loyalty.pointsDiscount : 0,
@@ -694,6 +751,8 @@ router.get("/", async (req, res, next) => {
     recordFunnelEvent("checkout_started", { path: "/checkout" }, req);
 
     const settings = await getCheckoutStoreSettings();
+    const flags = deliveryFlags(settings);
+    const ageCheck = flags.yotiEnabled ? await currentAgeCheck(req) : null;
     const { subtotal, shipping, discountAmount, mixAndMatch, total, discountResult, loyalty, freeShippingThreshold, standardShippingFee, nextDayShippingFee, nextDayDeliveryCutoff } =
       await calculateCheckoutTotals(req, cart, "delivery");
 
@@ -723,6 +782,14 @@ router.get("/", async (req, res, next) => {
       googlePayMerchantId: process.env.GOOGLE_PAY_MERCHANT_ID || "",
       shippingProvider: usesParcel2Go() ? "parcel2go" : "royal_mail",
       parcel2goCheckoutLabel: getParcel2GoCheckoutLabel(),
+      postalEnabled: flags.postalEnabled,
+      postalAvailable: flags.postalEnabled && !cartHasIgnite(cart),
+      igniteBlocksPostal: flags.postalEnabled && cartHasIgnite(cart),
+      postalFee: postalFeeFor(cart),
+      standardCanCount: standardCans(cart),
+      yotiEnabled: flags.yotiEnabled,
+      yotiConfigured: yotiConfigured(),
+      yotiPassed: Boolean(ageCheck),
     });
   } catch (error) {
     next(error);
@@ -864,6 +931,14 @@ router.post("/express/create-order", async (req, res) => {
       throw new CheckoutError("You must confirm you are 18+ before placing an order.");
     }
 
+    const expressSettings = await getCheckoutStoreSettings();
+    if (deliveryFlags(expressSettings).yotiEnabled) {
+      const ageRecord = await currentAgeCheck(req);
+      if (!passStillValid(ageRecord)) {
+        throw new CheckoutError("Please complete the Yoti age check before payment.");
+      }
+    }
+
     requireCheckoutField(customer.email, "Your wallet did not provide an email address.");
     if (!isCheckoutEmail(customer.email.trim())) {
       throw new CheckoutError("Your wallet did not provide a valid email address.");
@@ -1003,6 +1078,58 @@ router.post("/express/create-order", async (req, res) => {
           ? `${error.message} Please continue to checkout.`
           : "Express payment could not be started. Please continue to checkout.",
     });
+  }
+});
+
+router.post("/yoti/start", async (req, res) => {
+  try {
+    const settings = await getCheckoutStoreSettings();
+    if (!deliveryFlags(settings).yotiEnabled) {
+      return res.redirect("/checkout");
+    }
+    if (!yotiConfigured()) {
+      req.flash("error", "The Yoti age check is not configured yet.");
+      return res.redirect("/checkout");
+    }
+    const base = `${req.protocol}://${req.get("host")}`;
+    const session = await createYotiSession({
+      callbackUrl: `${base}/checkout/yoti/return`,
+      cancelUrl: `${base}/checkout`,
+      referenceId: String(req.session?.cartId || "checkout").slice(0, 40),
+    });
+    req.session.yotiPendingSessionId = session.id;
+    return res.redirect(hostedUrl(session.id));
+  } catch (error) {
+    console.log("Yoti start error:", error.message);
+    req.flash("error", "The Yoti age check could not be started. Please try again.");
+    return res.redirect("/checkout");
+  }
+});
+
+router.get("/yoti/return", async (req, res) => {
+  try {
+    const sessionId = String(req.query.sessionId || req.session?.yotiPendingSessionId || "");
+    if (!sessionId) {
+      req.flash("error", "The Yoti age check did not return a session.");
+      return res.redirect("/checkout");
+    }
+    const result = await getYotiResult(sessionId);
+    const record = resultRecord(result);
+    req.session.yotiAgeCheck = record;
+    const userId = getUserId(req);
+    if (userId) {
+      await User.findByIdAndUpdate(userId, { yotiAgeCheck: record });
+    }
+    if (record.status !== "pass") {
+      req.flash("error", "The Yoti age check was not passed. Payment cannot continue.");
+    } else {
+      req.flash("success", "Yoti age check passed.");
+    }
+    return res.redirect("/checkout");
+  } catch (error) {
+    console.log("Yoti return error:", error.message);
+    req.flash("error", "The Yoti age check result could not be confirmed. Please try again.");
+    return res.redirect("/checkout");
   }
 });
 

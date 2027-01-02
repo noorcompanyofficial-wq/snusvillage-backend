@@ -131,6 +131,22 @@ const storeSettingsSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
+    postalDeliveryEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    yotiAgeCheckEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    postalDispatchCutoff: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   { timestamps: true }
 );

@@ -18,6 +18,7 @@
   data-code="<%= Math.max(0, Number(discountAmount || 0) - Number((typeof mixAndMatch !== 'undefined' && mixAndMatch && mixAndMatch.amount) || 0)).toFixed(2) %>"
   data-points="<%= (typeof loyalty !== "undefined" && loyalty) ? Number(loyalty.pointsDiscount || 0).toFixed(2) : "0.00" %>"
   data-total-cans="<%= (typeof mixAndMatch !== "undefined" && mixAndMatch) ? (mixAndMatch.cans + (mixAndMatch.excludedCans || 0)) : 0 %>"
+  data-postal-fee="<%= typeof postalFee !== "undefined" ? Number(postalFee).toFixed(2) : "0.00" %>"
   data-total="<%= total.toFixed(2) %>"
   data-free-shipping-threshold="<%= typeof freeShippingThreshold !== "undefined" ? freeShippingThreshold : 10 %>"
 >
@@ -49,6 +50,16 @@
           </span>
         </label>
 
+        <% if (typeof postalAvailable !== "undefined" && postalAvailable) { %>
+        <label class="checkout-fulfilment-card" data-fulfilment-card="postal">
+          <input type="radio" name="fulfilmentMethod" value="delivery" data-postal="yes">
+          <span>
+            <strong>Royal Mail Tracked 48</strong>
+            <small>UK postal delivery for nicotine pouches. <%= postalFee === 0 ? "Free on this order." : "£5.99, free on 10 or more cans." %></small>
+          </span>
+        </label>
+        <% } %>
+
         <label class="checkout-fulfilment-card" data-fulfilment-card="click_collect">
           <input type="radio" name="fulfilmentMethod" value="click_collect">
           <span>
@@ -57,6 +68,10 @@
           </span>
         </label>
       </div>
+
+      <% if (typeof igniteBlocksPostal !== "undefined" && igniteBlocksPostal) { %>
+        <p class="checkout-collect-notice" id="ignitePostalNotice">Ignite vapes are only available for hand delivery or Pay &amp; Collect in London.</p>
+      <% } %>
 
       <div class="checkout-collect-notice" id="clickCollectNotice" hidden>
         <strong>Edgware Road</strong>
@@ -94,6 +109,15 @@
               <small>&pound;4.99 for any order, <strong>free on 100+ cans</strong>. Only within 2 miles of W2 2HX — we check it from your postcode below.</small>
             </span>
           </label>
+          <% if (typeof postalAvailable !== "undefined" && postalAvailable) { %>
+          <label class="checkout-delivery-service-card" data-delivery-service-card="postal" hidden>
+            <input type="radio" name="deliveryService" value="postal" disabled>
+            <span>
+              <strong>Royal Mail Tracked 48</strong>
+              <small>Usually 2 to 3 working days after dispatch. This is Royal Mail&rsquo;s estimate, not a guarantee. An adult aged 18 or over must show ID if asked. Parcels are not left in a safe place, with a neighbour, or at a locker.</small>
+            </span>
+          </label>
+          <% } %>
         </div>
 
         <select name="country" required>
@@ -121,12 +145,29 @@
         <strong>Debit/Credit Cards</strong>
       </div>
 
+      <% if (typeof yotiEnabled !== "undefined" && yotiEnabled) { %>
+        <div class="checkout-collect-notice" id="yotiAgeStep">
+          <strong>Yoti age check</strong>
+          <% if (yotiPassed) { %>
+            <span>Your Yoti age check has been passed. You can continue to payment.</span>
+          <% } else if (!yotiConfigured) { %>
+            <span>The Yoti age check is switched on, but the Yoti keys are not configured yet. Payment stays blocked until the check can run.</span>
+          <% } else { %>
+            <span>Complete a Yoti document or digital ID check before payment.</span>
+            <form action="/checkout/yoti/start" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="pay-now-btn">Start Yoti age check</button>
+            </form>
+          <% } %>
+        </div>
+      <% } %>
+
       <label class="checkout-age-confirm">
         <input type="checkbox" name="ageConfirm" value="yes" required>
         <span>I confirm I am 18 or over.</span>
       </label>
 
-      <button type="submit" class="pay-now-btn">
+      <button type="submit" class="pay-now-btn" <%= (typeof yotiEnabled !== "undefined" && yotiEnabled && !yotiPassed) ? "disabled" : "" %>>
         Pay Securely With SumUp
       </button>
     </form>
@@ -266,6 +307,7 @@
     const pointsDiscount = Number(checkoutPage?.dataset.points || 0);
     const totalCans = Number(checkoutPage?.dataset.totalCans || 0);
     const handDeliveryFee = totalCans >= 100 ? 0 : 4.99;
+    const postalFee = Number(checkoutPage?.dataset.postalFee || 0);
 
     function formatMoney(value) {
       return "£" + Number(value || 0).toFixed(2);
@@ -273,7 +315,8 @@
 
     function updateShipping(selected) {
       const isCollect = selected === "click_collect";
-      const shipping = isCollect ? 0 : handDeliveryFee;
+      const isPostal = selected === "postal";
+      const shipping = isCollect ? 0 : isPostal ? postalFee : handDeliveryFee;
       const total = Math.max(0, subtotal + shipping - mixDiscount - codeDiscount - pointsDiscount);
 
       if (shippingAmount) {
@@ -287,6 +330,8 @@
       if (shippingNote) {
         if (isCollect) {
           shippingNote.textContent = "Pay and Collect at Edgware Road is free.";
+        } else if (isPostal) {
+          shippingNote.textContent = postalFee === 0 ? "Royal Mail Tracked 48 is free on orders of 10 or more cans." : "Royal Mail Tracked 48 is £5.99. Free on 10 or more cans.";
         } else if (handDeliveryFee === 0) {
           shippingNote.textContent = "Hand Delivery is free on orders of 100+ cans.";
         } else {
@@ -296,8 +341,17 @@
     }
 
     function updateFulfilment() {
-      const selected = document.querySelector('input[name="fulfilmentMethod"]:checked')?.value || "delivery";
+      const checked = document.querySelector('input[name="fulfilmentMethod"]:checked');
+      const selected = checked?.dataset.postal === "yes" ? "postal" : (checked?.value || "delivery");
       const isCollect = selected === "click_collect";
+      const postalRadio = document.querySelector('input[name="deliveryService"][value="postal"]');
+      const handRadio = document.querySelector('input[name="deliveryService"][value="hand_delivery"]');
+      if (postalRadio && handRadio) {
+        postalRadio.disabled = selected !== "postal";
+        postalRadio.checked = selected === "postal";
+        handRadio.checked = selected !== "postal";
+        handRadio.disabled = selected === "postal";
+      }
 
       if (deliveryFields) {
         deliveryFields.hidden = isCollect;
@@ -323,7 +377,7 @@
       });
 
       cards.forEach((card) => {
-        card.classList.toggle("is-active", card.dataset.fulfilmentCard === selected);
+        card.classList.toggle("is-active", card.dataset.fulfilmentCard === selected || (selected === "delivery" && card.dataset.fulfilmentCard === "delivery"));
       });
 
       deliveryServiceRadios.forEach((radio) => {

@@ -189,7 +189,9 @@ router.get("/:id", async (req, res) => {
           : 'https://schema.org/OutOfStock',
         'shippingDetails': {
           '@type': 'OfferShippingDetails',
-          'shippingLabel': `Hand delivery within 2 miles of Edgware Road. No postal delivery. Free on orders of ${HAND_DELIVERY_FREE_CANS}+ cans.`,
+          'shippingLabel': (req.app.locals && req.app.locals.postalEnabled)
+            ? `UK postal delivery by Royal Mail Tracked 48 for nicotine pouches. Hand delivery within 2 miles of Edgware Road. Free hand delivery on orders of ${HAND_DELIVERY_FREE_CANS}+ cans.`
+            : `Hand delivery within 2 miles of Edgware Road. No postal delivery. Free on orders of ${HAND_DELIVERY_FREE_CANS}+ cans.`,
           'shippingRate': {
             '@type': 'MonetaryAmount',
             'value': Number(HAND_DELIVERY_FEE).toFixed(2),

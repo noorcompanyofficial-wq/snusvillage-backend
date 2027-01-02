@@ -314,6 +314,22 @@ Snus Village
   return { ok: true };
 }
 
+async function sendPostalDispatchEmail(order) {
+  const transporter = getEmailTransporter();
+  if (!transporter || !order?.customer?.email) {
+    return { ok: false, message: "Email is not configured" };
+  }
+  const tracking = String(order.postal?.trackingNumber || "").trim();
+  const trackingUrl = `https://www.royalmail.com/track-your-item#/tracking-results/${encodeURIComponent(tracking)}`;
+  await transporter.sendMail({
+    from: getFromAddress("Snus Village"),
+    to: order.customer.email,
+    subject: `Your Snus Village order #${getOrderNumber(order)} has been dispatched`,
+    text: `Your order has been dispatched with Royal Mail Tracked 48.\n\nTracking number: ${tracking}\nTrack your parcel: ${trackingUrl}\n\nAn adult aged 18 or over must show ID if asked at delivery.\n\nSnus Village\n18+ only.`,
+  });
+  return { ok: true };
+}
+
 async function sendOrderEmails(order) {
   const results = {
     customer: null,
@@ -341,4 +357,5 @@ module.exports = {
   sendCustomerShippingEmail,
   sendAbandonedCheckoutEmail,
   sendOrderEmails,
+  sendPostalDispatchEmail,
 };

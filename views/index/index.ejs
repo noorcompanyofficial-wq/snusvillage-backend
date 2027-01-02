@@ -237,7 +237,7 @@
       <div class="age-gate__form">
         <div class="age-gate__badge">18+ Only</div>
         <p class="age-gate__heading" id="ageModalTitle">Confirm<br>your <em>age.</em></p>
-        <p class="age-gate__desc">Snus Village sells age-restricted nicotine products. You must be 18 or over to browse and purchase. Formal age verification is required at checkout.</p>
+        <p class="age-gate__desc">Snus Village sells age-restricted nicotine products. You must be 18 or over to browse and purchase. <%= (typeof deliveryFlags !== "undefined" && deliveryFlags.yotiEnabled) ? "A Yoti age check is required before payment." : "" %></p>
         <p class="age-gate__error" id="ageError" aria-live="polite"></p>
         <div class="age-gate__actions">
           <button id="enterSite" class="age-gate__enter" type="button">I am 18 or over — Enter <i class="fa-solid fa-arrow-right"></i></button>

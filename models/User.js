@@ -34,6 +34,13 @@ const userSchema = new mongoose.Schema({
   isAgeVerified: { type: Boolean, default: false },
   ageVerifiedAt: { type: Date, default: null },
 
+  yotiAgeCheck: {
+    status: { type: String, default: "" },
+    method: { type: String, default: "" },
+    sessionId: { type: String, default: "" },
+    checkedAt: { type: Date, default: null },
+  },
+
   // DIDIT KYC
   didit: {
     sessionId: String,

@@ -1,6 +1,35 @@
 const express = require("express");
 const router = express.Router();
-const { FAQS, faqGraph } = require("../utils/siteFacts");
+const { faqsFor, faqGraph } = require("../utils/siteFacts");
+const { deliveryFlags } = require("../utils/deliveryFlags");
+const StoreSettings = require("../models/StoreSettings");
+
+async function currentFlags() {
+  const settings = StoreSettings.db.readyState === 1
+    ? await StoreSettings.findOne({ key: "store" }).lean()
+    : null;
+  return deliveryFlags(settings || {});
+}
+
+function rewriteAgeCopy(value, flags) {
+  const ageLine = flags.yotiEnabled
+    ? "A Yoti age check is required before payment."
+    : "Customers confirm they are 18 or over at checkout. We may ask for ID at handover or collection.";
+  if (typeof value === "string") {
+    return value
+      .replace(/Didit/g, flags.yotiEnabled ? "Yoti" : "the checkout age confirmation")
+      .replace(/Formal age verification is required at checkout\./g, ageLine);
+  }
+  if (Array.isArray(value)) return value.map((item) => rewriteAgeCopy(item, flags));
+  if (value && typeof value === "object") {
+    const next = {};
+    Object.keys(value).forEach((key) => {
+      next[key] = rewriteAgeCopy(value[key], flags);
+    });
+    return next;
+  }
+  return value;
+}
 
 const company = {
   businessName: "Snus Village",
@@ -727,24 +756,42 @@ router.get("/customer-service", (req, res) => {
   });
 });
 
-router.get("/faq", (req, res) => {
+router.get("/faq", async (req, res) => {
+  const flags = await currentFlags();
   res.render("faq/faq", {
     title: "FAQ | Snus Village",
     description:
       "Answers about Snus Village shops, genuine White Fox and Siberia, can prices, Ignite kits, hand delivery, Pay and Collect, wholesale and the 18+ age check.",
     canonical: "https://www.snusvillage.com/faq",
-    faqs: FAQS,
+    faqs: faqsFor(flags),
     pageGraph: faqGraph(),
   });
 });
 
 Object.entries(pages).forEach(([path, page]) => {
-  router.get(path, (req, res) => {
+  router.get(path, async (req, res) => {
+    const flags = await currentFlags();
+    let viewPage = rewriteAgeCopy(page, flags);
+    if (path === "/shipping-policy" && flags.postalEnabled) {
+      viewPage = {
+        title: "Shipping Policy",
+        metaTitle: "Shipping Policy | Snus Village",
+        description: "UK postal delivery for nicotine pouches, hand delivery within 2 miles of Edgware Road, and free Pay and Collect from Edgware Road.",
+        intro: "This Shipping Policy explains Royal Mail Tracked 48 for nicotine pouches, hand delivery, Pay and Collect, charges and age checks.",
+        sections: [
+          { heading: "1. Overview", body: ["Snus Village is operated by X London Group Ltd. By placing an order, you agree to this Shipping Policy.", "Nicotine pouches can be posted to addresses in England, Scotland, Wales and Northern Ireland. Hand delivery within 2 miles of 89 Edgware Road and free Pay and Collect from Edgware Road remain available."] },
+          { heading: "2. Royal Mail Tracked 48", body: ["Postal orders are sent by Royal Mail Tracked 48 from our Edgware Road shop. Royal Mail usually delivers 2 to 3 working days after dispatch. That timing is Royal Mail's estimate, not a guarantee.", "Postage is £5.99 per order. Postage is free when the order has 10 or more £5 cans.", "Only nicotine pouches can be posted. Ignite vapes, kits and pods cannot be posted. If the cart contains an Ignite item, postal delivery is not offered. Those items are available for hand delivery or Pay and Collect in London.", "We post only within the UK. We do not post to BFPO, the Channel Islands, the Isle of Man, or any address outside the UK."] },
+          { heading: "3. Age check on delivery", body: ["An adult aged 18 or over must show ID if asked at delivery. Parcels cannot be left in a safe place, with a neighbour, or at a locker.", "If the age check fails, the parcel is returned to us. We refund the goods and keep the postage."] },
+          { heading: "4. Hand delivery and Pay and Collect", body: ["Hand delivery is £4.99 within 2 miles of 89 Edgware Road, London W2 2HX, and free on orders of 100 or more cans.", "Pay and Collect is free from Edgware Road only."] },
+          { heading: "5. Returns", body: ["Returns are accepted for unopened and sealed items only. The customer pays return postage unless the item is faulty or wrong. Send return requests to hello@snusvillage.com."] },
+        ],
+      };
+    }
     res.render("legal/policy", {
-      title: page.metaTitle || `${page.title} | Snus Village`,
-      description: page.description || page.intro,
+      title: viewPage.metaTitle || `${viewPage.title} | Snus Village`,
+      description: viewPage.description || viewPage.intro,
       canonical: `https://www.snusvillage.com${path}`,
-      page,
+      page: viewPage,
       company,
     });
   });

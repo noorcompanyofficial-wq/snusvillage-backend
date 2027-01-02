@@ -68,6 +68,7 @@
       <option value="">All Methods</option>
       <option value="delivery" <%= query.fulfilmentMethod === "delivery" ? "selected" : "" %>>Delivery</option>
       <option value="click_collect" <%= query.fulfilmentMethod === "click_collect" ? "selected" : "" %>>Click &amp; Collect</option>
+      <option value="postal" <%= query.fulfilmentMethod === "postal" ? "selected" : "" %>>Postal queue</option>
     </select>
     <select class="f-sel" name="royalMailStatus" onchange="this.form.requestSubmit()">
       <option value="">All Royal Mail</option>
